@@ -4,33 +4,33 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Signing in · Live City</title>
-<link rel="stylesheet" href="/css/launcher.css?v=20261214c">
+<title>Connecting · Live City</title>
+<link rel="stylesheet" href="/css/launcher.css?v=20261214d">
 </head>
 <body class="launcher">
   <div class="launch-stage">
     <div class="launch-bg"></div>
     <div class="launch-veil"></div>
     <div class="launch-card">
-      <p class="launch-kicker">Launcher</p>
-      <h1 class="launch-title">Signing in…</h1>
+      <p class="launch-kicker">Download portal</p>
+      <h1 class="launch-title">Connecting…</h1>
       <p class="status" id="status" role="status">Finishing OAuth…</p>
-      <p class="launch-foot"><a href="/launcher/">Back to launcher</a> · <a href="/">City home</a> · <a href="/play/">How to play</a></p>
+      <p class="launch-foot"><a href="/launcher/">Back to portal</a> · <a href="/">City home</a> · <a href="/play/">How to play</a></p>
     </div>
   </div>
-<script src="/js/launcher-auth.js?v=20261213e"></script>
+<script src="/js/launcher-auth.js?v=20261214d"></script>
 <script>
 (function () {
   const status = document.getElementById("status");
   const result = CosAuth.finishOAuthFromHash();
   if (result.ok) {
     status.className = "status ok";
-    status.textContent = "Signed in. Opening launcher…";
+    status.textContent = "Connected. Opening portal…";
     location.replace("/launcher/");
     return;
   }
   status.className = "status err";
-  status.textContent = result.reason || "Sign-in failed.";
+  status.textContent = result.reason || "Connection failed.";
 })();
 </script>
 </body>
