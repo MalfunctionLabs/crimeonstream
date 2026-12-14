@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "enabled": false,
+  "title": "Donate to upgrade workstation",
+  "blurb": "Live City runs on one building machine. Chip in to upgrade the workstation that compiles, streams, and ships hourly builds — so the island stays online while chat builds the city.",
+  "goalLabel": "Dev workstation upgrade",
+  "goalUsd": 2500,
+  "raisedUsd": null,
+  "currency": "USD",
+  "stripePaymentLink": "",
+  "kofiUrl": "",
+  "paypalUrl": "",
+  "thanksNote": "Thank you. Donations go to Malfunction Labs hardware for Crime on Stream production — not in-game pay-to-win."
+}
