@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0c10">
+<meta name="description" content="Submit a Crime on Stream tip — bugs, ideas, art, and model references. Same shape as in-game F8 reports.">
+<meta property="og:title" content="Submit · Crime on Stream">
+<meta property="og:url" content="https://crimeonstream.live/submit/">
+<meta property="og:image" content="https://crimeonstream.live/media/badge-seal.webp">
+<title>Submit · Crime on Stream</title>
+<link rel="canonical" href="https://crimeonstream.live/submit/">
+<link rel="icon" href="/media/badge-seal.webp" type="image/webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Chakra+Petch:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="/css/site.css?v=20261213g">
+</head>
+<body class="page">
+  <header class="topbar">
+    <a class="brand" href="/"><img src="/media/badge-seal.webp" width="42" height="42" alt="">Crime on Stream</a>
+    <nav class="nav" aria-label="Site">
+      <a href="/">City</a>
+      <a href="/launcher/">Launcher</a>
+      <a href="/play/">How to play</a>
+      <a href="/map/">Map</a>
+      <a href="/submit/" aria-current="page">Submit</a>
+      <a href="/city-desk/">City desk</a>
+      <a href="/credits/">Credits</a>
+      <a href="/updates/">Updates</a>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <p class="kicker">04 / Report desk</p>
+    <h1>Send it like F8.</h1>
+    <p class="lead">Same shape as in-game F8: a short note, what you were doing, and an optional screenshot or model reference. Builds a report package the Lab can triage.</p>
+
+    <section class="section panel">
+      <p class="lab">Website · mirrors in-game F8</p>
+      <form id="form" class="report-form" novalidate>
+        <label class="field">
+          <span>Category</span>
+          <select id="category" name="category" required></select>
+          <em id="catHint" class="hint"></em>
+        </label>
+        <label class="field">
+          <span>Your name or handle (optional)</span>
+          <input id="player" name="player" maxlength="80" placeholder="guest" autocomplete="nickname">
+        </label>
+        <label class="field">
+          <span>Note</span>
+          <textarea id="note" name="note" rows="4" maxlength="600" required placeholder="What broke, what you want built, or what the image is for…"></textarea>
+        </label>
+        <label class="field">
+          <span>What you were doing / where</span>
+          <textarea id="doing" name="doing" rows="2" maxlength="400" placeholder="Street, menu, stream beat, lot idea…"></textarea>
+        </label>
+        <div class="coord-row">
+          <label class="field">
+            <span>X (east, m)</span>
+            <input id="coordX" name="x" type="number" min="0" max="26000" step="1" inputmode="numeric" placeholder="from map">
+          </label>
+          <label class="field">
+            <span>Z (north, m)</span>
+            <input id="coordZ" name="z" type="number" min="0" max="26000" step="1" inputmode="numeric" placeholder="from map">
+          </label>
+          <label class="field">
+            <span>Cell</span>
+            <input id="coordCell" name="cell" type="text" maxlength="8" placeholder="C0606" readonly>
+          </label>
+        </div>
+        <p class="hint" style="margin:0"><a href="/map/">Open world map</a> to click a location — coordinates fill in here.</p>
+        <label class="field">
+          <span>Image (screenshot or model reference)</span>
+          <input id="image" name="image" type="file" accept="image/png,image/jpeg,image/webp">
+          <em class="hint">Required for Art and Model. Compressed like an F8 capture.</em>
+        </label>
+        <img id="preview" class="report-preview" alt="Selected image preview" hidden>
+        <div class="cta-row" style="margin-top:18px">
+          <button class="btn btn-play" type="submit" id="send">Pack &amp; download report</button>
+        </div>
+        <p class="status" id="status" role="status"></p>
+      </form>
+    </section>
+
+    <section class="section panel">
+      <p class="lab">How it connects</p>
+      <h2>Website and F8 share one schema</h2>
+      <ul class="cmd">
+        <li><code>report.txt</code><span>Category, note, scene, player, platform</span></li>
+        <li><code>screenshot.jpg</code><span>Optional capture or model reference</span></li>
+        <li><code>F8 in-game</code><span>Same folder layout under the install’s BugReports</span></li>
+      </ul>
+      <p style="margin:16px 0 0;color:var(--muted)">Chat can still use <code>!bug</code> / <code>!idea</code> / <code>!art</code>. This page is for image-backed tips and model refs. Spec: <a href="/submit/SCHEMA.md">SCHEMA.md</a>.</p>
+    </section>
+
+    <p class="foot"><a href="/city-desk/">City desk →</a> · <a href="/">Back to city</a></p>
+  </main>
+<script src="/js/submit-report.js?v=20261213g"></script>
+</body>
+</html>

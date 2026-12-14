@@ -1,0 +1,15 @@
+{
+  "game": "COS",
+  "title": "Crime on Stream · Live City",
+  "maxImageBytes": 900000,
+  "maxImageEdge": 1600,
+  "categories": [
+    { "id": "bug", "label": "Bug", "hint": "Something broke — where you were, what you tried" },
+    { "id": "idea", "label": "Idea", "hint": "Pitch a change for the city" },
+    { "id": "art", "label": "Art / look", "hint": "Describe a prop, sign, or look — attach a sketch if you have one" },
+    { "id": "model", "label": "Model reference", "hint": "Image for the build team / Sloyd reference (lot, prop, facade)" },
+    { "id": "fix", "label": "Fix", "hint": "Correct something already in the city" }
+  ],
+  "intakeUrl": "",
+  "notes": "Leave intakeUrl empty to download an F8-style local package. Set intakeUrl to a Lab endpoint that accepts the same JSON schema as in-game F8 (see /submit/SCHEMA.md)."
+}

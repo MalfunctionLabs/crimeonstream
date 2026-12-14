@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0c10">
+<meta name="description" content="Live City world map — pick X/Z metres and a planning cell for your idea. Updates when the world pack changes.">
+<meta property="og:title" content="World map · Crime on Stream">
+<meta property="og:url" content="https://crimeonstream.live/map/">
+<meta property="og:image" content="https://crimeonstream.live/media/world-map.png">
+<title>World map · Crime on Stream</title>
+<link rel="canonical" href="https://crimeonstream.live/map/">
+<link rel="icon" href="/media/badge-seal.webp" type="image/webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Chakra+Petch:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="/css/site.css?v=20261213g">
+</head>
+<body class="page">
+  <header class="topbar">
+    <a class="brand" href="/"><img src="/media/badge-seal.webp" width="42" height="42" alt="">Crime on Stream</a>
+    <nav class="nav" aria-label="Site">
+      <a href="/">City</a>
+      <a href="/launcher/">Launcher</a>
+      <a href="/play/">How to play</a>
+      <a href="/map/" aria-current="page">Map</a>
+      <a href="/submit/">Submit</a>
+      <a href="/city-desk/">City desk</a>
+      <a href="/credits/">Credits</a>
+      <a href="/updates/">Updates</a>
+    </nav>
+  </header>
+
+  <main class="wrap map-page">
+    <p class="kicker">05 / World map</p>
+    <h1>Pick a spot.</h1>
+    <p class="lead">26 km frame · X east, Z north · metres from the SW corner. Click to pin a location, then send it with your idea.</p>
+
+    <div class="map-layout">
+      <div class="map-stage panel" id="mapStage">
+        <p class="lab">Live City · rev <span id="mapRev">…</span></p>
+        <svg id="mapSvg" class="world-map" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26000 26000" role="img" aria-label="Live City map">
+          <image id="mapBasemap" href="/media/world-map.png" x="0" y="0" width="26000" height="26000" preserveAspectRatio="none" opacity="0.55"></image>
+          <g id="layerCoast"></g>
+          <g id="layerLake"></g>
+          <g id="layerIslets"></g>
+          <g id="layerGrid"></g>
+          <g id="layerRiver"></g>
+          <g id="layerRoads"></g>
+          <g id="layerParcels"></g>
+          <g id="layerMarks"></g>
+          <g id="layerPick"></g>
+        </svg>
+        <p class="map-hover" id="mapHover" aria-live="polite">Move over the map for coordinates</p>
+      </div>
+
+      <aside class="map-side panel">
+        <p class="lab">Selection</p>
+        <p class="map-pick" id="mapPick">Click the map to choose a spot.</p>
+        <label class="field">
+          <span>X (east, m)</span>
+          <input id="coordX" type="number" min="0" max="26000" step="1" inputmode="numeric">
+        </label>
+        <label class="field">
+          <span>Z (north, m)</span>
+          <input id="coordZ" type="number" min="0" max="26000" step="1" inputmode="numeric">
+        </label>
+        <label class="field">
+          <span>Planning cell</span>
+          <input id="coordCell" type="text" readonly>
+        </label>
+        <div class="cta-row" style="margin-top:14px;flex-wrap:wrap">
+          <a class="btn btn-play" id="useLocation" aria-disabled="true">Use for idea</a>
+          <button type="button" class="btn btn-ghost" id="clearPick">Clear</button>
+        </div>
+        <p class="hint" style="margin-top:16px">Pack updated <span id="mapUpdated">—</span>. The map reloads when the world pack revision changes.</p>
+        <ul class="cmd" style="margin-top:18px">
+          <li><code>Frame</code><span>26 000 × 26 000 m</span></li>
+          <li><code>Cells</code><span>13 × 13 · 2 km · C00–C12</span></li>
+          <li><code>Center</code><span>C0606 · 13 000 / 13 000</span></li>
+        </ul>
+      </aside>
+    </div>
+
+    <p class="foot"><a href="/submit/">Submit desk →</a> · <a href="/">Back to city</a></p>
+  </main>
+<script src="/js/live-state.js?v=20261213c"></script>
+<script src="/js/world-map.js?v=20261213g"></script>
+</body>
+</html>
