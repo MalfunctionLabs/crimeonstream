@@ -14,7 +14,8 @@
 
   // Copyright + trademark line on every public footer — never remove Terms/Privacy
   const COPY_MARK = "© 2026 Malfunction Labs · Crime on Stream™ · Live City™";
-  document.querySelectorAll(".foot").forEach((foot) => {
+  // Public footers (.foot) and launcher portal foot (.launch-foot)
+  document.querySelectorAll(".foot, .launch-foot").forEach((foot) => {
     if (!/©\s*2026\s*Malfunction Labs/.test(foot.textContent) || !/Crime on Stream™/.test(foot.textContent)) {
       const lead = document.createElement("span");
       lead.className = "copy-mark";
