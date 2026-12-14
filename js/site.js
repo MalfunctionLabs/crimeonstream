@@ -1,5 +1,8 @@
 (function () {
+  const ADSENSE_CLIENT = "ca-pub-7273535826340846";
   const path = (location.pathname.replace(/\/+$/, "") || "/").toLowerCase();
+  const hideAds = path.indexOf("/ml-cos/") === 0;
+
   document.querySelectorAll(".nav a").forEach((a) => {
     const href = (a.getAttribute("href") || "").replace(/\/+$/, "") || "/";
     const abs = href.startsWith("http") ? href : href;
@@ -8,6 +11,42 @@
       a.setAttribute("aria-current", "page");
     }
   });
+
+  // Legal footer links on every public page
+  document.querySelectorAll(".foot").forEach((foot) => {
+    if (foot.dataset.legal === "1") return;
+    const html = foot.innerHTML;
+    if (/\/privacy\//i.test(html) && /\/terms\//i.test(html)) {
+      foot.dataset.legal = "1";
+      return;
+    }
+    const sep = document.createTextNode(" · ");
+    const terms = document.createElement("a");
+    terms.href = "/terms/";
+    terms.textContent = "Terms";
+    const privacy = document.createElement("a");
+    privacy.href = "/privacy/";
+    privacy.textContent = "Privacy";
+    foot.append(sep, terms, document.createTextNode(" · "), privacy);
+    foot.dataset.legal = "1";
+  });
+
+  // Google AdSense (Malfunction Labs publisher) — Auto ads on public pages
+  if (!hideAds) {
+    if (!document.querySelector('meta[name="google-adsense-account"]')) {
+      const meta = document.createElement("meta");
+      meta.name = "google-adsense-account";
+      meta.content = ADSENSE_CLIENT;
+      document.head.appendChild(meta);
+    }
+    if (!document.querySelector('script[src*="adsbygoogle.js"]')) {
+      const s = document.createElement("script");
+      s.async = true;
+      s.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" + ADSENSE_CLIENT;
+      s.crossOrigin = "anonymous";
+      document.head.appendChild(s);
+    }
+  }
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[<>&]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;" }[c]));

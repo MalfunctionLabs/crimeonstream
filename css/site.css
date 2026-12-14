@@ -402,6 +402,43 @@ input[type="search"] {
 }
 .foot a { color: var(--cream) }
 
+/* ---- Legal (ToS / Privacy) ---- */
+.policy {
+  max-width: 52rem;
+}
+.policy .updated {
+  margin: -6px 0 28px;
+  color: var(--muted);
+  font: 600 0.78rem/1.4 var(--label);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.policy h2 {
+  margin: 36px 0 10px;
+  font: 700 1.15rem/1.25 var(--label);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+.policy p,
+.policy li {
+  color: var(--muted);
+  font: 400 1.02rem/1.6 var(--body);
+}
+.policy ul {
+  margin: 0 0 16px;
+  padding-left: 1.25rem;
+}
+.policy li { margin: 0 0 8px }
+.policy strong { color: var(--cream); font-weight: 700 }
+.ad-slot {
+  margin: 28px 0;
+  min-height: 90px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 /* ---- World map ---- */
 .map-page .lead { max-width: 52ch }
 .map-lockline {
