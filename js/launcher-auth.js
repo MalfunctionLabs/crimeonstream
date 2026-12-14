@@ -233,6 +233,8 @@
       u.searchParams.set("response_type", "code");
       u.searchParams.set("scope", "user.info.basic");
       u.searchParams.set("state", state);
+      // Always show TikTok auth UI (needed to re-pick / switch sandbox target user)
+      u.searchParams.set("disable_auto_auth", "1");
       location.href = u.toString();
       return { ok: true };
     } catch {
