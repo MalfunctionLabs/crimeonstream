@@ -11,6 +11,7 @@
   "stripePaymentLinkId": "plink_1UmRnsPLglpKriOHS5KtzK7J",
   "stripeMode": "test",
   "kofiUrl": "",
-  "paypalUrl": "",
+  "paypalEmail": "donate@crimeonstream.live",
+  "paypalUrl": "https://www.paypal.com/donate/?business=donate%40crimeonstream.live&no_recurring=0&item_name=Workstation%20upgrade%20%E2%80%94%20Crime%20on%20Stream&currency_code=USD",
   "thanksNote": "Thank you. Donations go to Malfunction Labs hardware for Crime on Stream production — not in-game pay-to-win."
 }

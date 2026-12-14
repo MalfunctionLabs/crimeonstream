@@ -7,20 +7,29 @@
   const meterEl = document.getElementById("donateMeter");
   const fillEl = document.getElementById("donateFill");
   const ctaEl = document.getElementById("donateCta");
+  const paypalEl = document.getElementById("donatePaypal");
   const statusEl = document.getElementById("donateStatus");
   const thanksEl = document.getElementById("donateThanks");
 
-  function esc(s) {
-    return String(s == null ? "" : s).replace(/[<>&"]/g, (c) =>
-      ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c])
-    );
+  function httpsUrl(u) {
+    return typeof u === "string" && /^https:\/\//i.test(u.trim()) ? u.trim() : "";
   }
 
-  function pickUrl(cfg) {
-    const links = [cfg.stripePaymentLink, cfg.kofiUrl, cfg.paypalUrl].filter(
-      (u) => typeof u === "string" && /^https:\/\//i.test(u.trim())
-    );
-    return links[0] || "";
+  function setBtn(el, url, label) {
+    if (!el) return false;
+    if (url) {
+      el.href = url;
+      el.hidden = false;
+      el.removeAttribute("aria-disabled");
+      el.classList.remove("is-disabled");
+      if (label) el.textContent = label;
+      return true;
+    }
+    el.hidden = true;
+    el.href = "#";
+    el.setAttribute("aria-disabled", "true");
+    el.classList.add("is-disabled");
+    return false;
   }
 
   const thanksParam = new URLSearchParams(location.search).get("thanks") === "1";
@@ -58,26 +67,43 @@
         fillEl.setAttribute("aria-valuenow", String(pct));
       }
 
-      const url = pickUrl(cfg);
-      const live = !!(cfg.enabled && url);
-      if (ctaEl) {
-        if (live) {
-          ctaEl.href = url;
-          ctaEl.removeAttribute("aria-disabled");
-          ctaEl.classList.remove("is-disabled");
-          ctaEl.textContent = "Donate to upgrade workstation";
-        } else {
-          ctaEl.href = "#";
-          ctaEl.setAttribute("aria-disabled", "true");
-          ctaEl.classList.add("is-disabled");
+      const stripe = httpsUrl(cfg.stripePaymentLink);
+      const paypal = httpsUrl(cfg.paypalUrl);
+      const kofi = httpsUrl(cfg.kofiUrl);
+      const enabled = !!cfg.enabled;
+
+      let any = false;
+      if (enabled && stripe) {
+        any = setBtn(ctaEl, stripe, "Donate with card (Stripe)") || any;
+      } else if (enabled && kofi && !stripe) {
+        any = setBtn(ctaEl, kofi, "Donate to upgrade workstation") || any;
+      } else if (enabled && paypal && !stripe && !kofi) {
+        any = setBtn(ctaEl, paypal, "Donate with PayPal") || any;
+      } else if (!enabled || (!stripe && !paypal && !kofi)) {
+        setBtn(ctaEl, "", "");
+        if (ctaEl) {
+          ctaEl.hidden = false;
           ctaEl.textContent = "Donation link coming online";
           ctaEl.addEventListener("click", (e) => e.preventDefault());
         }
       }
-      if (statusEl) {
-        statusEl.textContent = live
-          ? "Checkout opens in a new tab. Secure payment via your chosen provider."
-          : "Owner: set stripePaymentLink (or kofiUrl / paypalUrl) in /donate/config.json and set enabled: true.";
+
+      if (enabled && paypal && stripe) {
+        any = setBtn(paypalEl, paypal, "PayPal") || any;
+      } else if (enabled && paypal && !stripe) {
+        setBtn(paypalEl, "", "");
+      } else {
+        setBtn(paypalEl, "", "");
+      }
+
+      if (statusEl && !thanksParam) {
+        const bits = [];
+        if (enabled && stripe) bits.push("Stripe");
+        if (enabled && paypal) bits.push("PayPal");
+        if (enabled && kofi) bits.push("Ko-fi");
+        statusEl.textContent = bits.length
+          ? "Checkout opens in a new tab · " + bits.join(" · ")
+          : "Owner: set stripePaymentLink or paypalUrl in /donate/config.json and enabled: true.";
       }
     })
     .catch(() => {
