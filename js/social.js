@@ -217,7 +217,7 @@
     if (els.mastTitle) els.mastTitle.textContent = "Your place in the city";
     if (els.mastLede)
       els.mastLede.textContent =
-        "Sign in for your Social profile — friends, crew, submissions, linked apps, and account settings. The Windows client stays on the download portal.";
+        "Sign in for friends, crew, submissions, linked apps, and settings.";
     const resume = document.getElementById("resumeSession");
     if (resume) {
       const saved = opts && opts.saved;

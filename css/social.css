@@ -3,9 +3,32 @@
 .social-page .topbar {
   position: sticky;
   top: 0;
+  z-index: 20;
   background: rgba(10, 12, 16, 0.94);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid rgba(240, 178, 40, 0.14);
+}
+
+/* Signed-out: one viewport, no page scroll (desktop + mobile) */
+body.is-signed-out.social-page {
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+body.is-signed-out .foot {
+  display: none;
+}
+body.is-signed-out .social-mast {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+  align-items: center;
+  padding: 12px clamp(14px, 4vw, 40px) 16px;
+}
+body.is-signed-in .social-mast {
+  min-height: min(36vh, 360px);
 }
 
 .social-mast {
@@ -16,16 +39,6 @@
   overflow: hidden;
   isolation: isolate;
   padding: 120px clamp(16px, 4vw, 48px) 36px;
-}
-body.is-signed-out .social-mast {
-  min-height: 100vh;
-  min-height: 100dvh;
-  align-items: center;
-  padding-top: 100px;
-  padding-bottom: 48px;
-}
-body.is-signed-in .social-mast {
-  min-height: min(42vh, 420px);
 }
 .social-mast-bg {
   position: absolute;
@@ -46,22 +59,47 @@ body.is-signed-in .social-mast {
   width: min(1100px, 100%);
   margin: 0 auto;
   display: grid;
-  gap: 10px;
+  gap: 8px;
+  align-content: center;
+}
+body.is-signed-out .social-mast-inner {
+  gap: 6px;
+  max-height: 100%;
 }
 .social-mast .brand-mark {
   width: min(420px, 88vw);
   filter: drop-shadow(0 14px 32px rgba(0, 0, 0, 0.6));
+}
+body.is-signed-out .social-mast .brand-mark {
+  width: min(280px, 62vw);
+  max-height: 18vh;
+  object-fit: contain;
+  object-position: left center;
 }
 .social-mast h1 {
   margin: 0;
   font: 400 clamp(2.4rem, 7vw, 3.4rem)/0.92 var(--head);
   letter-spacing: 0.03em;
 }
+body.is-signed-out .social-mast h1 {
+  font-size: clamp(1.7rem, 5.5vw, 2.6rem);
+}
 .social-mast .lede {
   margin: 0;
   max-width: 46ch;
   color: var(--muted);
   font-size: 1.05rem;
+}
+body.is-signed-out .social-mast .lede {
+  font-size: clamp(0.88rem, 2.4vw, 1rem);
+  max-width: 40ch;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+body.is-signed-out .social-mast .kicker {
+  margin: 0;
 }
 .social-id {
   display: flex;
@@ -125,28 +163,29 @@ body.is-signed-in .social-mast {
 
 /* Auth CTAs sit in the mast composition — never a floating overlay card */
 .mast-auth {
-  width: min(420px, 100%);
-  margin-top: 8px;
+  width: min(440px, 100%);
+  margin-top: 4px;
   display: grid;
-  gap: 10px;
+  gap: 6px;
 }
 .mast-auth .auth-grid {
   display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 8px;
 }
 .mast-auth .auth-btn {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   width: 100%;
-  min-height: 48px;
-  padding: 10px 14px;
+  min-height: 44px;
+  padding: 8px 10px;
   border: 1px solid rgba(240, 178, 40, 0.4);
   background: rgba(10, 12, 16, 0.55);
   color: var(--cream);
-  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
-  font: 700 0.86rem/1.1 var(--label);
-  letter-spacing: 0.06em;
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+  font: 700 0.72rem/1.1 var(--label);
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   cursor: pointer;
   text-align: left;
@@ -157,40 +196,96 @@ body.is-signed-in .social-mast {
   background: rgba(10, 12, 16, 0.72);
 }
 .mast-auth .auth-btn .ico {
-  width: 28px;
-  height: 28px;
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
   display: grid;
   place-items: center;
   background: rgba(240, 178, 40, 0.14);
   color: var(--amber);
-  font-size: 0.85rem;
+  font-size: 0.78rem;
 }
 .mast-auth .auth-btn .meta {
-  margin-left: auto;
-  color: var(--muted);
-  font-size: 0.68rem;
-  letter-spacing: 0.1em;
+  display: none;
 }
-.mast-auth .auth-btn.ready .meta { color: var(--cyan) }
+.mast-auth .auth-btn.ready { border-color: rgba(94, 210, 220, 0.45) }
 .mast-auth .ghost-link {
   justify-self: start;
-  padding: 8px 0;
+  padding: 4px 0;
   border: 0;
   background: transparent;
   color: var(--muted);
-  font: 600 0.78rem/1.3 var(--label);
+  font: 600 0.72rem/1.3 var(--label);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   cursor: pointer;
 }
 .mast-auth .ghost-link:hover { color: var(--cyan) }
 .mast-auth-note {
-  margin: 4px 0 0;
+  margin: 2px 0 0;
   max-width: 42ch;
   color: var(--muted);
-  font-size: 0.88rem;
+  font-size: 0.78rem;
+  line-height: 1.35;
 }
 .mast-auth-note a { color: var(--amber-hot) }
+.mast-auth .social-status {
+  margin: 0;
+  min-height: 1.1em;
+  font-size: 0.78rem;
+}
+
+@media (max-width: 420px) {
+  body.is-signed-out .social-mast .brand-mark {
+    width: min(200px, 55vw);
+    max-height: 14vh;
+  }
+  .mast-auth .auth-grid {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .mast-auth .auth-btn {
+    min-height: 42px;
+  }
+  body.is-signed-out .mast-auth-note {
+    display: none;
+  }
+}
+
+@media (max-height: 700px) {
+  body.is-signed-out .social-mast .brand-mark {
+    max-height: 12vh;
+    width: min(220px, 50vw);
+  }
+  body.is-signed-out .social-mast h1 {
+    font-size: clamp(1.45rem, 4.5vw, 2rem);
+  }
+  body.is-signed-out .social-mast .lede {
+    -webkit-line-clamp: 1;
+  }
+  .mast-auth .auth-btn {
+    min-height: 40px;
+    padding: 6px 10px;
+  }
+}
+
+@media (max-height: 560px) {
+  body.is-signed-out .social-mast .brand-mark,
+  body.is-signed-out .social-mast .kicker {
+    display: none;
+  }
+  body.is-signed-out .mast-auth-note { display: none }
+}
+
+/* Mobile topbar: keep chrome short so the mast still fits */
+@media (max-width: 720px) {
+  body.is-signed-out.social-page .topbar {
+    position: relative;
+  }
+  body.is-signed-out.social-page .topbar .nav {
+    display: none;
+  }
+}
 
 .social-panel[hidden] { display: none !important }
 .social-panel > .kicker { margin-bottom: 6px }
