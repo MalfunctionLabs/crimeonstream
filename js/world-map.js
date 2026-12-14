@@ -129,11 +129,13 @@
     svg.setAttribute("viewBox", "0 0 " + view.w + " " + view.h);
 
     const img = document.getElementById("mapBasemap");
-    if (img && data.basemap && data.basemap.image) {
+    const hasBasemap = !!(data.basemap && data.basemap.image);
+    if (img && hasBasemap) {
       img.setAttribute("href", data.basemap.image + "?r=" + encodeURIComponent(data.rev));
       img.setAttribute("width", view.w);
       img.setAttribute("height", view.h);
       img.setAttribute("preserveAspectRatio", "none");
+      img.removeAttribute("opacity");
     }
 
     const cellM = data.cell_m || 2000;
@@ -141,55 +143,14 @@
     const rows = (data.cells && data.cells.rows) || 13;
     renderGrid(document.getElementById("layerGrid"), cellM, cols, rows);
 
-    const L = data.layers || {};
-    const coast = document.getElementById("layerCoast");
-    const lake = document.getElementById("layerLake");
-    const islets = document.getElementById("layerIslets");
-    const roads = document.getElementById("layerRoads");
-    const river = document.getElementById("layerRiver");
+    // Basemap plate already draws coast/roads/water — do not stack vector outlines on it.
+    // Only parcels (community) + a quiet center mark + the pick pin go on top.
     const marks = document.getElementById("layerMarks");
     const parcels = document.getElementById("layerParcels");
-    const pickG = document.getElementById("layerPick");
 
-    coast.innerHTML = L.coast
-      ? '<polygon class="coast" points="' + polyPoints(L.coast.ring) + '" />'
+    marks.innerHTML = data.center
+      ? marker(data.center.x, data.center.z, "center", "CENTER")
       : "";
-    lake.innerHTML = L.lake
-      ? '<polygon class="lake" points="' + polyPoints(L.lake.ring) + '" />'
-      : "";
-    islets.innerHTML = (L.islets || [])
-      .map((i) => '<polygon class="islet" points="' + polyPoints(i.ring) + '" />')
-      .join("");
-
-    let roadHtml = "";
-    if (L.roads && L.roads.I01)
-      roadHtml +=
-        '<polyline class="road i01" points="' + linePoints(L.roads.I01.line) + '" />';
-    if (L.roads && L.roads.H01)
-      roadHtml +=
-        '<polyline class="road h01" points="' + linePoints(L.roads.H01.line) + '" />';
-    if (L.runway)
-      roadHtml +=
-        '<polygon class="runway" points="' + polyPoints(L.runway.ring) + '" />';
-    roads.innerHTML = roadHtml;
-
-    river.innerHTML = (L.river || [])
-      .map((r) => '<polyline class="river" points="' + linePoints(r.line) + '" />')
-      .join("");
-
-    let mk = "";
-    (L.junctions || []).forEach((j) => {
-      mk += marker(j.x, j.z, "junction", j.id || "J");
-    });
-    if (L.bridge) mk += marker(L.bridge.x, L.bridge.z, "bridge", L.bridge.id || "B01");
-    (L.plateaus || []).forEach((p) => {
-      mk += marker(p.x, p.z, "plateau", p.id || "");
-    });
-    (L.nodes || []).forEach((n) => {
-      mk += marker(n.x, n.z, "node", n.id || "");
-    });
-    if (data.center) mk += marker(data.center.x, data.center.z, "center", "CENTER");
-    marks.innerHTML = mk;
 
     parcels.innerHTML = (data.parcels || [])
       .map((p) => {

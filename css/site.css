@@ -424,23 +424,17 @@ input[type="search"] {
   cursor: crosshair;
   touch-action: manipulation;
 }
-.world-map .grid { stroke: rgba(243, 239, 228, 0.08); stroke-width: 18; fill: none }
-.world-map .coast { fill: rgba(28, 36, 48, 0.35); stroke: rgba(240, 178, 40, 0.55); stroke-width: 40 }
-.world-map .lake { fill: rgba(61, 214, 224, 0.28); stroke: rgba(61, 214, 224, 0.7); stroke-width: 28 }
-.world-map .islet { fill: rgba(40, 48, 58, 0.55); stroke: rgba(240, 178, 40, 0.35); stroke-width: 24 }
-.world-map .river { fill: none; stroke: rgba(61, 214, 224, 0.65); stroke-width: 36; stroke-linecap: round; stroke-linejoin: round }
-.world-map .road { fill: none; stroke-linecap: round; stroke-linejoin: round }
-.world-map .road.i01 { stroke: rgba(243, 239, 228, 0.72); stroke-width: 70 }
-.world-map .road.h01 { stroke: rgba(240, 178, 40, 0.75); stroke-width: 48 }
-.world-map .runway { fill: rgba(243, 239, 228, 0.2); stroke: rgba(243, 239, 228, 0.75); stroke-width: 20 }
-.world-map .mk circle { fill: var(--amber); opacity: 0.85 }
-.world-map .mk.center circle { fill: var(--cyan) }
-.world-map .mk.bridge circle { fill: #f3efe4 }
+.world-map .grid { stroke: rgba(243, 239, 228, 0.12); stroke-width: 14; fill: none }
+.world-map .mk circle { fill: var(--cyan); opacity: 0.9 }
+.world-map .mk.center circle { fill: var(--cyan); opacity: 0.85 }
 .world-map .mk text {
   fill: var(--cream);
-  font-size: 220px;
+  font-size: 180px;
   font-family: "Chakra Petch", sans-serif;
   letter-spacing: 0.04em;
+  paint-order: stroke;
+  stroke: rgba(10, 12, 16, 0.75);
+  stroke-width: 40px;
 }
 .world-map .parcel { fill: rgba(240, 178, 40, 0.22); stroke: var(--amber); stroke-width: 32 }
 .world-map .pick { fill: none; stroke: var(--cyan); stroke-width: 36 }
