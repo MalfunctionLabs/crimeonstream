@@ -12,8 +12,15 @@
     }
   });
 
-  // Legal footer links on every public page
+  // Copyright + trademark line on every public footer
+  const COPY_MARK = "© 2026 Malfunction Labs · Crime on Stream™ · Live City™";
   document.querySelectorAll(".foot").forEach((foot) => {
+    if (!/©\s*2026\s*Malfunction Labs/.test(foot.textContent) || !/Crime on Stream™/.test(foot.textContent)) {
+      const lead = document.createElement("span");
+      lead.className = "copy-mark";
+      lead.textContent = COPY_MARK + " · ";
+      foot.prepend(lead);
+    }
     if (foot.dataset.legal === "1") return;
     const html = foot.innerHTML;
     if (/\/privacy\//i.test(html) && /\/terms\//i.test(html)) {
