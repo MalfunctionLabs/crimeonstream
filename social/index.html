@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Chakra+Petch:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="/css/site.css?v=20261214c">
-<link rel="stylesheet" href="/css/social.css?v=20261214club18b">
+<link rel="stylesheet" href="/css/social.css?v=20261214club19">
 </head>
 <body class="page social-page is-signed-out" data-no-socialbar>
   <header class="topbar">
@@ -84,6 +84,14 @@
         <button type="button" data-panel="connected">Linked apps</button>
         <button type="button" data-panel="settings">Settings</button>
       </nav>
+    </div>
+
+    <div class="social-ad social-ad-top" aria-label="Sponsored">
+      <ins class="adsbygoogle"
+           style="display:block"
+           data-ad-client="ca-pub-7273535826340846"
+           data-ad-format="horizontal"
+           data-full-width-responsive="true"></ins>
     </div>
 
     <div class="social-body">
@@ -217,19 +225,33 @@
     </div>
   </div>
 
+  <div class="social-ad social-ad-foot" aria-label="Sponsored">
+    <ins class="adsbygoogle"
+         style="display:block"
+         data-ad-client="ca-pub-7273535826340846"
+         data-ad-format="rectangle"
+         data-full-width-responsive="true"></ins>
+  </div>
+
   <div class="social-foot-wrap" id="socialFoot">
     <div data-cos-socials></div>
     <p class="foot" data-legal="1">
       © 2026 Malfunction Labs · Crime on Stream™ · Live City™ · Live City Social ·
-      <a href="/">City</a> · <a href="/launcher/">Download</a> ·
+      <a href="/">City</a> · <a href="/launcher/">Download</a> · <a href="/donate/">Donate</a> ·
       <a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a> ·
       <a href="mailto:support@crimeonstream.live">support</a>
     </p>
   </div>
 
-<script src="/js/launcher-auth.js?v=20261214club18b"></script>
-<script src="/js/cos-socials.js?v=20261214club18b"></script>
-<script src="/js/social.js?v=20261214club18b"></script>
+<script src="/js/launcher-auth.js?v=20261214club19"></script>
+<script src="/js/cos-socials.js?v=20261214club19"></script>
+<script src="/js/social.js?v=20261214club19"></script>
 <script src="/js/site.js?v=20261214ads1"></script>
+<script>
+  document.querySelectorAll(".social-ad-foot .adsbygoogle:not([data-ads-filled])").forEach(function (el) {
+    el.setAttribute("data-ads-filled", "1");
+    try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
+  });
+</script>
 </body>
 </html>

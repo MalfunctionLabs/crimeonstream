@@ -1,4 +1,4 @@
-/* Load donate/config.json and wire CTA + goal meter. */
+/* Load donate/config.json — lights-on support, no public totals / max goal. */
 (function () {
   const cfgUrl = "/donate/config.json";
   const titleEl = document.getElementById("donateTitle");
@@ -42,29 +42,18 @@
       if (thanksEl && cfg.thanksNote) thanksEl.textContent = cfg.thanksNote;
       if (thanksParam && statusEl) {
         statusEl.setAttribute("data-ok", "1");
-        statusEl.textContent = "Payment received — thank you for backing the workstation.";
+        statusEl.textContent = "Payment received — thank you for keeping the lights on.";
       }
 
-      const goal = Number(cfg.goalUsd) || 0;
-      const raised = cfg.raisedUsd != null ? Number(cfg.raisedUsd) : null;
+      // Never publish raised/goal totals on the page (UserSubmit).
       if (goalEl) {
         goalEl.textContent =
-          raised != null && goal > 0
-            ? "$" +
-              raised.toLocaleString("en-US") +
-              " / $" +
-              goal.toLocaleString("en-US") +
-              " · " +
-              (cfg.goalLabel || "goal")
-            : goal > 0
-              ? "Goal · $" + goal.toLocaleString("en-US") + " · " + (cfg.goalLabel || "")
-              : cfg.goalLabel || "";
+          cfg.goalLabel || "Any amount helps keep Live City online.";
       }
-      if (meterEl && fillEl && goal > 0 && raised != null) {
-        meterEl.hidden = false;
-        const pct = Math.max(0, Math.min(100, Math.round((raised / goal) * 100)));
-        fillEl.style.width = pct + "%";
-        fillEl.setAttribute("aria-valuenow", String(pct));
+      if (meterEl) meterEl.hidden = true;
+      if (fillEl) {
+        fillEl.style.width = "0%";
+        fillEl.setAttribute("aria-valuenow", "0");
       }
 
       const stripe = httpsUrl(cfg.stripePaymentLink);
@@ -72,7 +61,7 @@
       const enabled = !!cfg.enabled;
 
       if (enabled && stripe) {
-        setBtn(ctaEl, stripe, "Donate with card (Stripe)");
+        setBtn(ctaEl, stripe, "Donate any amount (Stripe)");
       } else if (enabled && kofi) {
         setBtn(ctaEl, kofi, "Donate on Ko-fi");
       } else {
@@ -95,7 +84,7 @@
         if (enabled && stripe) bits.push("Stripe");
         if (enabled && kofi) bits.push("Ko-fi");
         statusEl.textContent = bits.length
-          ? "Checkout opens in a new tab · " + bits.join(" · ")
+          ? "Pick any amount · checkout opens in a new tab · " + bits.join(" · ")
           : "Owner: set stripePaymentLink or kofiUrl in /donate/config.json and enabled: true.";
       }
     })

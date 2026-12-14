@@ -1,16 +1,17 @@
 {
-  "schema": 1,
+  "schema": 2,
   "enabled": true,
-  "title": "Donate to upgrade workstation",
-  "blurb": "Live City runs on one building machine. Chip in to upgrade the workstation that compiles, streams, and ships hourly builds — so the island stays online while chat builds the city.",
-  "goalLabel": "Dev workstation upgrade",
-  "goalUsd": 2500,
-  "raisedUsd": 0,
+  "title": "Keep the lights on",
+  "blurb": "Live City stays live because the build box, stream, and site stay online. Chip in any amount to keep the lights on — no goal meter, no public total.",
+  "goalLabel": "Any amount helps keep Live City online.",
+  "goalUsd": 0,
+  "raisedUsd": null,
+  "showProgress": false,
   "currency": "USD",
   "stripePaymentLink": "https://donate.stripe.com/test_3cIaEZdbl7Wj61g3KUcbC00",
   "stripePaymentLinkId": "plink_1UmRnsPLglpKriOHS5KtzK7J",
   "stripeMode": "test",
   "kofiUrl": "https://ko-fi.com/crimeonstreamlivecity",
   "paypalUrl": "",
-  "thanksNote": "Thank you. Donations go to Malfunction Labs hardware for Crime on Stream production — not in-game pay-to-win."
+  "thanksNote": "Thank you. Donations go to Malfunction Labs for Crime on Stream production — keeping servers, stream, and builds online. Not pay-to-win."
 }

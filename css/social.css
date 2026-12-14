@@ -246,6 +246,15 @@ body.is-signed-in .social-body {
   outline-offset: 2px;
 }
 
+.social-ad {
+  width: min(1100px, 100%);
+  margin: 12px auto;
+  padding: 8px clamp(16px, 4vw, 48px);
+  min-height: 90px;
+  text-align: center;
+}
+body.is-signed-out .social-ad-top { display: none }
+body.is-signed-in .social-ad-top { display: block }
 .social-foot-wrap {
   width: min(1100px, 100%);
   margin: 0 auto;

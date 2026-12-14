@@ -201,6 +201,12 @@
     paintSubmissions();
     const hash = (location.hash || "#home").replace(/^#/, "") || "home";
     showPanel(hash);
+    document.querySelectorAll(".social-ad .adsbygoogle:not([data-ads-filled])").forEach((el) => {
+      el.setAttribute("data-ads-filled", "1");
+      try {
+        (window.adsbygoogle = window.adsbygoogle || []).push({});
+      } catch (_) {}
+    });
   }
 
   function showSignedOut() {
