@@ -41,15 +41,6 @@
       }
     }
     foot.dataset.legal = "1";
-
-    // Icon strip above footer only — does not alter legal links
-    if (
-      !document.body.hasAttribute("data-no-socialbar") &&
-      !(foot.previousElementSibling && foot.previousElementSibling.classList.contains("cos-socialbar")) &&
-      !foot.parentElement.querySelector(":scope > .cos-socialbar, :scope > [data-cos-socials] .cos-socialbar")
-    ) {
-      // Left to /js/cos-socials.js when that script is on the page with [data-cos-socials]
-    }
   });
 
   // Google AdSense (Malfunction Labs publisher) — Auto ads on public pages
