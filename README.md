@@ -5,6 +5,8 @@ Crime on Stream · Live City public site (GitHub Pages).
 | Path | Purpose |
 | --- | --- |
 | `/` | Brand hero + entry |
+| `/launcher/` | Sign-in launcher (Google/Discord/Twitch/TikTok/email when configured) |
+| `/launcher/callback/` | OAuth return |
 | `/play/` | How to play + commands |
 | `/city-desk/` | SWARMLINK public readout |
 | `/credits/` | Community credits (preview) |

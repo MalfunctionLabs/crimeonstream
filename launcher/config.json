@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "game": "Live City",
+  "playUrl": "",
+  "streamUrl": "",
+  "auth": {
+    "googleClientId": "",
+    "discordClientId": "",
+    "twitchClientId": "",
+    "tiktokClientKey": "",
+    "emailEndpoint": "",
+    "redirectUri": "https://crimeonstream.live/launcher/callback/"
+  },
+  "note": "Public OAuth client IDs only. Never put client secrets in this file. Email magic-link needs a POST endpoint that sends mail."
+}
