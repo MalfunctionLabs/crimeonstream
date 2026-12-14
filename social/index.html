@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0c10">
-<meta name="description" content="Crime on Stream: Live City Social — sign in and connect Discord, Twitch, YouTube, TikTok, and Google.">
+<meta name="description" content="Crime on Stream: Live City Social — account, friends, submissions, connected apps, and settings.">
 <meta property="og:title" content="Live City Social · Crime on Stream">
 <meta property="og:url" content="https://crimeonstream.live/social/">
 <meta property="og:image" content="https://crimeonstream.live/media/title-sign.webp">
@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Chakra+Petch:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="/css/launcher.css?v=20261214social1">
+<link rel="stylesheet" href="/css/launcher.css?v=20261214club1">
 </head>
 <body class="launcher portal">
   <header class="launch-top">
@@ -25,6 +25,7 @@
       <a href="/launcher/">Download</a>
       <a href="/play/">How to play</a>
       <a href="/map/">Map</a>
+      <a href="/submit/">Submit</a>
       <a href="/city-desk/">City desk</a>
       <a href="/updates/">Updates</a>
     </nav>
@@ -34,42 +35,143 @@
     <div class="launch-bg" role="img" aria-label="Night city"></div>
     <div class="launch-veil" aria-hidden="true"></div>
 
-    <div class="portal-grid social-grid">
-      <section class="portal-card account-card social-hero" aria-labelledby="socialTitle">
+    <!-- Signed out: gate -->
+    <div id="signedOut" class="portal-grid social-grid">
+      <section class="portal-card account-card" aria-labelledby="socialTitle">
         <a href="/" class="launch-brand-link" aria-label="Back to city home">
           <img class="launch-brand" src="/media/title-sign.webp" width="640" height="360" alt="Crime on Stream Live City">
         </a>
         <p class="launch-kicker">Crime on Stream · Live City Social</p>
-        <h1 class="launch-title" id="socialTitle">Your city ID</h1>
-        <p class="launch-lede">Sign in to Live City Social, then connect the apps you already use — Discord, Twitch, YouTube, TikTok, Google. Download the Windows client from the <a href="/launcher/">download portal</a>.</p>
+        <h1 class="launch-title" id="socialTitle">Enter the club</h1>
+        <p class="launch-lede">Your Social home for Live City — profile, friends, submissions, linked apps, and account settings. The Windows client downloads from the <a href="/launcher/">download portal</a>.</p>
 
-        <div id="signedOut" class="acct-block">
-          <div class="auth-grid" id="authGrid">
-            <button type="button" class="auth-btn" data-provider="google" data-mode="signin"><span class="ico" aria-hidden="true">G</span>Sign in with Google<span class="meta">Primary</span></button>
-            <button type="button" class="auth-btn" data-provider="discord" data-mode="signin"><span class="ico" aria-hidden="true">D</span>Sign in with Discord<span class="meta">Primary</span></button>
-            <button type="button" class="auth-btn" data-provider="twitch" data-mode="signin"><span class="ico" aria-hidden="true">T</span>Sign in with Twitch<span class="meta">Primary</span></button>
-            <button type="button" class="auth-btn" data-provider="tiktok" data-mode="signin"><span class="ico" aria-hidden="true">♪</span>Sign in with TikTok<span class="meta">Login Kit</span></button>
-          </div>
-          <div class="divider">or</div>
-          <button type="button" class="ghost-link" data-provider="guest" data-mode="signin">Continue as guest (links still work locally)</button>
-          <p class="status" id="status" role="status"></p>
+        <div class="auth-grid" id="authGrid">
+          <button type="button" class="auth-btn" data-provider="google" data-mode="signin"><span class="ico" aria-hidden="true">G</span>Sign in with Google<span class="meta">Primary</span></button>
+          <button type="button" class="auth-btn" data-provider="discord" data-mode="signin"><span class="ico" aria-hidden="true">D</span>Sign in with Discord<span class="meta">Primary</span></button>
+          <button type="button" class="auth-btn" data-provider="twitch" data-mode="signin"><span class="ico" aria-hidden="true">T</span>Sign in with Twitch<span class="meta">Primary</span></button>
+          <button type="button" class="auth-btn" data-provider="tiktok" data-mode="signin"><span class="ico" aria-hidden="true">♪</span>Sign in with TikTok<span class="meta">Login Kit</span></button>
         </div>
-
-        <div id="signedIn" class="acct-block" hidden>
-          <p class="who" id="who"></p>
-          <p class="quiet">You’re in Live City Social. Connect apps for chat credits, stream votes, and future cross-play identity. Disconnect anytime.</p>
-
-          <ul class="link-list" id="linkList" aria-label="Connected apps"></ul>
-
-          <div class="desk-actions" style="margin-top:18px">
-            <a class="secondary" href="/launcher/">Download portal</a>
-            <a class="secondary" href="/play/">How to play</a>
-            <a class="secondary" href="/city-desk/">City desk</a>
-            <button type="button" class="secondary" id="signOut">Sign out</button>
-          </div>
-          <p class="status" id="linkStatus" role="status"></p>
-        </div>
+        <div class="divider">or</div>
+        <button type="button" class="ghost-link" data-provider="guest" data-mode="signin">Continue as guest</button>
+        <p class="status" id="status" role="status"></p>
       </section>
+    </div>
+
+    <!-- Signed in: Social Club shell -->
+    <div id="signedIn" class="club" hidden>
+      <header class="club-banner">
+        <div class="club-banner-text">
+          <p class="launch-kicker">Crime on Stream · Live City Social</p>
+          <h1 class="club-name" id="whoTitle">Player</h1>
+          <p class="club-tag" id="whoMeta"></p>
+        </div>
+        <div class="club-banner-actions">
+          <a class="secondary" href="/launcher/">Download</a>
+          <button type="button" class="secondary" id="signOut">Sign out</button>
+        </div>
+      </header>
+
+      <div class="club-layout">
+        <nav class="club-nav" aria-label="Social sections">
+          <button type="button" class="club-nav-btn" data-panel="overview" aria-current="page">Overview</button>
+          <button type="button" class="club-nav-btn" data-panel="friends">Friends</button>
+          <button type="button" class="club-nav-btn" data-panel="crew">Crew</button>
+          <button type="button" class="club-nav-btn" data-panel="submissions">Submissions</button>
+          <button type="button" class="club-nav-btn" data-panel="activity">Activity</button>
+          <button type="button" class="club-nav-btn" data-panel="connected">Connected</button>
+          <button type="button" class="club-nav-btn" data-panel="settings">Settings</button>
+        </nav>
+
+        <div class="club-main">
+          <section class="club-panel" id="panel-overview" data-panel-view="overview">
+            <h2 class="club-h">Overview</h2>
+            <p class="quiet">Your Live City Social home — same idea as a social club profile. Jump to friends, tips, or linked apps.</p>
+            <div class="club-tiles" id="overviewTiles"></div>
+          </section>
+
+          <section class="club-panel" id="panel-friends" data-panel-view="friends" hidden>
+            <h2 class="club-h">Friends</h2>
+            <p class="quiet">People you ride with in Live City. Day Zero keeps the list on this device until the social server ships.</p>
+            <form class="club-form" id="friendForm">
+              <label class="field">
+                <span>Add by handle</span>
+                <input id="friendHandle" maxlength="40" placeholder="player_name" autocomplete="off">
+              </label>
+              <button type="submit" class="link-btn">Add friend</button>
+            </form>
+            <ul class="club-list" id="friendList" aria-label="Friends"></ul>
+            <p class="status" id="friendStatus" role="status"></p>
+          </section>
+
+          <section class="club-panel" id="panel-crew" data-panel-view="crew" hidden>
+            <h2 class="club-h">Crew</h2>
+            <p class="quiet">Crew tags, invites, and shared garage access land after Day Zero. For now, rally on the stream and City desk.</p>
+            <div class="club-empty">
+              <p>No crew yet.</p>
+              <div class="desk-actions">
+                <a class="secondary" href="/city-desk/">City desk</a>
+                <a class="secondary" href="/play/">How to play</a>
+              </div>
+            </div>
+          </section>
+
+          <section class="club-panel" id="panel-submissions" data-panel-view="submissions" hidden>
+            <h2 class="club-h">Submissions</h2>
+            <p class="quiet">Tips, art, models, and road ideas — same shape as in-game F8. Pin a spot on the map, then file the report.</p>
+            <div class="desk-actions" style="margin:14px 0 18px">
+              <a class="secondary" href="/submit/">New submission</a>
+              <a class="secondary" href="/map/">World map</a>
+              <a class="secondary" href="/city-desk/">City desk</a>
+            </div>
+            <ul class="club-list" id="submissionList" aria-label="Recent submission drafts"></ul>
+            <p class="quiet" id="submissionHint"></p>
+          </section>
+
+          <section class="club-panel" id="panel-activity" data-panel-view="activity" hidden>
+            <h2 class="club-h">Activity</h2>
+            <p class="quiet">Studio bulletin, shipped updates, and what’s moving through the desk.</p>
+            <ul class="club-list club-links">
+              <li><a href="/city-desk/"><strong>City desk</strong><span>Live queue and studio notes</span></a></li>
+              <li><a href="/updates/"><strong>Updates</strong><span>Build drops and patch notes</span></a></li>
+              <li><a href="/credits/"><strong>Credits</strong><span>Who built what</span></a></li>
+              <li><a href="/map/"><strong>World map</strong><span>Pin lots and sketch roads</span></a></li>
+            </ul>
+          </section>
+
+          <section class="club-panel" id="panel-connected" data-panel-view="connected" hidden>
+            <h2 class="club-h">Connected apps</h2>
+            <p class="quiet">Link Discord, Twitch, YouTube, TikTok, and Google for chat credits, stream votes, and future cross-play identity.</p>
+            <ul class="link-list" id="linkList" aria-label="Connected apps"></ul>
+            <p class="status" id="linkStatus" role="status"></p>
+          </section>
+
+          <section class="club-panel" id="panel-settings" data-panel-view="settings" hidden>
+            <h2 class="club-h">Account settings</h2>
+            <p class="quiet">Local Social preferences on this browser. Server-backed profiles arrive with the Live City social backend.</p>
+            <form class="club-form" id="settingsForm">
+              <label class="field">
+                <span>Display name</span>
+                <input id="settingName" maxlength="48" autocomplete="nickname">
+              </label>
+              <label class="field check">
+                <input type="checkbox" id="settingPublicFriends">
+                <span>Show friends list on Overview</span>
+              </label>
+              <label class="field check">
+                <input type="checkbox" id="settingNotifyDesk" checked>
+                <span>Highlight City desk on Overview</span>
+              </label>
+              <button type="submit" class="link-btn">Save settings</button>
+            </form>
+            <p class="status" id="settingsStatus" role="status"></p>
+            <div class="desk-actions" style="margin-top:22px">
+              <a class="secondary" href="/privacy/">Privacy</a>
+              <a class="secondary" href="/terms/">Terms</a>
+              <button type="button" class="link-btn danger" id="signOutSettings">Sign out</button>
+            </div>
+          </section>
+        </div>
+      </div>
     </div>
 
     <p class="launch-foot portal-foot">
@@ -80,7 +182,7 @@
       <a href="/privacy/">Privacy</a>
     </p>
   </div>
-<script src="/js/launcher-auth.js?v=20261214social1"></script>
-<script src="/js/social.js?v=20261214social1"></script>
+<script src="/js/launcher-auth.js?v=20261214club1"></script>
+<script src="/js/social.js?v=20261214club1"></script>
 </body>
 </html>
