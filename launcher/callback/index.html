@@ -19,7 +19,7 @@
       <p class="launch-foot">© 2026 Malfunction Labs · Crime on Stream™ · Live City™ · <a href="/social/">Live City Social</a> · <a href="/launcher/">Download</a> · <a href="/">City home</a> · <a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a></p>
     </div>
   </div>
-<script src="/js/launcher-auth.js?v=20261214social1"></script>
+<script src="/js/launcher-auth.js?v=20261214club11"></script>
 <script>
 (async function () {
   const status = document.getElementById("status");
@@ -27,7 +27,10 @@
   if (result.ok) {
     status.className = "status ok";
     status.textContent = "Connected. Opening Live City Social…";
-    location.replace("/social/");
+    try {
+      sessionStorage.setItem("cos.social.enter", "1");
+    } catch (_) {}
+    location.replace("/social/?enter=1");
     return;
   }
   status.className = "status err";

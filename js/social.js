@@ -251,20 +251,37 @@
       btn.title = on ? "Ready" : "Needs setup";
     });
 
-    // Fresh OAuth return → enter club. Otherwise stay signed-out; never dump a
-    // stale localStorage name onto Social Home without an explicit continue.
+    // Enter the hub only after a real auth handoff (callback flag / OAuth
+    // return / guest). Stale localStorage alone stays on the sign-in screen
+    // with an optional Continue — so a random revisit never looks “logged in.”
     const q = new URLSearchParams(location.search);
     const h = location.hash || "";
+    const fromCallback =
+      q.get("enter") === "1" ||
+      (() => {
+        try {
+          return sessionStorage.getItem("cos.social.enter") === "1";
+        } catch {
+          return false;
+        }
+      })();
     const oauthReturn =
       q.has("code") ||
-      q.has("state") ||
+      (q.has("state") && (q.has("code") || h.includes("access_token"))) ||
       h.includes("access_token") ||
       h.includes("error=");
     let justAuthed = null;
     if (oauthReturn) justAuthed = await CosAuth.finishOAuthFromHash();
     const saved = await CosAuth.verifiedSession();
-    if (justAuthed && justAuthed.ok && (justAuthed.session || saved)) {
-      showSignedIn(justAuthed.session || saved);
+    const enterHub =
+      fromCallback ||
+      (justAuthed && justAuthed.ok);
+    if (enterHub && (justAuthed?.session || saved)) {
+      try {
+        sessionStorage.removeItem("cos.social.enter");
+      } catch (_) {}
+      if (q.has("enter")) history.replaceState(null, "", "/social/");
+      showSignedIn(justAuthed?.session || saved);
     } else {
       if (justAuthed && !justAuthed.ok && justAuthed.reason)
         setStatus(els.status, justAuthed.reason, "err");
