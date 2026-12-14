@@ -204,15 +204,38 @@ body.is-signed-out .social-mast .kicker {
   border-radius: 0;
   background: transparent;
 }
-.mast-auth .auth-btn .ico-letter {
-  display: grid;
-  place-items: center;
-  background: rgba(240, 178, 40, 0.14);
-  color: var(--amber);
-  font-size: 0.78rem;
-  font-weight: 700;
+.mast-auth .auth-btn .ico-login {
+  width: 32px;
+  height: 32px;
 }
 .mast-auth .auth-btn.ready { border-color: rgba(94, 210, 220, 0.45) }
+
+/* TikTok: official Continue with TikTok asset only (no COS ring / custom colours) */
+.mast-auth .auth-btn-tiktok {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  clip-path: none;
+  backdrop-filter: none;
+  cursor: pointer;
+}
+.mast-auth .auth-btn-tiktok img {
+  display: block;
+  width: min(315px, 100%);
+  height: auto;
+}
+.mast-auth .auth-btn-tiktok:hover {
+  border: 0;
+  background: transparent;
+  filter: brightness(1.08);
+}
+.mast-auth .auth-btn-tiktok.ready {
+  border: 0;
+}
 
 .social-foot-wrap {
   width: min(1100px, 100%);
