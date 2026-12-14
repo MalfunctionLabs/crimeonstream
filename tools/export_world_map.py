@@ -173,6 +173,34 @@ def main():
         if isinstance(parcels, dict):
             parcels = parcels.get("parcels", [])
 
+    # Preserve owner lock counters if an existing pack is present.
+    prev_policy = None
+    prev_proposals = []
+    existing = args.out / "world-map.json"
+    if existing.exists():
+        try:
+            old = json.loads(existing.read_text(encoding="utf-8"))
+            prev_policy = old.get("roads_policy")
+            prev_proposals = old.get("road_proposals") or []
+        except (OSError, ValueError):
+            pass
+
+    roads_policy = prev_policy or {
+        "I01": {
+            "label": "Interstate loop I01",
+            "locked": False,
+            "owner_edits_left": 3,
+            "lock_when_exhausted": True,
+        },
+        "H01": {
+            "label": "Mountain highway H01",
+            "locked": False,
+            "owner_edits_left": 3,
+            "lock_when_exhausted": True,
+        },
+        "local": {"label": "New road", "locked": False, "open": True},
+    }
+
     pack = {
         "schema": 1,
         "game": "COS",
@@ -191,12 +219,14 @@ def main():
         },
         "basemap": {
             "image": "/media/world-map.png",
-            "note": "Design plate aligned to frame; vector overlays from this JSON",
+            "note": "Design plate aligned to frame; road vectors for draw mode",
         },
         "center": {"x": 13000, "z": 13000, "cell": "C0606"},
         "layers": build_layers(data["features"]),
+        "roads_policy": roads_policy,
+        "road_proposals": prev_proposals,
         "parcels": parcels,
-        "notes": "Rebuild with website/tools/export_world_map.py after world changes.",
+        "notes": "Rebuild with website/tools/export_world_map.py after world changes. Owner road fits: apply_road_edit.py --owner.",
     }
 
     args.out.mkdir(parents=True, exist_ok=True)

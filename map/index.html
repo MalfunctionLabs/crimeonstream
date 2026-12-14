@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0c10">
-<meta name="description" content="Live City world map — pick X/Z metres and a planning cell for your idea. Updates when the world pack changes.">
+<meta name="description" content="Live City world map — pin X/Z for ideas, or draw and adjust roads. Highway locks after owner fit passes.">
 <meta property="og:title" content="World map · Crime on Stream">
 <meta property="og:url" content="https://crimeonstream.live/map/">
 <meta property="og:image" content="https://crimeonstream.live/media/world-map.png">
@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Chakra+Petch:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="/css/site.css?v=20261213h">
+<link rel="stylesheet" href="/css/site.css?v=20261213i">
 </head>
 <body class="page">
   <header class="topbar">
@@ -33,8 +33,14 @@
 
   <main class="wrap map-page">
     <p class="kicker">05 / World map</p>
-    <h1>Pick a spot.</h1>
-    <p class="lead">26 km frame · X east, Z north · metres from the SW corner. Click to pin a location, then send it with your idea.</p>
+    <h1>Pick a spot. Draw a road.</h1>
+    <p class="lead">Pin a lot for an idea, or sketch a road fit. After a few owner passes, I01 / H01 lock in for the season.</p>
+    <p class="map-lockline" id="highwayLock">…</p>
+
+    <div class="mode-row" role="group" aria-label="Map mode">
+      <button type="button" class="mode-btn" id="modePin" aria-pressed="true">Pin location</button>
+      <button type="button" class="mode-btn" id="modeDraw" aria-pressed="false">Draw / adjust road</button>
+    </div>
 
     <div class="map-layout">
       <div class="map-stage panel" id="mapStage">
@@ -42,6 +48,8 @@
         <svg id="mapSvg" class="world-map" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26000 26000" role="img" aria-label="Live City map">
           <image id="mapBasemap" href="/media/world-map.png" x="0" y="0" width="26000" height="26000" preserveAspectRatio="none"></image>
           <g id="layerGrid"></g>
+          <g id="layerRoads"></g>
+          <g id="layerDraft"></g>
           <g id="layerParcels"></g>
           <g id="layerMarks"></g>
           <g id="layerPick"></g>
@@ -50,29 +58,52 @@
       </div>
 
       <aside class="map-side panel">
-        <p class="lab">Selection</p>
-        <p class="map-pick" id="mapPick">Click the map to choose a spot.</p>
-        <label class="field">
-          <span>X (east, m)</span>
-          <input id="coordX" type="number" min="0" max="26000" step="1" inputmode="numeric">
-        </label>
-        <label class="field">
-          <span>Z (north, m)</span>
-          <input id="coordZ" type="number" min="0" max="26000" step="1" inputmode="numeric">
-        </label>
-        <label class="field">
-          <span>Planning cell</span>
-          <input id="coordCell" type="text" readonly>
-        </label>
-        <div class="cta-row" style="margin-top:14px;flex-wrap:wrap">
-          <a class="btn btn-play" id="useLocation" aria-disabled="true">Use for idea</a>
-          <button type="button" class="btn btn-ghost" id="clearPick">Clear</button>
+        <div id="pinPanel">
+          <p class="lab">Selection</p>
+          <p class="map-pick" id="mapPick">Click the map to choose a spot.</p>
+          <label class="field">
+            <span>X (east, m)</span>
+            <input id="coordX" type="number" min="0" max="26000" step="1" inputmode="numeric">
+          </label>
+          <label class="field">
+            <span>Z (north, m)</span>
+            <input id="coordZ" type="number" min="0" max="26000" step="1" inputmode="numeric">
+          </label>
+          <label class="field">
+            <span>Planning cell</span>
+            <input id="coordCell" type="text" readonly>
+          </label>
+          <div class="cta-row" style="margin-top:14px;flex-wrap:wrap">
+            <a class="btn btn-play" id="useLocation" aria-disabled="true">Use for idea</a>
+            <button type="button" class="btn btn-ghost" id="clearPick">Clear</button>
+          </div>
         </div>
-        <p class="hint" style="margin-top:16px">Pack updated <span id="mapUpdated">—</span>. The map reloads when the world pack revision changes.</p>
+
+        <div id="drawPanel" hidden>
+          <p class="lab">Road draw</p>
+          <label class="field">
+            <span>Target</span>
+            <select id="roadTarget"></select>
+          </label>
+          <p class="hint" id="roadStatus" style="margin-top:10px"></p>
+          <p class="map-pick" id="roadLen">0 m · 0 points</p>
+          <div class="cta-row" style="margin-top:14px;flex-wrap:wrap">
+            <button type="button" class="btn btn-ghost" id="loadOfficial">Load official path</button>
+            <button type="button" class="btn btn-ghost" id="undoPt">Undo point</button>
+            <button type="button" class="btn btn-ghost" id="clearRoad">Clear</button>
+            <button type="button" class="btn btn-play" id="submitRoad" disabled>Download proposal</button>
+          </div>
+          <p style="margin:12px 0 0">
+            <a id="submitRoadLink" class="btn btn-ghost" hidden href="/submit/">Open submit with note →</a>
+          </p>
+          <p class="hint" style="margin-top:14px">Click the map to drop points. Load official, nudge the path, download JSON for the desk. Owner applies fit with <code>apply_road_edit.py</code>; when edits hit zero, that highway locks.</p>
+        </div>
+
+        <p class="hint" style="margin-top:16px">Pack updated <span id="mapUpdated">—</span>.</p>
         <ul class="cmd" style="margin-top:18px">
           <li><code>Frame</code><span>26 000 × 26 000 m</span></li>
-          <li><code>Cells</code><span>13 × 13 · 2 km · C00–C12</span></li>
-          <li><code>Center</code><span>C0606 · 13 000 / 13 000</span></li>
+          <li><code>Cells</code><span>13 × 13 · 2 km</span></li>
+          <li><code>I01 / H01</code><span>Owner fit then lock</span></li>
         </ul>
       </aside>
     </div>
@@ -80,6 +111,6 @@
     <p class="foot"><a href="/submit/">Submit desk →</a> · <a href="/">Back to city</a></p>
   </main>
 <script src="/js/live-state.js?v=20261213c"></script>
-<script src="/js/world-map.js?v=20261213h"></script>
+<script src="/js/world-map.js?v=20261213i"></script>
 </body>
 </html>

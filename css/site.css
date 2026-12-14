@@ -404,6 +404,62 @@ input[type="search"] {
 
 /* ---- World map ---- */
 .map-page .lead { max-width: 52ch }
+.map-lockline {
+  margin: -8px 0 18px;
+  font: 600 0.85rem/1.35 var(--label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cyan);
+}
+.mode-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 18px;
+}
+.mode-btn {
+  padding: 10px 16px;
+  border: 1px solid rgba(240, 178, 40, 0.35);
+  background: rgba(16, 18, 24, 0.9);
+  color: var(--muted);
+  font: 700 0.78rem/1 var(--label);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.mode-btn[aria-pressed="true"] {
+  color: var(--ink);
+  background: var(--amber);
+  border-color: var(--amber);
+}
+.world-map.draw-mode { cursor: crosshair }
+.world-map .road {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.world-map .road.i01 {
+  stroke: rgba(243, 239, 228, 0.55);
+  stroke-width: 55;
+}
+.world-map .road.h01 {
+  stroke: rgba(240, 178, 40, 0.55);
+  stroke-width: 42;
+}
+.world-map .road.proposal {
+  stroke: rgba(61, 214, 224, 0.45);
+  stroke-width: 36;
+  stroke-dasharray: 80 60;
+}
+.world-map .road.draft {
+  stroke: var(--cyan);
+  stroke-width: 48;
+}
+.world-map .draft-pt {
+  fill: var(--cyan);
+  stroke: rgba(10, 12, 16, 0.8);
+  stroke-width: 24;
+}
 .map-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.6fr) minmax(260px, 0.7fr);

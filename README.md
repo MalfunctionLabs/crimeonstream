@@ -8,7 +8,7 @@ Crime on Stream · Live City public site (GitHub Pages).
 | `/launcher/` | Sign-in launcher (Google/Discord/Twitch/TikTok/email when configured) |
 | `/launcher/callback/` | OAuth return |
 | `/play/` | How to play + commands |
-| `/map/` | Live City world map — click for X/Z + cell; polls pack rev |
+| `/map/` | Live City world map — pin X/Z, draw/adjust roads; highway locks after owner fits |
 | `/submit/` | F8-style tip / model image submit (coords from map) |
 | `/city-desk/` | SWARMLINK public readout |
 | `/credits/` | Community credits (preview) |
