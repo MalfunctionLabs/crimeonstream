@@ -31,7 +31,8 @@ OUT = WEB / "map"
 MEDIA = WEB / "media"
 # America/Denver standard offset for stamp labels (export machine is local Denver).
 DENVER = timezone(timedelta(hours=-7), name="America/Denver")
-GRID_CORNER_IDS = frozenset({"ORIGIN", "NW", "NE", "SE"})
+# Survey / frame markers stay off the public locations layer (design CSV keeps them).
+GRID_CORNER_IDS = frozenset({"ORIGIN", "NW", "NE", "SE", "CENTER"})
 
 
 def dist(a, b):
