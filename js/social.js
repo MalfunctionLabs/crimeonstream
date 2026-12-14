@@ -290,6 +290,24 @@
       btn.addEventListener("click", () => showPanel(btn.getAttribute("data-panel")));
     });
 
+    const playBtn = document.getElementById("playLiveCity");
+    const playStatus = document.getElementById("playStatus");
+    if (playBtn) {
+      playBtn.addEventListener("click", async () => {
+        setStatus(playStatus, "Starting handoff…");
+        const result = await CosAuth.playLiveCity();
+        if (!result.ok) {
+          setStatus(playStatus, result.reason || "Handoff failed.", "err");
+          return;
+        }
+        setStatus(
+          playStatus,
+          "Opened Live City with a one-time code. If nothing launches, install the client and register crimeonstream:// (see launcher).",
+          "ok"
+        );
+      });
+    }
+
     document.getElementById("homeQuick").addEventListener("click", (ev) => {
       const a = ev.target.closest('a[href^="#"]');
       if (!a) return;

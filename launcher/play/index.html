@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Play Live City · Crime on Stream</title>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="/css/site.css">
+</head>
+<body class="portal">
+  <main class="portal-main" style="max-width:32rem;margin:4rem auto;padding:1.5rem">
+    <p class="kicker">Live City</p>
+    <h1>Play</h1>
+    <p id="status" class="status" role="status">Preparing handoff…</p>
+    <p class="lead">Signs you into the Windows client with a one-time code. Stay signed in on <a href="/social/">Live City Social</a> first.</p>
+    <p><a class="btn btn-ghost" href="/social/#games">Back to Social</a></p>
+  </main>
+  <script src="/js/launcher-auth.js"></script>
+  <script>
+    (async function () {
+      const el = document.getElementById("status");
+      function say(msg, kind) {
+        el.textContent = msg;
+        el.className = "status" + (kind ? " " + kind : "");
+      }
+      try {
+        const r = await CosAuth.playLiveCity();
+        if (!r.ok) {
+          say(r.reason || "Handoff failed.", "err");
+          return;
+        }
+        say("Opening Live City…", "ok");
+      } catch (e) {
+        say("Handoff failed.", "err");
+      }
+    })();
+  </script>
+</body>
+</html>

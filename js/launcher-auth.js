@@ -254,6 +254,43 @@
     }
   }
 
+  /** Mint a one-time city handoff code (POST /handoff/start). TikTok sandbox session required. */
+  async function startGameHandoff() {
+    const session = await verifiedSession();
+    if (!session || !(session.provider === "tiktok" || session.links?.tiktok)) {
+      return { ok: false, reason: "Sign in with TikTok on Live City Social first." };
+    }
+    try {
+      const cfg = await loadConfig();
+      const data = await tikPost("handoff/start", {}, cfg);
+      if (!data || typeof data.code !== "string" || !data.code) {
+        return { ok: false, reason: "Auth did not return a handoff code." };
+      }
+      return { ok: true, code: data.code };
+    } catch (e) {
+      const code = e && e.code;
+      if (code === "session") return { ok: false, reason: "TikTok session expired. Sign in again." };
+      if (code === "city" || code === "city_unset")
+        return { ok: false, reason: "City session issuer is offline (CITY_ISSUE_* on auth host)." };
+      return { ok: false, reason: "Could not start game handoff." };
+    }
+  }
+
+  /** Open the Windows client via custom scheme with the one-time code. */
+  function openGameWithCode(code) {
+    if (!code) return false;
+    location.href = "crimeonstream://play?code=" + encodeURIComponent(String(code));
+    return true;
+  }
+
+  /** Mint + open. Used by Social / launcher play bridge. */
+  async function playLiveCity() {
+    const r = await startGameHandoff();
+    if (!r.ok) return r;
+    openGameWithCode(r.code);
+    return { ok: true, code: r.code };
+  }
+
   async function startTikTok(cfg, mode) {
     if (!sandboxEnabled()) return {ok:false, reason:"TikTok testing is limited to sandbox users."};
     try {
@@ -486,5 +523,8 @@
     linkProvider,
     unlinkProvider,
     markSocialEnter,
+    startGameHandoff,
+    openGameWithCode,
+    playLiveCity,
   };
 })(window);
