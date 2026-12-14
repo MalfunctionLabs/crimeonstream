@@ -229,7 +229,8 @@ body.is-signed-in .social-body {
 }
 .mast-auth .auth-btn.ready { border-color: rgba(94, 210, 220, 0.45) }
 
-/* TikTok: official Continue with TikTok asset only (no COS ring / custom colours) */
+/* Official provider buttons — unmodified Google / TikTok assets (no COS chrome) */
+.mast-auth .auth-btn-google,
 .mast-auth .auth-btn-tiktok {
   display: grid;
   place-items: center;
@@ -242,16 +243,23 @@ body.is-signed-in .social-body {
   backdrop-filter: none;
   cursor: pointer;
 }
+.mast-auth .auth-btn-google img {
+  display: block;
+  width: min(240px, 100%);
+  height: auto;
+}
 .mast-auth .auth-btn-tiktok img {
   display: block;
   width: min(315px, 100%);
   height: auto;
 }
+.mast-auth .auth-btn-google:hover,
 .mast-auth .auth-btn-tiktok:hover {
   border: 0;
   background: transparent;
-  filter: brightness(1.08);
+  filter: brightness(1.06);
 }
+.mast-auth .auth-btn-google.ready,
 .mast-auth .auth-btn-tiktok.ready {
   border: 0;
 }
