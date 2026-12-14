@@ -39,6 +39,7 @@
   }
 
   function clearSession() {
+    if (getSession()?.links?.tiktok) tikPost("logout").catch(() => {});
     localStorage.removeItem(SESSION_KEY);
   }
 
@@ -77,6 +78,7 @@
   }
 
   function unlinkProvider(provider) {
+    if (provider === "tiktok") tikPost("logout").catch(() => {});
     const session = ensureLinks(getSession() || { links: {} });
     if (session.links) delete session.links[provider];
     return setSession(session);
@@ -135,23 +137,94 @@
     return { ok: true };
   }
 
-  function startTikTok(cfg, mode) {
-    const clientKey = cfg.auth && cfg.auth.tiktokClientKey;
-    if (!clientKey) {
-      return {
-        ok: false,
-        reason: "TikTok Login Kit needs a TikTok developer app + client key, then tiktokClientKey in config.",
-      };
+  function sandboxEnabled() {
+    if (new URLSearchParams(location.search).get("tiktokSandbox") === "1")
+      sessionStorage.setItem("cos.tiktok.test", "1");
+    return sessionStorage.getItem("cos.tiktok.test") === "1";
+  }
+
+  function allowedAuthOrigin(origin) {
+    try {
+      const u = new URL(origin);
+      return (
+        u.protocol === "https:" &&
+        (u.hostname === "auth.crimeonstream.live" ||
+          u.hostname.endsWith(".trycloudflare.com") ||
+          u.hostname.endsWith(".cfargotunnel.com"))
+      );
+    } catch {
+      return false;
     }
-    const state = beginOAuthState("tiktok", mode);
-    const u = new URL("https://www.tiktok.com/v2/auth/authorize/");
-    u.searchParams.set("client_key", clientKey);
-    u.searchParams.set("redirect_uri", redirectUri(cfg));
-    u.searchParams.set("response_type", "code");
-    u.searchParams.set("scope", "user.info.basic");
-    u.searchParams.set("state", state);
-    location.href = u.toString();
-    return { ok: true };
+  }
+
+  function authBase(cfg) {
+    if (sandboxEnabled()) {
+      const q = new URLSearchParams(location.search).get("tiktokAuth");
+      if (q && allowedAuthOrigin(q))
+        sessionStorage.setItem("cos.tiktok.authBase", new URL(q).origin);
+      const stored = sessionStorage.getItem("cos.tiktok.authBase");
+      if (stored && allowedAuthOrigin(stored)) return stored.replace(/\/$/, "") + "/";
+    }
+    const fromCfg = cfg && cfg.auth && cfg.auth.tiktokAuthBase;
+    const base = fromCfg && allowedAuthOrigin(fromCfg) ? fromCfg : "https://auth.crimeonstream.live";
+    return String(base).replace(/\/$/, "") + "/";
+  }
+
+  async function tikPost(path, body = {}, cfg) {
+    const res = await fetch(authBase(cfg) + path, {
+      method: "POST", credentials: "include", redirect: "error", cache: "no-store",
+      headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+      signal: AbortSignal.timeout(20000), keepalive: path === "logout"
+    });
+    if (!res.ok) throw Error("TikTok unavailable");
+    return res.json();
+  }
+
+  async function verifiedSession() {
+    const s = getSession();
+    if (!s || !(s.provider === "tiktok" || s.links?.tiktok)) return s;
+    try {
+      const cfg = await loadConfig();
+      const { displayName } = await tikPost("session", {}, cfg);
+      if (s.provider === "tiktok") s.displayName = displayName;
+      if (s.links?.tiktok) s.links.tiktok.displayName = displayName;
+      return setSession(s);
+    } catch {
+      if (s.provider === "tiktok") return null;
+      delete s.links.tiktok;
+      return s;
+    }
+  }
+
+  async function startTikTok(cfg, mode) {
+    if (!sandboxEnabled()) return {ok:false, reason:"TikTok testing is limited to sandbox users."};
+    try {
+      const {clientKey, state} = await tikPost("start", {}, cfg);
+      sessionStorage.setItem(STATE_KEY, JSON.stringify({state,provider:"tiktok",mode,at:Date.now()}));
+      const u = new URL("https://www.tiktok.com/v2/auth/authorize/");
+      u.searchParams.set("client_key", clientKey);
+      u.searchParams.set("redirect_uri", redirectUri(cfg));
+      u.searchParams.set("response_type", "code");
+      u.searchParams.set("scope", "user.info.basic");
+      u.searchParams.set("state", state);
+      location.href = u.toString();
+      return { ok: true };
+    } catch {
+      return {ok:false, reason:"TikTok sandbox sign-in is offline."};
+    }
+  }
+
+  async function finishTikTok(saved, code) {
+    try {
+      const cfg = await loadConfig();
+      const {displayName} = await tikPost("exchange", {code,state:saved.state}, cfg);
+      if (saved.mode === "link") linkProvider("tiktok", {displayName});
+      else setSession({provider:"tiktok",displayName,guest:false,at:new Date().toISOString(),
+        links:{tiktok:{connected:true,displayName,at:new Date().toISOString()}}});
+      return {ok:true};
+    } catch {
+      return {ok:false,reason:"TikTok could not verify this login. Start again from the portal."};
+    }
   }
 
   async function startEmail(cfg, email) {
@@ -188,6 +261,15 @@
       }
     })();
 
+    if (saved?.provider === "tiktok") {
+      history.replaceState({}, "", location.pathname);
+      if (!state || saved.state !== query.get("state") || access)
+        return {ok:false,reason:"Invalid TikTok callback."};
+      sessionStorage.removeItem(STATE_KEY);
+      if (err || !code || Date.now() - saved.at > 600000)
+        return {ok:false,reason:"TikTok sign-in cancelled or expired."};
+      return finishTikTok(saved,code);
+    }
     if (err) return { ok: false, reason: err };
     if (!saved || !state || saved.state !== state) {
       return { ok: false, reason: "Login state mismatch. Try again from the download portal." };
@@ -226,13 +308,6 @@
       return { ok: true, session: getSession() };
     }
 
-    if (code && saved.provider === "tiktok") {
-      return {
-        ok: false,
-        reason: "TikTok returned an auth code. A small backend must exchange it (client secret cannot live in the browser).",
-      };
-    }
-
     return { ok: false, reason: "No login token in the callback." };
   }
 
@@ -265,7 +340,7 @@
       youtube: !!a.googleClientId,
       discord: !!a.discordClientId,
       twitch: !!a.twitchClientId,
-      tiktok: !!a.tiktokClientKey,
+      tiktok: sandboxEnabled(),
       email: !!a.emailEndpoint,
     };
   }
@@ -275,6 +350,7 @@
     loadConfig,
     getSession,
     setSession,
+    verifiedSession,
     clearSession,
     start,
     finishOAuthFromHash,

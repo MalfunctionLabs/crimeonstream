@@ -110,7 +110,7 @@
       if (meta) meta.textContent = on ? "Ready" : "Needs setup";
     });
 
-    const session = CosAuth.getSession();
+    const session = await CosAuth.verifiedSession();
     if (session) showSignedIn(session, cfg);
     else showSignedOut();
 

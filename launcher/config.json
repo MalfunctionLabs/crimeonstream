@@ -16,8 +16,9 @@
     "discordClientId": "1581937538757558325",
     "twitchClientId": "4jm8le3hph3qbxspi4pby3hzj20tq1",
     "tiktokClientKey": "",
+    "tiktokAuthBase": "https://auth.crimeonstream.live",
     "emailEndpoint": "",
     "redirectUri": "https://crimeonstream.live/launcher/callback/"
   },
-  "note": "Public OAuth client IDs only. Set download.windowsUrl to a GitHub Release asset or CDN zip when the Day Zero build is published."
+  "note": "Public OAuth client IDs only. TikTok secret stays on launcher-auth (:8791). Sandbox may pass ?tiktokSandbox=1&tiktokAuth=https://….trycloudflare.com until auth.crimeonstream.live HTTPS is live. Set download.windowsUrl when Day Zero is published."
 }

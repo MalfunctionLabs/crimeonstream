@@ -1,11 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <meta name="referrer" content="no-referrer">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Connecting · Live City</title>
-<link rel="stylesheet" href="/css/launcher.css?v=20261214d">
+<link rel="stylesheet" href="/css/launcher.css?v=20261214tt1">
 </head>
 <body class="launcher">
   <div class="launch-stage">
@@ -18,11 +19,11 @@
       <p class="launch-foot"><a href="/launcher/">Back to portal</a> · <a href="/">City home</a> · <a href="/play/">How to play</a></p>
     </div>
   </div>
-<script src="/js/launcher-auth.js?v=20261214d"></script>
+<script src="/js/launcher-auth.js?v=20261214tt1"></script>
 <script>
-(function () {
+(async function () {
   const status = document.getElementById("status");
-  const result = CosAuth.finishOAuthFromHash();
+  const result = await CosAuth.finishOAuthFromHash();
   if (result.ok) {
     status.className = "status ok";
     status.textContent = "Connected. Opening portal…";
