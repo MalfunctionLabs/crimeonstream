@@ -369,7 +369,7 @@ a:focus-visible, button:focus-visible, input:focus-visible {
   max-width: 100%;
   padding: 28px 16px 48px;
   isolation: isolate;
-  overflow-x: hidden; /* clips scaled .launch-bg — was causing page scrollbars */
+  overflow: hidden; /* clips hero bleed — was causing page scrollbars when maximized */
 }
 .portal-shell > .launch-bg,
 .portal-shell > .launch-veil {
