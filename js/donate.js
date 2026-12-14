@@ -23,12 +23,18 @@
     return links[0] || "";
   }
 
+  const thanksParam = new URLSearchParams(location.search).get("thanks") === "1";
+
   fetch(cfgUrl + "?t=" + Date.now())
     .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
     .then((cfg) => {
       if (titleEl && cfg.title) titleEl.textContent = cfg.title;
       if (blurbEl && cfg.blurb) blurbEl.textContent = cfg.blurb;
       if (thanksEl && cfg.thanksNote) thanksEl.textContent = cfg.thanksNote;
+      if (thanksParam && statusEl) {
+        statusEl.setAttribute("data-ok", "1");
+        statusEl.textContent = "Payment received — thank you for backing the workstation.";
+      }
 
       const goal = Number(cfg.goalUsd) || 0;
       const raised = cfg.raisedUsd != null ? Number(cfg.raisedUsd) : null;
