@@ -10,6 +10,7 @@ Crime on Stream · Live City public site (GitHub Pages).
 | `/credits/` | Community credits (preview) |
 | `/updates/` | City bulletin / ships |
 | `/ml-cos/hidden/overlay/` | Streamlabs browser source (1920×1080, transparent; not linked from site) |
+| `/media/keychain.glb` | Hero Play CTA 3D (meshopt; source kept in CR Launch media archive) |
 | `/state.json` | Public desk feed |
 | `/ships.json` | Verified hourly ships |
 

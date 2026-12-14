@@ -16,7 +16,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Chakra+Petch:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="/css/site.css?v=20261213c">
+<link rel="stylesheet" href="/css/site.css?v=20261213d">
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
 </head>
 <body>
   <header class="topbar">
@@ -40,7 +41,22 @@
         <a class="btn btn-play" id="playCta" href="/play/">How to play</a>
         <a class="btn btn-ghost" href="/city-desk/">City desk</a>
         <a class="btn-keys" href="/play/" aria-label="Play the city">
-          <img src="/media/play-keys.webp" width="256" height="256" alt="">
+          <model-viewer
+            class="keychain-viewer"
+            src="/media/keychain.glb"
+            poster="/media/play-keys.webp"
+            alt="City keychain"
+            auto-rotate
+            rotation-per-second="22deg"
+            interaction-prompt="none"
+            shadow-intensity="0"
+            exposure="1.05"
+            camera-controls
+            touch-action="pan-y"
+            disable-tap
+            disable-zoom
+            loading="lazy"
+          ></model-viewer>
         </a>
       </div>
     </div>
