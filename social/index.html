@@ -15,9 +15,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Chakra+Petch:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="/css/site.css?v=20261214c">
-<link rel="stylesheet" href="/css/social.css?v=20261214club2">
+<link rel="stylesheet" href="/css/social.css?v=20261214club3">
 </head>
-<body class="page social-page">
+<body class="page social-page is-signed-out">
   <header class="topbar">
     <a class="brand" href="/"><img src="/media/badge-seal.webp" width="42" height="42" alt="">Crime on Stream™</a>
     <nav class="nav" aria-label="Site">
@@ -44,25 +44,21 @@
         <strong id="whoTitle">Player</strong>
         <span id="whoMeta"></span>
       </div>
+
+      <!-- Sign-in lives in the mast — no overlay card -->
+      <div id="signedOut" class="mast-auth">
+        <div class="auth-grid" id="authGrid">
+          <button type="button" class="auth-btn" data-provider="google" data-mode="signin"><span class="ico" aria-hidden="true">G</span>Google / Gmail<span class="meta">Primary</span></button>
+          <button type="button" class="auth-btn" data-provider="discord" data-mode="signin"><span class="ico" aria-hidden="true">D</span>Discord<span class="meta">Primary</span></button>
+          <button type="button" class="auth-btn" data-provider="twitch" data-mode="signin"><span class="ico" aria-hidden="true">T</span>Twitch<span class="meta">Primary</span></button>
+          <button type="button" class="auth-btn" data-provider="tiktok" data-mode="signin"><span class="ico" aria-hidden="true">♪</span>TikTok<span class="meta">Login Kit</span></button>
+        </div>
+        <button type="button" class="ghost-link" data-provider="guest" data-mode="signin">Continue as guest</button>
+        <p class="social-status" id="status" role="status"></p>
+        <p class="mast-auth-note">Already have a Crime on Stream ID? Use the same provider. Download stays at <a href="/launcher/">/launcher/</a>.</p>
+      </div>
     </div>
   </section>
-
-  <div id="signedOut">
-    <div class="social-gate" aria-labelledby="gateTitle">
-      <p class="kicker">Sign in</p>
-      <h2 id="gateTitle">Enter Live City Social</h2>
-      <p class="lead" style="margin:0;max-width:40ch">One Crime on Stream ID. Connect Discord, Twitch, YouTube, TikTok, and Google after you’re in.</p>
-      <div class="auth-grid" id="authGrid">
-        <button type="button" class="auth-btn" data-provider="google" data-mode="signin"><span class="ico" aria-hidden="true">G</span>Google / Gmail<span class="meta">Primary</span></button>
-        <button type="button" class="auth-btn" data-provider="discord" data-mode="signin"><span class="ico" aria-hidden="true">D</span>Discord<span class="meta">Primary</span></button>
-        <button type="button" class="auth-btn" data-provider="twitch" data-mode="signin"><span class="ico" aria-hidden="true">T</span>Twitch<span class="meta">Primary</span></button>
-        <button type="button" class="auth-btn" data-provider="tiktok" data-mode="signin"><span class="ico" aria-hidden="true">♪</span>TikTok<span class="meta">Login Kit</span></button>
-      </div>
-      <div class="divider">or</div>
-      <button type="button" class="ghost-link" data-provider="guest" data-mode="signin">Continue as guest</button>
-      <p class="social-status" id="status" role="status"></p>
-    </div>
-  </div>
 
   <div id="signedIn" hidden>
     <div class="social-rail-wrap">
@@ -215,7 +211,7 @@
     <a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a>
   </p>
 
-<script src="/js/launcher-auth.js?v=20261214club2"></script>
-<script src="/js/social.js?v=20261214club2"></script>
+<script src="/js/launcher-auth.js?v=20261214club3"></script>
+<script src="/js/social.js?v=20261214club3"></script>
 </body>
 </html>

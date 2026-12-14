@@ -17,6 +17,16 @@
   isolation: isolate;
   padding: 120px clamp(16px, 4vw, 48px) 36px;
 }
+body.is-signed-out .social-mast {
+  min-height: 100vh;
+  min-height: 100dvh;
+  align-items: center;
+  padding-top: 100px;
+  padding-bottom: 48px;
+}
+body.is-signed-in .social-mast {
+  min-height: min(42vh, 420px);
+}
 .social-mast-bg {
   position: absolute;
   inset: 0;
@@ -113,33 +123,26 @@
   padding: 28px clamp(16px, 4vw, 48px) 64px;
 }
 
-.social-gate {
-  width: min(520px, 100%);
-  margin: -40px auto 48px;
-  padding: 28px 24px 24px;
-  background: linear-gradient(165deg, rgba(28, 32, 40, 0.98), rgba(12, 14, 18, 0.96));
-  border: 1px solid rgba(240, 178, 40, 0.35);
-  clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
-}
-.social-gate h2 {
-  margin: 0 0 8px;
-  font: 400 2rem/1 var(--head);
-  letter-spacing: 0.04em;
-}
-.social-gate .auth-grid {
+/* Auth CTAs sit in the mast composition — never a floating overlay card */
+.mast-auth {
+  width: min(420px, 100%);
+  margin-top: 8px;
   display: grid;
   gap: 10px;
-  margin-top: 18px;
 }
-.social-gate .auth-btn {
+.mast-auth .auth-grid {
+  display: grid;
+  gap: 8px;
+}
+.mast-auth .auth-btn {
   display: flex;
   align-items: center;
   gap: 12px;
   width: 100%;
   min-height: 48px;
   padding: 10px 14px;
-  border: 1px solid rgba(240, 178, 40, 0.28);
-  background: rgba(10, 12, 16, 0.72);
+  border: 1px solid rgba(240, 178, 40, 0.4);
+  background: rgba(10, 12, 16, 0.55);
   color: var(--cream);
   clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
   font: 700 0.86rem/1.1 var(--label);
@@ -147,44 +150,47 @@
   text-transform: uppercase;
   cursor: pointer;
   text-align: left;
+  backdrop-filter: blur(6px);
 }
-.social-gate .auth-btn .ico {
+.mast-auth .auth-btn:hover {
+  border-color: var(--cyan);
+  background: rgba(10, 12, 16, 0.72);
+}
+.mast-auth .auth-btn .ico {
   width: 28px;
   height: 28px;
   display: grid;
   place-items: center;
-  background: rgba(240, 178, 40, 0.12);
+  background: rgba(240, 178, 40, 0.14);
   color: var(--amber);
   font-size: 0.85rem;
 }
-.social-gate .auth-btn .meta {
+.mast-auth .auth-btn .meta {
   margin-left: auto;
   color: var(--muted);
   font-size: 0.68rem;
   letter-spacing: 0.1em;
 }
-.social-gate .auth-btn.ready .meta { color: var(--cyan) }
-.social-gate .divider {
-  margin: 16px 0;
-  text-align: center;
-  color: var(--muted);
-  font: 600 0.7rem/1 var(--label);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-.social-gate .ghost-link {
-  display: block;
-  width: 100%;
-  padding: 12px;
+.mast-auth .auth-btn.ready .meta { color: var(--cyan) }
+.mast-auth .ghost-link {
+  justify-self: start;
+  padding: 8px 0;
   border: 0;
   background: transparent;
   color: var(--muted);
-  font: 600 0.8rem/1.3 var(--label);
-  letter-spacing: 0.08em;
+  font: 600 0.78rem/1.3 var(--label);
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   cursor: pointer;
 }
-.social-gate .ghost-link:hover { color: var(--cyan) }
+.mast-auth .ghost-link:hover { color: var(--cyan) }
+.mast-auth-note {
+  margin: 4px 0 0;
+  max-width: 42ch;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.mast-auth-note a { color: var(--amber-hot) }
 
 .social-panel[hidden] { display: none !important }
 .social-panel > .kicker { margin-bottom: 6px }

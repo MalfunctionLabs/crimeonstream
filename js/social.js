@@ -195,6 +195,8 @@
     session = next;
     els.signedOut.hidden = true;
     els.signedIn.hidden = false;
+    document.body.classList.remove("is-signed-out");
+    document.body.classList.add("is-signed-in");
     paintHeader();
     paintLinks();
     paintFriends();
@@ -206,6 +208,8 @@
   function showSignedOut() {
     els.signedIn.hidden = true;
     els.signedOut.hidden = false;
+    document.body.classList.add("is-signed-out");
+    document.body.classList.remove("is-signed-in");
     if (els.mastId) els.mastId.hidden = true;
     if (els.mastTitle) els.mastTitle.textContent = "Your place in the city";
     if (els.mastLede)
