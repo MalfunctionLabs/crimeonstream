@@ -328,7 +328,45 @@
     return { ok: true, reason: "Check your inbox for the login link." };
   }
 
-  function finishOAuthFromHash() {
+  async function resolveDisplayName(provider, accessToken, fallback) {
+    try {
+      if (provider === "google" || provider === "youtube") {
+        const res = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
+          headers: { Authorization: "Bearer " + accessToken },
+        });
+        if (res.ok) {
+          const u = await res.json();
+          return (u.name || u.email || fallback).trim();
+        }
+      }
+      if (provider === "discord") {
+        const res = await fetch("https://discord.com/api/users/@me", {
+          headers: { Authorization: "Bearer " + accessToken },
+        });
+        if (res.ok) {
+          const u = await res.json();
+          return (u.global_name || u.username || fallback).trim();
+        }
+      }
+      if (provider === "twitch") {
+        const cfg = await loadConfig();
+        const res = await fetch("https://api.twitch.tv/helix/users", {
+          headers: {
+            Authorization: "Bearer " + accessToken,
+            "Client-Id": cfg.auth.twitchClientId,
+          },
+        });
+        if (res.ok) {
+          const u = await res.json();
+          const row = u.data && u.data[0];
+          return ((row && (row.display_name || row.login)) || fallback).trim();
+        }
+      }
+    } catch (_) {}
+    return fallback;
+  }
+
+  async function finishOAuthFromHash() {
     const hash = new URLSearchParams(location.hash.replace(/^#/, ""));
     const query = new URLSearchParams(location.search);
     const access = hash.get("access_token");
@@ -344,10 +382,9 @@
       clearOAuthState();
       if (err || !code || Date.now() - saved.at > 600000)
         return { ok: false, reason: "TikTok sign-in cancelled or expired." };
-      return finishTikTok(saved, code).then((r) => {
-        if (r && r.ok) markSocialEnter(getSession());
-        return r;
-      });
+      const r = await finishTikTok(saved, code);
+      if (r && r.ok) markSocialEnter(getSession());
+      return r;
     }
     if (err) return { ok: false, reason: err };
     if (!saved || !state || saved.state !== state) {
@@ -359,7 +396,9 @@
 
     if (access) {
       const provider = saved.provider || "oauth";
-      const label = provider.charAt(0).toUpperCase() + provider.slice(1) + " player";
+      const fallback =
+        provider.charAt(0).toUpperCase() + provider.slice(1) + " player";
+      const label = await resolveDisplayName(provider, access, fallback);
       const mode = saved.mode || "signin";
 
       if (mode === "link") {

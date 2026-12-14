@@ -210,7 +210,7 @@
     showPanel(hash);
   }
 
-  function showSignedOut(opts) {
+  function showSignedOut() {
     session = null;
     els.signedIn.hidden = true;
     els.signedOut.hidden = false;
@@ -221,19 +221,6 @@
     if (els.mastLede)
       els.mastLede.textContent =
         "Sign in for friends, crew, submissions, linked apps, and settings.";
-    const resume = document.getElementById("resumeSession");
-    if (resume) {
-      const saved = opts && opts.saved;
-      if (saved && saved.displayName) {
-        resume.hidden = false;
-        resume.textContent =
-          "Continue as " + saved.displayName + " (saved on this browser)";
-        resume.dataset.resume = "1";
-      } else {
-        resume.hidden = true;
-        delete resume.dataset.resume;
-      }
-    }
   }
 
   async function boot() {
@@ -251,7 +238,8 @@
       btn.title = on ? "Ready" : "Needs setup";
     });
 
-    // Enter hub after OAuth handoff / fresh session. Stale sessions only get Continue.
+    // Finish OAuth if this page is the return URL; then hub if session exists.
+    // No "Continue as … saved on this browser" — you're in, or you're not.
     const q = new URLSearchParams(location.search);
     const h = location.hash || "";
     let handoff = null;
@@ -260,56 +248,29 @@
     } catch (_) {
       handoff = null;
     }
-    const fromCallback =
-      q.get("enter") === "1" ||
-      !!handoff ||
-      (() => {
-        try {
-          return sessionStorage.getItem("cos.social.enter") === "1";
-        } catch {
-          return false;
-        }
-      })();
-    const oauthReturn =
-      q.has("code") ||
-      h.includes("access_token") ||
-      h.includes("error=");
-    let justAuthed = null;
-    if (oauthReturn) justAuthed = await CosAuth.finishOAuthFromHash();
     if (handoff && handoff.provider) {
       try {
         CosAuth.setSession(handoff);
       } catch (_) {}
     }
+    let justAuthed = null;
+    if (h.includes("access_token") || q.has("code") || h.includes("error="))
+      justAuthed = await CosAuth.finishOAuthFromHash();
+    try {
+      sessionStorage.removeItem("cos.social.enter");
+      sessionStorage.removeItem("cos.social.handoff");
+    } catch (_) {}
+
     const saved = await CosAuth.verifiedSession();
-    function recentlyAuthed(s) {
-      if (!s || s.guest || !s.at) return false;
-      const t = Date.parse(s.at);
-      return Number.isFinite(t) && Date.now() - t < 10 * 60 * 1000;
-    }
-    const next = (justAuthed && justAuthed.session) || handoff || saved;
-    const enterHub =
-      (justAuthed && justAuthed.ok) ||
-      fromCallback ||
-      recentlyAuthed(saved) ||
-      recentlyAuthed(handoff);
-    if (enterHub && next) {
-      try {
-        sessionStorage.removeItem("cos.social.enter");
-        sessionStorage.removeItem("cos.social.handoff");
-      } catch (_) {}
-      history.replaceState(null, "", "/social/#home");
+    const next = (justAuthed && justAuthed.session) || saved;
+    if (justAuthed && !justAuthed.ok && justAuthed.reason)
+      setStatus(els.status, justAuthed.reason, "err");
+    if (next) {
+      if (q.has("enter") || h.includes("access_token") || q.has("code"))
+        history.replaceState(null, "", "/social/#home");
       showSignedIn(next);
     } else {
-      if (justAuthed && !justAuthed.ok && justAuthed.reason)
-        setStatus(els.status, justAuthed.reason, "err");
-      else if (fromCallback && !next)
-        setStatus(
-          els.status,
-          "Sign-in didn’t stick. Try Google again (one tab only).",
-          "err"
-        );
-      showSignedOut({ saved: saved || null });
+      showSignedOut();
     }
 
     document.querySelectorAll("#signedOut [data-provider]").forEach((el) => {
@@ -324,18 +285,6 @@
         if (result.session) showSignedIn(result.session);
       });
     });
-
-    const resumeBtn = document.getElementById("resumeSession");
-    if (resumeBtn) {
-      resumeBtn.addEventListener("click", async () => {
-        const again = await CosAuth.verifiedSession();
-        if (again) showSignedIn(again);
-        else {
-          showSignedOut({ saved: null });
-          setStatus(els.status, "Saved session expired — sign in again.", "err");
-        }
-      });
-    }
 
     document.querySelectorAll(".social-rail button").forEach((btn) => {
       btn.addEventListener("click", () => showPanel(btn.getAttribute("data-panel")));
@@ -424,7 +373,7 @@
 
     function doSignOut() {
       CosAuth.clearSession();
-      showSignedOut({ saved: null });
+      showSignedOut();
       setStatus(els.status, "Signed out.");
       history.replaceState(null, "", "/social/");
     }
