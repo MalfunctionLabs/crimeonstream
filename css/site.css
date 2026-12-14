@@ -45,6 +45,29 @@ a:focus-visible, button:focus-visible, input:focus-visible {
   padding: 18px clamp(16px, 4vw, 48px);
   background: linear-gradient(180deg, rgba(10, 12, 16, 0.72), transparent);
 }
+/* Home: sticky in-flow chrome so a long nav wrap doesn't crush / offset the hero */
+body.home .topbar {
+  position: sticky;
+  top: 0;
+  inset: auto;
+  background: rgba(10, 12, 16, 0.94);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(240, 178, 40, 0.14);
+}
+body.home .hero {
+  min-height: calc(100vh - 72px);
+  min-height: calc(100dvh - 72px);
+}
+body.home .hero-copy {
+  padding-top: clamp(28px, 6vh, 64px);
+}
+body.home .nav {
+  gap: 10px 14px;
+}
+body.home .nav a {
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+}
 .brand {
   display: inline-flex;
   align-items: center;
