@@ -5,6 +5,10 @@ Run after any world design / parcel change so the website map stays current:
 
   python export_world_map.py
   python export_world_map.py --rev w1-2026-12-14 --parcels parcels.json
+
+Preferred: leave tools/watch_export_world_map.ps1 running — it re-exports, mirrors
+website/, and pushes when Live_City_Unity_XZ.json or Live_City_Team3_Map.png change.
+The public /map/ page already polls world-map.meta.json every ~45s.
 """
 from __future__ import annotations
 
