@@ -62,27 +62,28 @@ body.home .topbar {
   border-bottom: 1px solid rgba(240, 178, 40, 0.14);
 }
 body.home .hero {
-  /* Leave room so After dark headline is in the first viewport on big monitors */
-  min-height: min(820px, calc(100dvh - 76px - 9rem));
+  /* Content sits high under the nav — no tall empty band */
+  min-height: 0;
   width: 100%;
-  place-items: end center;
+  place-items: start center;
+  padding: 12px 0 8px;
 }
 body.home .hero-copy {
   width: min(1200px, calc(100% - 64px));
-  margin: 0 auto 28px;
-  padding-top: 12px;
-  gap: 16px;
+  margin: 0 auto 12px;
+  padding-top: 4px;
+  gap: 12px;
   justify-items: center;
   text-align: center;
 }
 body.home .brand-mark {
-  width: min(100%, 860px);
+  width: min(100%, 780px);
   margin-inline: auto;
 }
 body.home .lede {
   max-width: 44ch;
   margin-inline: auto;
-  font-size: clamp(1.15rem, 1.55vw, 1.5rem);
+  font-size: clamp(1.1rem, 1.45vw, 1.4rem);
 }
 body.home .cta-row {
   justify-content: center;
@@ -94,10 +95,10 @@ body.home .nav a {
   font-size: 0.72rem;
   letter-spacing: 0.1em;
 }
-/* After dark + footer: full-bleed band, wide content rail */
+/* After dark + footer: full-bleed band, wide content rail — tight under hero */
 body.home > .page {
   width: 100%;
-  padding: 28px 0 40px;
+  padding: 12px 0 32px;
   min-height: auto;
   background:
     radial-gradient(1100px 480px at 80% -20%, rgba(240, 178, 40, 0.1), transparent 55%),
@@ -115,29 +116,32 @@ body.home > .page > .wrap.section {
 }
 body.home > .page .kicker {
   margin-inline: auto;
+  margin-bottom: 6px;
 }
 body.home > .page .lead {
   max-width: 54ch;
   margin-inline: auto;
-  font-size: clamp(1.15rem, 1.4vw, 1.4rem);
+  margin-bottom: 18px;
+  font-size: clamp(1.1rem, 1.35vw, 1.35rem);
 }
 body.home > .page h2 {
-  font-size: clamp(2.2rem, 4.5vw, 3.4rem);
+  font-size: clamp(2rem, 4vw, 3.1rem);
   margin-inline: auto;
+  margin-bottom: 8px;
   max-width: 22ch;
 }
 body.home > .page .split {
   grid-template-columns: 1.15fr 0.85fr;
-  gap: clamp(24px, 3vw, 48px);
+  gap: clamp(20px, 2.5vw, 40px);
   text-align: left;
   margin-inline: auto;
 }
 body.home > .page .panel {
-  padding: clamp(22px, 2.4vw, 36px);
+  padding: clamp(18px, 2vw, 28px);
 }
 body.home > .page .foot {
-  margin-top: clamp(36px, 5vh, 56px);
-  padding: 20px 0 8px;
+  margin-top: 28px;
+  padding: 16px 0 4px;
   text-align: center;
 }
 .brand {
@@ -763,14 +767,15 @@ a.btn[aria-disabled="true"] {
   .cmd li { grid-template-columns: 1fr; gap: 4px }
   .desk-row, .ship { grid-template-columns: 1fr; gap: 6px }
   body.home .hero {
-    min-height: calc(100dvh - 76px);
-    place-items: end stretch;
+    min-height: 0;
+    place-items: start stretch;
+    padding: 8px 0 4px;
   }
   body.home .hero-copy {
     width: min(920px, calc(100% - 32px));
     justify-items: start;
     text-align: left;
-    margin-bottom: 8vh;
+    margin-bottom: 10px;
   }
   body.home .lede { margin-inline: 0 }
   body.home .cta-row { justify-content: flex-start }
@@ -780,13 +785,14 @@ a.btn[aria-disabled="true"] {
 
 @media (min-width: 1400px) {
   body.home .hero {
-    min-height: min(900px, calc(100dvh - 76px - 10rem));
+    min-height: 0;
+    padding-top: 8px;
   }
   body.home .hero-copy {
     width: min(1480px, calc(100% - 96px));
   }
   body.home .brand-mark {
-    width: min(100%, 1040px);
+    width: min(100%, 920px);
   }
   body.home > .page > .wrap {
     width: min(1480px, calc(100% - 96px));
