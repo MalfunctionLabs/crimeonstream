@@ -9,7 +9,7 @@
   border-bottom: 1px solid rgba(240, 178, 40, 0.14);
 }
 
-/* Signed-out: compact first screen — legal footer always stays visible */
+/* Signed-out: landing gate. Signed-in: hub only — no hero sitting above the club. */
 body.is-signed-out.social-page {
   min-height: 100vh;
   min-height: 100dvh;
@@ -27,8 +27,24 @@ body.is-signed-out .social-foot-wrap {
   flex: 0 0 auto;
   display: block;
 }
+body.is-signed-in.social-page {
+  display: block;
+  min-height: 100vh;
+}
 body.is-signed-in .social-mast {
-  min-height: min(36vh, 360px);
+  display: none !important;
+}
+body.is-signed-in #signedIn {
+  display: block;
+}
+body.is-signed-in .social-rail-wrap {
+  top: 0;
+  position: sticky;
+  z-index: 15;
+}
+.social-page.is-signed-in .topbar {
+  position: sticky;
+  top: 0;
 }
 
 .social-mast {
@@ -121,10 +137,13 @@ body.is-signed-out .social-mast .kicker {
 
 .social-rail-wrap {
   position: sticky;
-  top: 72px;
+  top: 64px;
   z-index: 15;
   background: rgba(10, 12, 16, 0.96);
   border-bottom: 1px solid rgba(240, 178, 40, 0.18);
+}
+body.is-signed-in .social-body {
+  padding-top: 20px;
 }
 .social-rail {
   width: min(1100px, 100%);

@@ -86,14 +86,7 @@
       (session.provider || "account") +
       (session.guest ? " · guest" : "") +
       " · Live City Social";
-    // Brand mast stays brand — never swap the H1 for a personal name
-    if (els.mastTitle) els.mastTitle.textContent = "Live City Social";
-    if (els.mastLede)
-      els.mastLede.textContent =
-        "Friends, crew, submissions, linked apps, and settings — your Social home for Live City.";
-    if (els.whoTitle) els.whoTitle.textContent = name;
-    if (els.whoMeta) els.whoMeta.textContent = meta;
-    if (els.mastId) els.mastId.hidden = false;
+    // Hub identity lives in the profile strip — landing mast is hidden when signed in
     if (els.homeName) els.homeName.textContent = name;
     if (els.homeBlurb) els.homeBlurb.textContent = meta;
     if (els.homeFriendCount) {
