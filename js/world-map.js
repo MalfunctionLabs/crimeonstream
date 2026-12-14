@@ -277,9 +277,15 @@
   function renderOfficialRoads() {
     const g = document.getElementById("layerRoads");
     if (!g || !pack) return;
+    // Basemap PNG already paints I01/H01. Only draw vector centerlines in draw
+    // mode (edit guide) — otherwise the SVG + PNG double up and look like a
+    // broken overlay with mismatched junction stubs.
+    if (mode !== "draw") {
+      g.innerHTML = "";
+      return;
+    }
     const roads = (pack.layers && pack.layers.roads) || {};
     let html = "";
-    // Live centerlines only (owner fits). Basemap art may lag until re-exported.
     if (roads.I01 && roads.I01.line) {
       html +=
         '<polyline class="road i01" points="' + linePoints(roads.I01.line) + '" />';
