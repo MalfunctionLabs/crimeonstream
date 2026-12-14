@@ -1,1 +1,6 @@
-{"schema":1,"rev":"w1-HI-owner-v1-blue-smooth-2026-12-14","updated":"2026-12-13T23:58:00-07:00","url":"/map/world-map.json"}
+{
+  "schema": 1,
+  "rev": "w1-HI-blue-smooth-j02fix-2026-12-14",
+  "updated": "2026-12-14T00:05:00-07:00",
+  "url": "/map/world-map.json"
+}
