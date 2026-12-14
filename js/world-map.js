@@ -170,7 +170,8 @@
       })
       .join("");
 
-    pickG.innerHTML = "";
+    const pickG = document.getElementById("layerPick");
+    if (pickG && !pick) pickG.innerHTML = "";
     if (revEl) revEl.textContent = data.rev;
     if (updatedEl) {
       try {
