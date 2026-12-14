@@ -20,5 +20,5 @@
     "emailEndpoint": "",
     "redirectUri": "https://crimeonstream.live/launcher/callback/"
   },
-  "note": "Public OAuth client IDs only. TikTok secret stays on launcher-auth (:8791). Sandbox may pass ?tiktokSandbox=1&tiktokAuth=https://….trycloudflare.com until auth.crimeonstream.live HTTPS is live. Set download.windowsUrl when Day Zero is published."
+  "note": "Public OAuth client IDs only. TikTok secret stays on launcher-auth (:8791). Sign-in + linked apps: /social/ (Live City Social). Download: /launcher/. Sandbox: /social/?tiktokSandbox=1&tiktokAuth=https://….trycloudflare.com until auth.crimeonstream.live HTTPS is live. Set download.windowsUrl when Day Zero is published."
 }

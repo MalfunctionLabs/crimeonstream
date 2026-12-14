@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0c10">
+<meta name="description" content="Crime on Stream: Live City Social — sign in and connect Discord, Twitch, YouTube, TikTok, and Google.">
+<meta property="og:title" content="Live City Social · Crime on Stream">
+<meta property="og:url" content="https://crimeonstream.live/social/">
+<meta property="og:image" content="https://crimeonstream.live/media/title-sign.webp">
+<title>Live City Social · Crime on Stream</title>
+<link rel="canonical" href="https://crimeonstream.live/social/">
+<link rel="icon" href="/media/badge-seal.webp" type="image/webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Chakra+Petch:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="/css/launcher.css?v=20261214social1">
+</head>
+<body class="launcher portal">
+  <header class="launch-top">
+    <a class="launch-home" href="/"><img src="/media/badge-seal.webp" width="36" height="36" alt="">Crime on Stream™</a>
+    <nav class="launch-nav" aria-label="Site">
+      <a href="/">City</a>
+      <a href="/social/" aria-current="page">Social</a>
+      <a href="/launcher/">Download</a>
+      <a href="/play/">How to play</a>
+      <a href="/map/">Map</a>
+      <a href="/city-desk/">City desk</a>
+      <a href="/updates/">Updates</a>
+    </nav>
+  </header>
+
+  <div class="portal-shell">
+    <div class="launch-bg" role="img" aria-label="Night city"></div>
+    <div class="launch-veil" aria-hidden="true"></div>
+
+    <div class="portal-grid social-grid">
+      <section class="portal-card account-card social-hero" aria-labelledby="socialTitle">
+        <a href="/" class="launch-brand-link" aria-label="Back to city home">
+          <img class="launch-brand" src="/media/title-sign.webp" width="640" height="360" alt="Crime on Stream Live City">
+        </a>
+        <p class="launch-kicker">Crime on Stream · Live City Social</p>
+        <h1 class="launch-title" id="socialTitle">Your city ID</h1>
+        <p class="launch-lede">Sign in to Live City Social, then connect the apps you already use — Discord, Twitch, YouTube, TikTok, Google. Download the Windows client from the <a href="/launcher/">download portal</a>.</p>
+
+        <div id="signedOut" class="acct-block">
+          <div class="auth-grid" id="authGrid">
+            <button type="button" class="auth-btn" data-provider="google" data-mode="signin"><span class="ico" aria-hidden="true">G</span>Sign in with Google<span class="meta">Primary</span></button>
+            <button type="button" class="auth-btn" data-provider="discord" data-mode="signin"><span class="ico" aria-hidden="true">D</span>Sign in with Discord<span class="meta">Primary</span></button>
+            <button type="button" class="auth-btn" data-provider="twitch" data-mode="signin"><span class="ico" aria-hidden="true">T</span>Sign in with Twitch<span class="meta">Primary</span></button>
+            <button type="button" class="auth-btn" data-provider="tiktok" data-mode="signin"><span class="ico" aria-hidden="true">♪</span>Sign in with TikTok<span class="meta">Login Kit</span></button>
+          </div>
+          <div class="divider">or</div>
+          <button type="button" class="ghost-link" data-provider="guest" data-mode="signin">Continue as guest (links still work locally)</button>
+          <p class="status" id="status" role="status"></p>
+        </div>
+
+        <div id="signedIn" class="acct-block" hidden>
+          <p class="who" id="who"></p>
+          <p class="quiet">You’re in Live City Social. Connect apps for chat credits, stream votes, and future cross-play identity. Disconnect anytime.</p>
+
+          <ul class="link-list" id="linkList" aria-label="Connected apps"></ul>
+
+          <div class="desk-actions" style="margin-top:18px">
+            <a class="secondary" href="/launcher/">Download portal</a>
+            <a class="secondary" href="/play/">How to play</a>
+            <a class="secondary" href="/city-desk/">City desk</a>
+            <button type="button" class="secondary" id="signOut">Sign out</button>
+          </div>
+          <p class="status" id="linkStatus" role="status"></p>
+        </div>
+      </section>
+    </div>
+
+    <p class="launch-foot portal-foot">
+      © 2026 Malfunction Labs · Crime on Stream™ · Live City™ · Live City Social ·
+      <a href="/">City</a> ·
+      <a href="/launcher/">Download</a> ·
+      <a href="/terms/">Terms</a> ·
+      <a href="/privacy/">Privacy</a>
+    </p>
+  </div>
+<script src="/js/launcher-auth.js?v=20261214social1"></script>
+<script src="/js/social.js?v=20261214social1"></script>
+</body>
+</html>

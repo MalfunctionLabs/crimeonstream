@@ -13,21 +13,21 @@
     <div class="launch-bg"></div>
     <div class="launch-veil"></div>
     <div class="launch-card">
-      <p class="launch-kicker">Download portal</p>
+      <p class="launch-kicker">Live City Social</p>
       <h1 class="launch-title">Connecting…</h1>
       <p class="status" id="status" role="status">Finishing OAuth…</p>
-      <p class="launch-foot">© 2026 Malfunction Labs · Crime on Stream™ · Live City™ · <a href="/launcher/">Back to portal</a> · <a href="/">City home</a> · <a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a></p>
+      <p class="launch-foot">© 2026 Malfunction Labs · Crime on Stream™ · Live City™ · <a href="/social/">Live City Social</a> · <a href="/launcher/">Download</a> · <a href="/">City home</a> · <a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a></p>
     </div>
   </div>
-<script src="/js/launcher-auth.js?v=20261214ttauth1"></script>
+<script src="/js/launcher-auth.js?v=20261214social1"></script>
 <script>
 (async function () {
   const status = document.getElementById("status");
   const result = await CosAuth.finishOAuthFromHash();
   if (result.ok) {
     status.className = "status ok";
-    status.textContent = "Connected. Opening portal…";
-    location.replace("/launcher/");
+    status.textContent = "Connected. Opening Live City Social…";
+    location.replace("/social/");
     return;
   }
   status.className = "status err";
