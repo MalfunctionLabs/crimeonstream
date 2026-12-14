@@ -224,8 +224,9 @@
     }
 
     const ready = CosAuth.providerStatus(cfg);
-    document.querySelectorAll(".auth-btn[data-provider]").forEach((btn) => {
+    document.querySelectorAll("#signedOut [data-provider]").forEach((btn) => {
       const p = btn.getAttribute("data-provider");
+      if (p === "guest") return;
       const on = !!ready[p];
       btn.classList.toggle("ready", on);
       btn.title = on ? "Ready" : "Needs setup";
