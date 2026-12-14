@@ -194,8 +194,14 @@
       headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),
       signal: AbortSignal.timeout(20000), keepalive: path === "logout"
     });
-    if (!res.ok) throw Error("TikTok unavailable");
-    return res.json();
+    let data = null;
+    try { data = await res.json(); } catch { data = null; }
+    if (!res.ok) {
+      const err = Error("TikTok unavailable");
+      err.code = data && data.error;
+      throw err;
+    }
+    return data;
   }
 
   async function verifiedSession() {
@@ -237,9 +243,16 @@
   async function finishTikTok(saved, code) {
     try {
       const cfg = await loadConfig();
+      const flow = saved.flow || sessionStorage.getItem(TIKTOK_FLOW_KEY);
+      if (!flow) {
+        return {
+          ok: false,
+          reason: "TikTok login session expired. Open the sandbox portal link and start again.",
+        };
+      }
       const {displayName, session} = await tikPost(
         "exchange",
-        {code, state:saved.state, flow:saved.flow || sessionStorage.getItem(TIKTOK_FLOW_KEY)},
+        {code, state:saved.state, flow},
         cfg
       );
       sessionStorage.removeItem(TIKTOK_FLOW_KEY);
@@ -248,7 +261,14 @@
       else setSession({provider:"tiktok",displayName,guest:false,at:new Date().toISOString(),
         links:{tiktok:{connected:true,displayName,at:new Date().toISOString()}}});
       return {ok:true};
-    } catch {
+    } catch (e) {
+      const code = e && e.code;
+      if (code === "flow")
+        return {ok:false, reason:"TikTok login session expired. Open the sandbox portal link and start again."};
+      if (code === "token")
+        return {ok:false, reason:"TikTok rejected the authorization code. Start again from the portal (sandbox target user only)."};
+      if (code === "profile")
+        return {ok:false, reason:"TikTok signed in but profile was incomplete. Retry once from the portal."};
       return {ok:false,reason:"TikTok could not verify this login. Start again from the portal."};
     }
   }
