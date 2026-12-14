@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Chakra+Petch:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="/css/site.css?v=20261214c">
-<link rel="stylesheet" href="/css/social.css?v=20261214club17">
+<link rel="stylesheet" href="/css/social.css?v=20261214club18">
 </head>
 <body class="page social-page is-signed-out" data-no-socialbar>
   <header class="topbar">
@@ -48,16 +48,22 @@
 
       <!-- Sign-in lives in the mast — no overlay card -->
       <div id="signedOut" class="mast-auth">
-        <button type="button" class="auth-btn auth-btn-google" data-provider="google" data-mode="signin" aria-label="Sign in with Google">
-          <img src="/media/login/google-official/google_dark_text_square.svg" width="240" height="40" alt="Sign in with Google" decoding="async">
-        </button>
-        <div class="auth-grid" id="authGrid">
-          <button type="button" class="auth-btn" data-provider="discord" data-mode="signin"><img class="ico ico-login" src="/media/login/discord-login.png" srcset="/media/login/discord-login.png 1x, /media/login/discord-login@2x.png 2x, /media/login/discord-login@4x.png 4x" width="28" height="28" alt="" decoding="async">Discord</button>
-          <button type="button" class="auth-btn" data-provider="twitch" data-mode="signin"><img class="ico ico-login" src="/media/login/twitch-login.png" srcset="/media/login/twitch-login.png 1x, /media/login/twitch-login@2x.png 2x, /media/login/twitch-login@4x.png 4x" width="28" height="28" alt="" decoding="async">Twitch</button>
+        <div class="auth-official" id="authGrid">
+          <button type="button" class="auth-official-btn auth-google" data-provider="google" data-mode="signin" aria-label="Sign in with Google">
+            <img src="/media/login/google-official/google_dark_text_square.svg?v=18" width="240" height="40" alt="Sign in with Google" decoding="async">
+          </button>
+          <button type="button" class="auth-official-btn auth-discord" data-provider="discord" data-mode="signin">
+            <img class="mark" src="/media/login/official/discord-symbol-white.svg" width="24" height="24" alt="" decoding="async">
+            Sign in with Discord
+          </button>
+          <button type="button" class="auth-official-btn auth-twitch" data-provider="twitch" data-mode="signin">
+            <img class="mark" src="/media/login/official/twitch-glitch-white.png" width="24" height="24" alt="" decoding="async">
+            Sign in with Twitch
+          </button>
+          <button type="button" class="auth-official-btn auth-tiktok" data-provider="tiktok" data-mode="signin" aria-label="Continue with TikTok">
+            <img src="/media/login/tiktok-official/tiktok-signin-black.png?v=18" width="315" height="44" alt="Continue with TikTok" decoding="async">
+          </button>
         </div>
-        <button type="button" class="auth-btn auth-btn-tiktok" data-provider="tiktok" data-mode="signin" aria-label="Continue with TikTok">
-          <img src="/media/login/tiktok-official/Button_Black.svg" width="315" height="44" alt="Continue with TikTok" decoding="async">
-        </button>
         <button type="button" class="ghost-link" data-provider="guest" data-mode="signin">Continue as guest</button>
         <p class="social-status" id="status" role="status"></p>
         <p class="mast-auth-note">One ID for Live City Social. Need the Windows client? <a href="/launcher/">Download portal</a></p>
@@ -220,9 +226,9 @@
     </p>
   </div>
 
-<script src="/js/launcher-auth.js?v=20261214club17"></script>
-<script src="/js/cos-socials.js?v=20261214club17"></script>
-<script src="/js/social.js?v=20261214club17"></script>
+<script src="/js/launcher-auth.js?v=20261214club18"></script>
+<script src="/js/cos-socials.js?v=20261214club18"></script>
+<script src="/js/social.js?v=20261214club18"></script>
 <script src="/js/site.js?v=20261214tm1"></script>
 </body>
 </html>

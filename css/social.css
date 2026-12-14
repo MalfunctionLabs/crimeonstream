@@ -180,89 +180,70 @@ body.is-signed-in .social-body {
   padding: 28px clamp(16px, 4vw, 48px) 64px;
 }
 
-/* Auth CTAs sit in the mast composition — never a floating overlay card */
+/* Auth — official provider buttons only (no COS ring chrome on sign-in) */
 .mast-auth {
-  width: min(440px, 100%);
+  width: min(320px, 100%);
   margin-top: 4px;
   display: grid;
-  gap: 6px;
-}
-.mast-auth .auth-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
   gap: 8px;
 }
-.mast-auth .auth-btn {
+.mast-auth .auth-official {
+  display: grid;
+  gap: 8px;
+  justify-items: stretch;
+}
+.mast-auth .auth-official-btn {
   display: flex;
   align-items: center;
-  gap: 8px;
-  width: 100%;
-  min-height: 44px;
-  padding: 8px 10px;
-  border: 1px solid rgba(240, 178, 40, 0.4);
-  background: rgba(10, 12, 16, 0.55);
-  color: var(--cream);
-  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
-  font: 700 0.72rem/1.1 var(--label);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  cursor: pointer;
-  text-align: left;
-  backdrop-filter: blur(6px);
-}
-.mast-auth .auth-btn:hover {
-  border-color: var(--cyan);
-  background: rgba(10, 12, 16, 0.72);
-}
-.mast-auth .auth-btn .ico {
-  flex: 0 0 auto;
-  width: 28px;
-  height: 28px;
-  object-fit: contain;
-  display: block;
-  border-radius: 0;
-  background: transparent;
-}
-.mast-auth .auth-btn .ico-login {
-  width: 32px;
-  height: 32px;
-}
-.mast-auth .auth-btn.ready { border-color: rgba(94, 210, 220, 0.45) }
-
-/* Official provider buttons — unmodified Google / TikTok assets (no COS chrome) */
-.mast-auth .auth-btn-google,
-.mast-auth .auth-btn-tiktok {
-  display: grid;
-  place-items: center;
+  justify-content: center;
+  gap: 10px;
   width: 100%;
   min-height: 44px;
   padding: 0;
   border: 0;
-  background: transparent;
+  border-radius: 4px;
+  cursor: pointer;
+  font: 600 0.95rem/1 "Source Sans 3", system-ui, sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
   clip-path: none;
   backdrop-filter: none;
-  cursor: pointer;
 }
-.mast-auth .auth-btn-google img {
-  display: block;
-  width: min(240px, 100%);
-  height: auto;
+.mast-auth .auth-official-btn .mark {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
 }
-.mast-auth .auth-btn-tiktok img {
-  display: block;
-  width: min(280px, 100%);
-  height: auto;
-  /* Official Black style — dark fill + white label for our ink background */
-}
-.mast-auth .auth-btn-google:hover,
-.mast-auth .auth-btn-tiktok:hover {
-  border: 0;
+.mast-auth .auth-google,
+.mast-auth .auth-tiktok {
   background: transparent;
-  filter: brightness(1.06);
+  padding: 0;
 }
-.mast-auth .auth-btn-google.ready,
-.mast-auth .auth-btn-tiktok.ready {
-  border: 0;
+.mast-auth .auth-google img,
+.mast-auth .auth-tiktok img {
+  display: block;
+  width: 100%;
+  max-width: 315px;
+  height: auto;
+  margin: 0 auto;
+}
+.mast-auth .auth-discord {
+  background: #5865f2;
+  color: #fff;
+}
+.mast-auth .auth-discord:hover {
+  background: #4752c4;
+}
+.mast-auth .auth-twitch {
+  background: #9146ff;
+  color: #fff;
+}
+.mast-auth .auth-twitch:hover {
+  background: #772ce8;
+}
+.mast-auth .auth-official-btn.ready {
+  outline: 1px solid rgba(94, 210, 220, 0.45);
+  outline-offset: 2px;
 }
 
 .social-foot-wrap {
