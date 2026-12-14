@@ -45,12 +45,13 @@ a:focus-visible, button:focus-visible, input:focus-visible {
   padding: 18px clamp(16px, 4vw, 48px);
   background: linear-gradient(180deg, rgba(10, 12, 16, 0.72), transparent);
 }
-/* Home: sticky in-flow chrome so a long nav wrap doesn't crush / offset the hero */
+/* Home: sticky nav + use the real viewport (no skinny middle strip on big screens) */
 body.home {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
   min-height: 100dvh;
+  overflow-x: hidden;
 }
 body.home .topbar {
   position: sticky;
@@ -63,11 +64,21 @@ body.home .topbar {
 }
 body.home .hero {
   flex: 1 0 auto;
-  min-height: 0;
+  min-height: calc(100dvh - 76px);
   width: 100%;
 }
 body.home .hero-copy {
-  padding-top: clamp(28px, 6vh, 64px);
+  width: min(1120px, calc(100% - 64px));
+  padding-top: clamp(20px, 4vh, 48px);
+  margin-bottom: clamp(4vh, 6vh, 8vh);
+  gap: clamp(16px, 2.2vh, 28px);
+}
+body.home .brand-mark {
+  width: min(100%, 720px);
+}
+body.home .lede {
+  max-width: 42ch;
+  font-size: clamp(1.15rem, 1.6vw, 1.55rem);
 }
 body.home .nav {
   gap: 10px 14px;
@@ -76,8 +87,42 @@ body.home .nav a {
   font-size: 0.72rem;
   letter-spacing: 0.1em;
 }
+/* After dark + footer: full-bleed band, wide content rail */
 body.home > .page {
-  flex-shrink: 0;
+  flex: 0 0 auto;
+  width: 100%;
+  padding: clamp(36px, 5vh, 72px) 0 clamp(28px, 4vh, 48px);
+  min-height: auto;
+  background:
+    radial-gradient(1100px 480px at 80% -20%, rgba(240, 178, 40, 0.1), transparent 55%),
+    radial-gradient(800px 400px at 5% 40%, rgba(61, 214, 224, 0.07), transparent 50%),
+    linear-gradient(180deg, #0d1016, var(--ink) 65%);
+}
+body.home > .page > .wrap {
+  width: min(1320px, calc(100% - 64px));
+  margin-inline: auto;
+  padding-top: 0;
+}
+body.home > .page > .wrap.section {
+  margin: 0;
+}
+body.home > .page .lead {
+  max-width: 54ch;
+  font-size: clamp(1.15rem, 1.4vw, 1.4rem);
+}
+body.home > .page h2 {
+  font-size: clamp(2.2rem, 4.5vw, 3.4rem);
+}
+body.home > .page .split {
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: clamp(24px, 3vw, 48px);
+}
+body.home > .page .panel {
+  padding: clamp(22px, 2.4vw, 36px);
+}
+body.home > .page .foot {
+  margin-top: clamp(36px, 5vh, 56px);
+  padding: 20px 0 8px;
 }
 .brand {
   display: inline-flex;
@@ -701,4 +746,19 @@ a.btn[aria-disabled="true"] {
   .hero-copy { margin-bottom: 10vh }
   .cmd li { grid-template-columns: 1fr; gap: 4px }
   .desk-row, .ship { grid-template-columns: 1fr; gap: 6px }
+  body.home > .page .split { grid-template-columns: 1fr }
+  body.home > .page > .wrap { width: min(1040px, calc(100% - 32px)) }
+  body.home .hero-copy { width: min(920px, calc(100% - 32px)) }
+}
+
+@media (min-width: 1400px) {
+  body.home .hero-copy {
+    width: min(1280px, calc(100% - 96px));
+  }
+  body.home .brand-mark {
+    width: min(100%, 820px);
+  }
+  body.home > .page > .wrap {
+    width: min(1480px, calc(100% - 96px));
+  }
 }
