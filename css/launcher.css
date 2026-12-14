@@ -32,15 +32,17 @@ a:focus-visible, button:focus-visible, input:focus-visible {
 }
 
 .launch-top {
-  position: absolute;
-  inset: 0 0 auto;
+  position: sticky;
+  top: 0;
   z-index: 30;
   display: flex;
   align-items: center;
   gap: 14px;
   flex-wrap: wrap;
   padding: 16px clamp(14px, 3vw, 36px);
-  background: linear-gradient(180deg, rgba(10, 12, 16, 0.82), transparent);
+  background: rgba(10, 12, 16, 0.94);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(240, 178, 40, 0.14);
 }
 .launch-home {
   display: inline-flex;
@@ -74,11 +76,11 @@ a:focus-visible, button:focus-visible, input:focus-visible {
 
 .launch-stage {
   position: relative;
-  min-height: 100vh;
-  min-height: 100dvh;
+  min-height: calc(100vh - 72px);
+  min-height: calc(100dvh - 72px);
   display: grid;
   place-items: center;
-  padding: 88px 16px 40px;
+  padding: 28px 16px 40px;
   overflow: hidden;
   isolation: isolate;
 }
