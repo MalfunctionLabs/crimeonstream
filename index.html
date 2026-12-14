@@ -49,19 +49,21 @@
         <a class="btn-keys" href="/play/" aria-label="Play the city">
           <model-viewer
             class="keychain-viewer"
-            src="/media/keychain.glb"
-            poster="/media/play-keys.webp"
+            src="/media/keychain.glb?v=20261214k2"
+            poster="/media/play-keys.webp?v=20261214k2"
             alt="City keychain"
             auto-rotate
             rotation-per-second="22deg"
             interaction-prompt="none"
             shadow-intensity="0"
             exposure="1.05"
+            camera-orbit="35deg 72deg 105%"
+            field-of-view="28deg"
             camera-controls
             touch-action="pan-y"
             disable-tap
             disable-zoom
-            loading="lazy"
+            loading="eager"
           ></model-viewer>
         </a>
       </div>
