@@ -15,7 +15,16 @@
 }
 
 * { box-sizing: border-box }
-html, body { margin: 0; min-height: 100%; }
+html {
+  margin: 0;
+  height: 100%;
+  overflow-x: hidden;
+}
+body {
+  margin: 0;
+  min-height: 100%;
+  overflow-x: hidden;
+}
 body.launcher {
   min-height: 100vh;
   min-height: 100dvh;
@@ -23,6 +32,12 @@ body.launcher {
   font: 400 1.02rem/1.5 var(--body);
   background: var(--ink);
   -webkit-font-smoothing: antialiased;
+}
+body.launcher.portal {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  overflow-x: hidden;
 }
 a { color: var(--amber-hot); text-decoration: none }
 a:hover { color: var(--cyan) }
@@ -347,19 +362,29 @@ a:focus-visible, button:focus-visible, input:focus-visible {
 .launch-foot a { color: var(--cream) }
 
 /* ---- Download portal (Social Club–style) ---- */
-body.portal { display: block }
 .portal-shell {
   position: relative;
-  min-height: calc(100vh - 72px);
-  min-height: calc(100dvh - 72px);
+  flex: 1 0 auto;
+  width: 100%;
+  max-width: 100%;
   padding: 28px 16px 48px;
   isolation: isolate;
+  overflow-x: hidden; /* clips scaled .launch-bg — was causing page scrollbars */
 }
 .portal-shell > .launch-bg,
 .portal-shell > .launch-veil {
   position: absolute;
   inset: 0;
   z-index: -1;
+  pointer-events: none;
+}
+.portal-shell > .launch-bg {
+  /* fill without scale() overflowing the viewport */
+  inset: -4%;
+  width: auto;
+  height: auto;
+  transform: none;
+  animation: none;
 }
 .portal-grid {
   width: min(980px, 100%);
