@@ -7,7 +7,7 @@
   const meterEl = document.getElementById("donateMeter");
   const fillEl = document.getElementById("donateFill");
   const ctaEl = document.getElementById("donateCta");
-  const paypalEl = document.getElementById("donatePaypal");
+  const kofiEl = document.getElementById("donateKofi");
   const statusEl = document.getElementById("donateStatus");
   const thanksEl = document.getElementById("donateThanks");
 
@@ -68,18 +68,14 @@
       }
 
       const stripe = httpsUrl(cfg.stripePaymentLink);
-      const paypal = httpsUrl(cfg.paypalUrl);
       const kofi = httpsUrl(cfg.kofiUrl);
       const enabled = !!cfg.enabled;
 
-      let any = false;
       if (enabled && stripe) {
-        any = setBtn(ctaEl, stripe, "Donate with card (Stripe)") || any;
-      } else if (enabled && kofi && !stripe) {
-        any = setBtn(ctaEl, kofi, "Donate to upgrade workstation") || any;
-      } else if (enabled && paypal && !stripe && !kofi) {
-        any = setBtn(ctaEl, paypal, "Donate with PayPal") || any;
-      } else if (!enabled || (!stripe && !paypal && !kofi)) {
+        setBtn(ctaEl, stripe, "Donate with card (Stripe)");
+      } else if (enabled && kofi) {
+        setBtn(ctaEl, kofi, "Donate on Ko-fi");
+      } else {
         setBtn(ctaEl, "", "");
         if (ctaEl) {
           ctaEl.hidden = false;
@@ -88,22 +84,19 @@
         }
       }
 
-      if (enabled && paypal && stripe) {
-        any = setBtn(paypalEl, paypal, "PayPal") || any;
-      } else if (enabled && paypal && !stripe) {
-        setBtn(paypalEl, "", "");
+      if (enabled && kofi && stripe) {
+        setBtn(kofiEl, kofi, "Ko-fi");
       } else {
-        setBtn(paypalEl, "", "");
+        setBtn(kofiEl, "", "");
       }
 
       if (statusEl && !thanksParam) {
         const bits = [];
         if (enabled && stripe) bits.push("Stripe");
-        if (enabled && paypal) bits.push("PayPal");
         if (enabled && kofi) bits.push("Ko-fi");
         statusEl.textContent = bits.length
           ? "Checkout opens in a new tab · " + bits.join(" · ")
-          : "Owner: set stripePaymentLink or paypalUrl in /donate/config.json and enabled: true.";
+          : "Owner: set stripePaymentLink or kofiUrl in /donate/config.json and enabled: true.";
       }
     })
     .catch(() => {

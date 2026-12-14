@@ -7,7 +7,7 @@
     "support": "support@crimeonstream.live"
   },
   "roles": {
-    "donate": "Workstation / hardware donations (PayPal + Stripe thank-yous)",
+    "donate": "Workstation / hardware donations (Ko-fi + Stripe thank-yous)",
     "ideas": "City pitches, art refs, model tips outside chat/submit",
     "support": "Player help, account, launcher, bugs that need a human reply"
   }
