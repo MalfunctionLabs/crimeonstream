@@ -8,7 +8,7 @@
     { id: "google", label: "Google / Gmail", icon: "google" },
     { id: "youtube", label: "YouTube", icon: "youtube" },
     { id: "discord", label: "Discord", icon: "discord" },
-    { id: "twitch", label: "Twitch", icon: null },
+    { id: "twitch", label: "Twitch", icon: "twitch" },
     { id: "tiktok", label: "TikTok", icon: "tiktok" },
   ];
 
