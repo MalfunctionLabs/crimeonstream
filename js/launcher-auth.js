@@ -3,6 +3,8 @@
 (function (global) {
   const SESSION_KEY = "cos.launcher.session.v1";
   const STATE_KEY = "cos.launcher.oauth.state";
+  const TIKTOK_FLOW_KEY = "cos.tiktok.flow";
+  const TIKTOK_SESSION_KEY = "cos.tiktok.session";
   const PROVIDERS = {
     google: { label: "Gmail / Google", kind: "oauth" },
     youtube: { label: "YouTube", kind: "oauth", via: "google" },
@@ -38,8 +40,14 @@
     return session;
   }
 
+  function clearTikTokTokens() {
+    sessionStorage.removeItem(TIKTOK_FLOW_KEY);
+    sessionStorage.removeItem(TIKTOK_SESSION_KEY);
+  }
+
   function clearSession() {
     if (getSession()?.links?.tiktok) tikPost("logout").catch(() => {});
+    clearTikTokTokens();
     localStorage.removeItem(SESSION_KEY);
   }
 
@@ -78,7 +86,10 @@
   }
 
   function unlinkProvider(provider) {
-    if (provider === "tiktok") tikPost("logout").catch(() => {});
+    if (provider === "tiktok") {
+      tikPost("logout").catch(() => {});
+      clearTikTokTokens();
+    }
     const session = ensureLinks(getSession() || { links: {} });
     if (session.links) delete session.links[provider];
     return setSession(session);
@@ -172,9 +183,15 @@
   }
 
   async function tikPost(path, body = {}, cfg) {
+    const payload = Object.assign({}, body);
+    const flow = sessionStorage.getItem(TIKTOK_FLOW_KEY);
+    const session = sessionStorage.getItem(TIKTOK_SESSION_KEY);
+    // Body tokens: cross-site tunnel hosts block __Host- cookies from the portal.
+    if (flow && payload.flow == null) payload.flow = flow;
+    if (session && payload.session == null) payload.session = session;
     const res = await fetch(authBase(cfg) + path, {
       method: "POST", credentials: "include", redirect: "error", cache: "no-store",
-      headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+      headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),
       signal: AbortSignal.timeout(20000), keepalive: path === "logout"
     });
     if (!res.ok) throw Error("TikTok unavailable");
@@ -200,8 +217,10 @@
   async function startTikTok(cfg, mode) {
     if (!sandboxEnabled()) return {ok:false, reason:"TikTok testing is limited to sandbox users."};
     try {
-      const {clientKey, state} = await tikPost("start", {}, cfg);
-      sessionStorage.setItem(STATE_KEY, JSON.stringify({state,provider:"tiktok",mode,at:Date.now()}));
+      clearTikTokTokens();
+      const {clientKey, state, flow} = await tikPost("start", {}, cfg);
+      if (flow) sessionStorage.setItem(TIKTOK_FLOW_KEY, flow);
+      sessionStorage.setItem(STATE_KEY, JSON.stringify({state,provider:"tiktok",mode,flow,at:Date.now()}));
       const u = new URL("https://www.tiktok.com/v2/auth/authorize/");
       u.searchParams.set("client_key", clientKey);
       u.searchParams.set("redirect_uri", redirectUri(cfg));
@@ -218,7 +237,13 @@
   async function finishTikTok(saved, code) {
     try {
       const cfg = await loadConfig();
-      const {displayName} = await tikPost("exchange", {code,state:saved.state}, cfg);
+      const {displayName, session} = await tikPost(
+        "exchange",
+        {code, state:saved.state, flow:saved.flow || sessionStorage.getItem(TIKTOK_FLOW_KEY)},
+        cfg
+      );
+      sessionStorage.removeItem(TIKTOK_FLOW_KEY);
+      if (session) sessionStorage.setItem(TIKTOK_SESSION_KEY, session);
       if (saved.mode === "link") linkProvider("tiktok", {displayName});
       else setSession({provider:"tiktok",displayName,guest:false,at:new Date().toISOString(),
         links:{tiktok:{connected:true,displayName,at:new Date().toISOString()}}});
