@@ -150,7 +150,8 @@
         u.protocol === "https:" &&
         (u.hostname === "auth.crimeonstream.live" ||
           u.hostname.endsWith(".trycloudflare.com") ||
-          u.hostname.endsWith(".cfargotunnel.com"))
+          u.hostname.endsWith(".cfargotunnel.com") ||
+          u.hostname.endsWith(".loca.lt"))
       );
     } catch {
       return false;
