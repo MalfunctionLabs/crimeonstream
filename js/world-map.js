@@ -274,6 +274,23 @@
       .join("");
   }
 
+  function renderOfficialRoads() {
+    const g = document.getElementById("layerRoads");
+    if (!g || !pack) return;
+    const roads = (pack.layers && pack.layers.roads) || {};
+    let html = "";
+    // Live centerlines only (owner fits). Basemap art may lag until re-exported.
+    if (roads.I01 && roads.I01.line) {
+      html +=
+        '<polyline class="road i01" points="' + linePoints(roads.I01.line) + '" />';
+    }
+    if (roads.H01 && roads.H01.line) {
+      html +=
+        '<polyline class="road h01" points="' + linePoints(roads.H01.line) + '" />';
+    }
+    g.innerHTML = html;
+  }
+
   function setMode(next) {
     mode = next;
     if (modePin) modePin.setAttribute("aria-pressed", mode === "pin" ? "true" : "false");
@@ -281,9 +298,7 @@
     if (pinPanel) pinPanel.hidden = mode !== "pin";
     if (drawPanel) drawPanel.hidden = mode !== "draw";
     svg.classList.toggle("draw-mode", mode === "draw");
-    // Never stack official road SVG on the basemap (that was the double outline).
-    const roadsG = document.getElementById("layerRoads");
-    if (roadsG) roadsG.innerHTML = "";
+    renderOfficialRoads();
     if (mode === "draw") {
       clearPick();
       renderDraft();
@@ -353,6 +368,7 @@
     }
 
     fillTargets();
+    renderOfficialRoads();
     if (mode === "draw") {
       renderDraft();
       updateRoadStatus();

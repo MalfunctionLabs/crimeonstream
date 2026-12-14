@@ -100,7 +100,8 @@ def main():
         if not args.proposal:
             return
 
-    prop = json.loads(args.proposal.read_text(encoding="utf-8"))
+    raw = args.proposal.read_text(encoding="utf-8")
+    prop, _ = json.JSONDecoder().raw_decode(raw.lstrip())
     target = prop.get("target")
     line = prop.get("line")
     if target not in ("I01", "H01", "local"):

@@ -441,12 +441,12 @@ input[type="search"] {
   stroke-linejoin: round;
 }
 .world-map .road.i01 {
-  stroke: rgba(243, 239, 228, 0.55);
-  stroke-width: 55;
+  stroke: rgba(240, 178, 40, 0.9);
+  stroke-width: 70;
 }
 .world-map .road.h01 {
-  stroke: rgba(240, 178, 40, 0.55);
-  stroke-width: 42;
+  stroke: rgba(243, 239, 228, 0.75);
+  stroke-width: 48;
 }
 .world-map .road.proposal {
   stroke: rgba(61, 214, 224, 0.45);
