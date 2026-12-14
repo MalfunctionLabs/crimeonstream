@@ -1,21 +1,8 @@
-/* Live City Social — Social Club hub (overview, friends, submissions, apps, settings). */
+/* Live City Social — club hub on site chrome */
 (function () {
   const FRIENDS_KEY = "cos.social.friends.v1";
   const SETTINGS_KEY = "cos.social.settings.v1";
   const SUB_DRAFT_KEY = "cos.submit.lastDraft.v1";
-
-  const status = document.getElementById("status");
-  const linkStatus = document.getElementById("linkStatus");
-  const signedOut = document.getElementById("signedOut");
-  const signedIn = document.getElementById("signedIn");
-  const whoTitle = document.getElementById("whoTitle");
-  const whoMeta = document.getElementById("whoMeta");
-  const linkList = document.getElementById("linkList");
-  const friendList = document.getElementById("friendList");
-  const friendStatus = document.getElementById("friendStatus");
-  const submissionList = document.getElementById("submissionList");
-  const submissionHint = document.getElementById("submissionHint");
-  const overviewTiles = document.getElementById("overviewTiles");
 
   const LINK_PROVIDERS = [
     { id: "google", label: "Google / Gmail" },
@@ -25,13 +12,33 @@
     { id: "tiktok", label: "TikTok" },
   ];
 
+  const els = {
+    status: document.getElementById("status"),
+    linkStatus: document.getElementById("linkStatus"),
+    signedOut: document.getElementById("signedOut"),
+    signedIn: document.getElementById("signedIn"),
+    mastTitle: document.getElementById("mastTitle"),
+    mastLede: document.getElementById("mastLede"),
+    mastId: document.getElementById("mastId"),
+    whoTitle: document.getElementById("whoTitle"),
+    whoMeta: document.getElementById("whoMeta"),
+    homeName: document.getElementById("homeName"),
+    homeBlurb: document.getElementById("homeBlurb"),
+    homeFriendCount: document.getElementById("homeFriendCount"),
+    linkList: document.getElementById("linkList"),
+    friendList: document.getElementById("friendList"),
+    friendStatus: document.getElementById("friendStatus"),
+    submissionList: document.getElementById("submissionList"),
+    submissionHint: document.getElementById("submissionHint"),
+  };
+
   let cfg = { auth: {} };
   let session = null;
 
   function setStatus(el, msg, kind) {
     if (!el) return;
     el.textContent = msg || "";
-    el.className = "status" + (kind ? " " + kind : "");
+    el.className = "social-status" + (kind ? " " + kind : "");
   }
 
   function esc(s) {
@@ -60,7 +67,7 @@
 
   function getSettings() {
     return Object.assign(
-      { publicFriends: true, notifyDesk: true, displayName: "" },
+      { publicFriends: true, displayName: "" },
       loadJson(SETTINGS_KEY, {})
     );
   }
@@ -72,206 +79,145 @@
       "Player";
   }
 
+  function paintHeader() {
+    const name = displayName();
+    const meta =
+      (session.provider || "account") +
+      (session.guest ? " · guest" : "") +
+      " · Live City Social";
+    if (els.whoTitle) els.whoTitle.textContent = name;
+    if (els.whoMeta) els.whoMeta.textContent = meta;
+    if (els.homeName) els.homeName.textContent = name;
+    if (els.homeBlurb) els.homeBlurb.textContent = meta;
+    if (els.mastTitle) els.mastTitle.textContent = name;
+    if (els.mastLede)
+      els.mastLede.textContent =
+        "Friends, crew, submissions, linked apps, and settings — your Social home for Live City.";
+    if (els.mastId) els.mastId.hidden = false;
+    if (els.homeFriendCount) {
+      const n = getFriends().length;
+      const show = getSettings().publicFriends;
+      els.homeFriendCount.textContent = show
+        ? n + " on this device"
+        : "List hidden in settings";
+    }
+  }
+
   function paintLinks() {
-    if (!linkList || !session) return;
+    if (!els.linkList || !session) return;
     const links = session.links || {};
     const ready = CosAuth.providerStatus(cfg);
-    linkList.innerHTML = LINK_PROVIDERS.map((p) => {
+    els.linkList.innerHTML = LINK_PROVIDERS.map((p) => {
       const row = links[p.id];
       const connected = !!(row && row.connected);
       const can = !!ready[p.id];
-      const meta = connected
+      const detail = connected
         ? esc(row.displayName || "Connected")
         : can
           ? "Not connected"
           : "Needs setup";
       const action = connected
-        ? `<button type="button" class="link-btn danger" data-unlink="${p.id}">Disconnect</button>`
-        : `<button type="button" class="link-btn" data-link="${p.id}" ${can ? "" : "disabled"}>Connect</button>`;
+        ? `<button type="button" class="btn-slim danger" data-unlink="${p.id}">Disconnect</button>`
+        : `<button type="button" class="btn-slim" data-link="${p.id}" ${can ? "" : "disabled"}>Connect</button>`;
       return (
-        `<li class="link-row ${connected ? "on" : ""}">` +
-        `<div class="link-name"><strong>${esc(p.label)}</strong><span>${meta}</span></div>` +
-        action +
-        `</li>`
+        `<li><span class="meta"><strong>${esc(p.label)}</strong><span>${detail}</span></span>${action}</li>`
       );
     }).join("");
   }
 
   function paintFriends() {
-    if (!friendList) return;
+    if (!els.friendList) return;
     const friends = getFriends();
     if (!friends.length) {
-      friendList.innerHTML =
-        '<li class="club-empty-row">No friends yet — add a handle above.</li>';
+      els.friendList.innerHTML =
+        '<li><span class="meta"><strong>No friends yet</strong><span>Add a handle above</span></span></li>';
       return;
     }
-    friendList.innerHTML = friends
+    els.friendList.innerHTML = friends
       .map(
         (f) =>
-          `<li class="club-row">` +
-          `<div class="link-name"><strong>${esc(f.handle)}</strong>` +
-          `<span>Added ${esc(f.at || "")}</span></div>` +
-          `<button type="button" class="link-btn danger" data-unfriend="${esc(f.handle)}">Remove</button>` +
-          `</li>`
+          `<li><span class="meta"><strong>${esc(f.handle)}</strong><span>${esc(
+            f.at || ""
+          )}</span></span>` +
+          `<button type="button" class="btn-slim danger" data-unfriend="${esc(
+            f.handle
+          )}">Remove</button></li>`
       )
       .join("");
   }
 
   function paintSubmissions() {
-    if (!submissionList) return;
+    if (!els.submissionList) return;
     const draft = loadJson(SUB_DRAFT_KEY, null);
-    const items = [];
-    if (draft && (draft.note || draft.category)) {
-      items.push(draft);
-    }
-    if (!items.length) {
-      submissionList.innerHTML =
-        '<li class="club-empty-row">No local drafts. Open New submission to file a tip.</li>';
-      if (submissionHint)
-        submissionHint.textContent =
-          "Submitted packages go to the Lab triage desk — they won’t appear here until Social sync is live.";
+    if (!draft || !(draft.note || draft.category)) {
+      els.submissionList.innerHTML =
+        '<li><span class="meta"><strong>No local drafts</strong><span>File a submission to send one to the Lab</span></span></li>';
+      if (els.submissionHint)
+        els.submissionHint.textContent =
+          "Accepted packages go to Lab triage — they show here once Social sync is live.";
       return;
     }
-    submissionList.innerHTML = items
-      .map((d) => {
-        const title = d.category || "tip";
-        const note = (d.note || "").slice(0, 120);
-        return (
-          `<li class="club-row">` +
-          `<div class="link-name"><strong>${esc(title)}</strong><span>${esc(note)}</span></div>` +
-          `<a class="link-btn" href="/submit/">Open</a>` +
-          `</li>`
-        );
-      })
-      .join("");
-    if (submissionHint)
-      submissionHint.textContent =
-        "Local draft only. Use New submission to send the F8-style package.";
-  }
-
-  function paintOverview() {
-    if (!overviewTiles) return;
-    const friends = getFriends();
-    const links = (session && session.links) || {};
-    const linked = LINK_PROVIDERS.filter((p) => links[p.id] && links[p.id].connected).length;
-    const settings = getSettings();
-    overviewTiles.innerHTML = [
-      {
-        label: "Friends",
-        value: String(friends.length),
-        href: "#friends",
-        note: settings.publicFriends ? "Visible on Overview" : "Hidden on Overview",
-      },
-      {
-        label: "Connected apps",
-        value: linked + " / " + LINK_PROVIDERS.length,
-        href: "#connected",
-        note: "Discord · Twitch · more",
-      },
-      {
-        label: "Submissions",
-        value: "Desk",
-        href: "#submissions",
-        note: "Tips, art, road ideas",
-      },
-      {
-        label: "City desk",
-        value: "Live",
-        href: "/city-desk/",
-        note: settings.notifyDesk ? "Pinned" : "Open desk",
-      },
-      {
-        label: "Download",
-        value: "Client",
-        href: "/launcher/",
-        note: "Windows Day Zero",
-      },
-      {
-        label: "Settings",
-        value: "ID",
-        href: "#settings",
-        note: "Display name & privacy",
-      },
-    ]
-      .map((t) => {
-        const tag = t.href.startsWith("#") ? "button" : "a";
-        const attr =
-          tag === "a"
-            ? `href="${t.href}"`
-            : `type="button" data-jump="${t.href.slice(1)}"`;
-        return (
-          `<${tag} class="club-tile" ${attr}>` +
-          `<span class="club-tile-lab">${esc(t.label)}</span>` +
-          `<strong>${esc(t.value)}</strong>` +
-          `<span class="club-tile-note">${esc(t.note)}</span>` +
-          `</${tag}>`
-        );
-      })
-      .join("");
-  }
-
-  function paintHeader() {
-    if (whoTitle) whoTitle.textContent = displayName();
-    if (whoMeta) {
-      whoMeta.textContent =
-        (session.provider || "account") +
-        (session.guest ? " · guest" : "") +
-        " · Live City Social";
-    }
-  }
-
-  function paintSettingsForm() {
-    const s = getSettings();
-    const name = document.getElementById("settingName");
-    const pub = document.getElementById("settingPublicFriends");
-    const desk = document.getElementById("settingNotifyDesk");
-    if (name) name.value = s.displayName || session.displayName || "";
-    if (pub) pub.checked = !!s.publicFriends;
-    if (desk) desk.checked = !!s.notifyDesk;
+    els.submissionList.innerHTML =
+      `<li><span class="meta"><strong>${esc(
+        draft.category || "tip"
+      )}</strong><span>${esc((draft.note || "").slice(0, 140))}</span></span>` +
+      `<a class="btn-slim" href="/submit/">Open</a></li>`;
+    if (els.submissionHint)
+      els.submissionHint.textContent = "Local draft on this browser.";
   }
 
   function showPanel(id) {
-    const panel = id || "overview";
+    const panel = id || "home";
     document.querySelectorAll("[data-panel-view]").forEach((el) => {
       el.hidden = el.getAttribute("data-panel-view") !== panel;
     });
-    document.querySelectorAll(".club-nav-btn").forEach((btn) => {
-      const on = btn.getAttribute("data-panel") === panel;
-      btn.setAttribute("aria-current", on ? "page" : "false");
+    document.querySelectorAll(".social-rail button").forEach((btn) => {
+      btn.setAttribute(
+        "aria-current",
+        btn.getAttribute("data-panel") === panel ? "page" : "false"
+      );
     });
-    if (location.hash !== "#" + panel) {
-      history.replaceState(null, "", "#" + panel);
-    }
-    if (panel === "overview") paintOverview();
+    if (location.hash !== "#" + panel) history.replaceState(null, "", "#" + panel);
+    if (panel === "home") paintHeader();
     if (panel === "friends") paintFriends();
     if (panel === "submissions") paintSubmissions();
     if (panel === "connected") paintLinks();
-    if (panel === "settings") paintSettingsForm();
+    if (panel === "settings") {
+      const s = getSettings();
+      const name = document.getElementById("settingName");
+      const pub = document.getElementById("settingPublicFriends");
+      if (name) name.value = s.displayName || (session && session.displayName) || "";
+      if (pub) pub.checked = !!s.publicFriends;
+    }
   }
 
   function showSignedIn(next) {
     session = next;
-    signedOut.hidden = true;
-    signedIn.hidden = false;
+    els.signedOut.hidden = true;
+    els.signedIn.hidden = false;
     paintHeader();
     paintLinks();
     paintFriends();
     paintSubmissions();
-    paintOverview();
-    const hash = (location.hash || "#overview").replace(/^#/, "") || "overview";
+    const hash = (location.hash || "#home").replace(/^#/, "") || "home";
     showPanel(hash);
   }
 
   function showSignedOut() {
-    signedIn.hidden = true;
-    signedOut.hidden = false;
+    els.signedIn.hidden = true;
+    els.signedOut.hidden = false;
+    if (els.mastId) els.mastId.hidden = true;
+    if (els.mastTitle) els.mastTitle.textContent = "Your place in the city";
+    if (els.mastLede)
+      els.mastLede.textContent =
+        "Sign in for your Social profile — friends, crew, submissions, linked apps, and account settings. The Windows client stays on the download portal.";
   }
 
   async function boot() {
     try {
       cfg = await CosAuth.loadConfig();
     } catch (e) {
-      setStatus(status, "Social config offline.", "err");
+      setStatus(els.status, "Social config offline.", "err");
     }
 
     const ready = CosAuth.providerStatus(cfg);
@@ -279,7 +225,6 @@
       const p = btn.getAttribute("data-provider");
       const on = !!ready[p];
       btn.classList.toggle("ready", on);
-      btn.classList.toggle("needs", !on);
       const meta = btn.querySelector(".meta");
       if (meta) meta.textContent = on ? "Ready" : "Needs setup";
     });
@@ -291,41 +236,42 @@
     document.querySelectorAll("#signedOut [data-provider]").forEach((el) => {
       el.addEventListener("click", async () => {
         const provider = el.getAttribute("data-provider");
-        setStatus(status, "Opening " + provider + "…");
+        setStatus(els.status, "Opening " + provider + "…");
         const result = await CosAuth.start(provider, { mode: "signin" });
         if (!result.ok) {
-          setStatus(status, result.reason || "Could not start login.", "err");
+          setStatus(els.status, result.reason || "Could not start login.", "err");
           return;
         }
         if (result.session) showSignedIn(result.session);
       });
     });
 
-    document.querySelectorAll(".club-nav-btn").forEach((btn) => {
+    document.querySelectorAll(".social-rail button").forEach((btn) => {
       btn.addEventListener("click", () => showPanel(btn.getAttribute("data-panel")));
     });
 
-    overviewTiles.addEventListener("click", (ev) => {
-      const jump = ev.target.closest("[data-jump]");
-      if (jump) showPanel(jump.getAttribute("data-jump"));
+    document.getElementById("homeQuick").addEventListener("click", (ev) => {
+      const a = ev.target.closest('a[href^="#"]');
+      if (!a) return;
+      ev.preventDefault();
+      showPanel(a.getAttribute("href").slice(1));
     });
 
-    linkList.addEventListener("click", async (ev) => {
+    els.linkList.addEventListener("click", async (ev) => {
       const linkBtn = ev.target.closest("[data-link]");
       const unlinkBtn = ev.target.closest("[data-unlink]");
       if (linkBtn) {
         const provider = linkBtn.getAttribute("data-link");
-        setStatus(linkStatus, "Connecting " + provider + "…");
+        setStatus(els.linkStatus, "Connecting " + provider + "…");
         const result = await CosAuth.start(provider, { mode: "link" });
-        if (!result.ok) setStatus(linkStatus, result.reason || "Could not connect.", "err");
+        if (!result.ok)
+          setStatus(els.linkStatus, result.reason || "Could not connect.", "err");
         return;
       }
       if (unlinkBtn) {
-        const provider = unlinkBtn.getAttribute("data-unlink");
-        session = CosAuth.unlinkProvider(provider);
+        session = CosAuth.unlinkProvider(unlinkBtn.getAttribute("data-unlink"));
         paintLinks();
-        paintOverview();
-        setStatus(linkStatus, provider + " disconnected.", "ok");
+        setStatus(els.linkStatus, "Disconnected.", "ok");
       }
     });
 
@@ -337,12 +283,12 @@
         .replace(/\s+/g, "_")
         .slice(0, 40);
       if (!/^[A-Za-z0-9_\-.]{2,40}$/.test(handle)) {
-        setStatus(friendStatus, "Use 2–40 letters, numbers, _ . -", "err");
+        setStatus(els.friendStatus, "Use 2–40 letters, numbers, _ . -", "err");
         return;
       }
       const friends = getFriends();
       if (friends.some((f) => f.handle.toLowerCase() === handle.toLowerCase())) {
-        setStatus(friendStatus, "Already on your list.", "err");
+        setStatus(els.friendStatus, "Already on your list.", "err");
         return;
       }
       friends.unshift({
@@ -352,11 +298,11 @@
       saveJson(FRIENDS_KEY, friends.slice(0, 100));
       input.value = "";
       paintFriends();
-      paintOverview();
-      setStatus(friendStatus, "Added " + handle + ".", "ok");
+      paintHeader();
+      setStatus(els.friendStatus, "Added " + handle + ".", "ok");
     });
 
-    friendList.addEventListener("click", (ev) => {
+    els.friendList.addEventListener("click", (ev) => {
       const btn = ev.target.closest("[data-unfriend]");
       if (!btn) return;
       const handle = btn.getAttribute("data-unfriend");
@@ -365,32 +311,31 @@
         getFriends().filter((f) => f.handle !== handle)
       );
       paintFriends();
-      paintOverview();
-      setStatus(friendStatus, "Removed " + handle + ".", "ok");
+      paintHeader();
+      setStatus(els.friendStatus, "Removed " + handle + ".", "ok");
     });
 
     document.getElementById("settingsForm").addEventListener("submit", (ev) => {
       ev.preventDefault();
-      const name = String(document.getElementById("settingName").value || "").trim().slice(0, 48);
-      const next = {
+      const name = String(document.getElementById("settingName").value || "")
+        .trim()
+        .slice(0, 48);
+      saveJson(SETTINGS_KEY, {
         displayName: name,
         publicFriends: document.getElementById("settingPublicFriends").checked,
-        notifyDesk: document.getElementById("settingNotifyDesk").checked,
-      };
-      saveJson(SETTINGS_KEY, next);
+      });
       if (name && session) {
         session = CosAuth.setSession(Object.assign({}, session, { displayName: name }));
       }
       paintHeader();
-      paintOverview();
-      setStatus(document.getElementById("settingsStatus"), "Settings saved.", "ok");
+      setStatus(document.getElementById("settingsStatus"), "Saved.", "ok");
     });
 
     function doSignOut() {
       CosAuth.clearSession();
       session = null;
       showSignedOut();
-      setStatus(status, "Signed out of Live City Social.");
+      setStatus(els.status, "Signed out.");
       history.replaceState(null, "", "/social/");
     }
     document.getElementById("signOut").addEventListener("click", doSignOut);
@@ -398,7 +343,7 @@
 
     window.addEventListener("hashchange", () => {
       if (!session) return;
-      showPanel((location.hash || "#overview").replace(/^#/, "") || "overview");
+      showPanel((location.hash || "#home").replace(/^#/, "") || "home");
     });
   }
 

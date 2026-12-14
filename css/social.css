@@ -1,0 +1,355 @@
+/* Live City Social — club surfaces on top of site.css */
+
+.social-page .topbar {
+  position: sticky;
+  top: 0;
+  background: rgba(10, 12, 16, 0.94);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(240, 178, 40, 0.14);
+}
+
+.social-mast {
+  position: relative;
+  min-height: min(52vh, 520px);
+  display: grid;
+  align-items: end;
+  overflow: hidden;
+  isolation: isolate;
+  padding: 120px clamp(16px, 4vw, 48px) 36px;
+}
+.social-mast-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: #0a0c10 center / cover no-repeat url("../media/hero-skyline.webp");
+  transform: scale(1.04);
+}
+.social-mast-veil {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(180deg, rgba(10, 12, 16, 0.45) 0%, rgba(10, 12, 16, 0.2) 40%, rgba(10, 12, 16, 0.92) 100%),
+    linear-gradient(90deg, rgba(10, 12, 16, 0.7) 0%, transparent 55%);
+}
+.social-mast-inner {
+  width: min(1100px, 100%);
+  margin: 0 auto;
+  display: grid;
+  gap: 10px;
+}
+.social-mast .brand-mark {
+  width: min(420px, 88vw);
+  filter: drop-shadow(0 14px 32px rgba(0, 0, 0, 0.6));
+}
+.social-mast h1 {
+  margin: 0;
+  font: 400 clamp(2.4rem, 7vw, 3.4rem)/0.92 var(--head);
+  letter-spacing: 0.03em;
+}
+.social-mast .lede {
+  margin: 0;
+  max-width: 46ch;
+  color: var(--muted);
+  font-size: 1.05rem;
+}
+.social-id {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px 18px;
+  margin-top: 6px;
+}
+.social-id strong {
+  font: 400 clamp(1.8rem, 5vw, 2.4rem)/1 var(--head);
+  letter-spacing: 0.04em;
+}
+.social-id span {
+  font: 600 0.72rem/1 var(--label);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+
+.social-rail-wrap {
+  position: sticky;
+  top: 72px;
+  z-index: 15;
+  background: rgba(10, 12, 16, 0.96);
+  border-bottom: 1px solid rgba(240, 178, 40, 0.18);
+}
+.social-rail {
+  width: min(1100px, 100%);
+  margin: 0 auto;
+  padding: 0 clamp(16px, 4vw, 48px);
+  display: flex;
+  gap: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.social-rail button {
+  flex: 0 0 auto;
+  min-height: 48px;
+  padding: 14px 16px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font: 700 0.72rem/1 var(--label);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.social-rail button:hover { color: var(--cream) }
+.social-rail button[aria-current="page"] {
+  color: var(--cream);
+  border-bottom-color: var(--amber);
+}
+
+.social-body {
+  width: min(1100px, 100%);
+  margin: 0 auto;
+  padding: 28px clamp(16px, 4vw, 48px) 64px;
+}
+
+.social-gate {
+  width: min(520px, 100%);
+  margin: -40px auto 48px;
+  padding: 28px 24px 24px;
+  background: linear-gradient(165deg, rgba(28, 32, 40, 0.98), rgba(12, 14, 18, 0.96));
+  border: 1px solid rgba(240, 178, 40, 0.35);
+  clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+}
+.social-gate h2 {
+  margin: 0 0 8px;
+  font: 400 2rem/1 var(--head);
+  letter-spacing: 0.04em;
+}
+.social-gate .auth-grid {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+}
+.social-gate .auth-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid rgba(240, 178, 40, 0.28);
+  background: rgba(10, 12, 16, 0.72);
+  color: var(--cream);
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+  font: 700 0.86rem/1.1 var(--label);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  text-align: left;
+}
+.social-gate .auth-btn .ico {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  background: rgba(240, 178, 40, 0.12);
+  color: var(--amber);
+  font-size: 0.85rem;
+}
+.social-gate .auth-btn .meta {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+}
+.social-gate .auth-btn.ready .meta { color: var(--cyan) }
+.social-gate .divider {
+  margin: 16px 0;
+  text-align: center;
+  color: var(--muted);
+  font: 600 0.7rem/1 var(--label);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.social-gate .ghost-link {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: 600 0.8rem/1.3 var(--label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.social-gate .ghost-link:hover { color: var(--cyan) }
+
+.social-panel[hidden] { display: none !important }
+.social-panel > .kicker { margin-bottom: 6px }
+.social-panel > h2 {
+  margin: 0 0 8px;
+  font: 400 clamp(1.8rem, 4vw, 2.4rem)/1 var(--head);
+  letter-spacing: 0.04em;
+}
+.social-panel > .lead {
+  margin: 0 0 22px;
+  max-width: 52ch;
+}
+
+.profile-strip {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 18px;
+  align-items: center;
+  margin-bottom: 28px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid rgba(240, 178, 40, 0.18);
+}
+@media (max-width: 640px) {
+  .profile-strip { grid-template-columns: 1fr; }
+}
+.profile-avatar {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 2px rgba(240, 178, 40, 0.5);
+  background: var(--ash);
+}
+.profile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.social-split {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: 18px;
+}
+@media (max-width: 860px) {
+  .social-split { grid-template-columns: 1fr }
+}
+
+.social-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0;
+  border-top: 1px solid rgba(240, 178, 40, 0.16);
+}
+.social-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 0;
+  border-bottom: 1px solid rgba(240, 178, 40, 0.16);
+}
+.social-list .meta {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.social-list strong {
+  font: 700 0.82rem/1.2 var(--label);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.social-list span {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+.social-list a.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  width: 100%;
+  color: inherit;
+  text-decoration: none;
+  padding: 14px 0;
+}
+.social-list a.row:hover strong { color: var(--cyan) }
+
+.social-form {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 18px;
+  max-width: 420px;
+}
+.social-form .field {
+  display: grid;
+  gap: 6px;
+  font: 600 0.72rem/1.2 var(--label);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+.social-form input[type="text"],
+.social-form input:not([type="checkbox"]) {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid rgba(240, 178, 40, 0.28);
+  background: rgba(10, 12, 16, 0.85);
+  color: var(--cream);
+  font: 400 1rem/1.4 var(--body);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.social-form .check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-transform: none;
+  letter-spacing: 0;
+  font: 400 0.95rem/1.3 var(--body);
+  color: var(--cream);
+}
+.social-form .check input { width: auto }
+
+.social-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 18px;
+}
+
+.btn-slim {
+  min-height: 36px;
+  padding: 8px 12px;
+  border: 1px solid rgba(240, 178, 40, 0.4);
+  background: rgba(10, 12, 16, 0.8);
+  color: var(--cream);
+  font: 700 0.68rem/1 var(--label);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.btn-slim:hover:not(:disabled) { border-color: var(--cyan); color: var(--cyan) }
+.btn-slim:disabled { opacity: 0.4; cursor: default }
+.btn-slim.danger { border-color: rgba(255, 107, 90, 0.45); color: #ffb4ab }
+a.btn-slim {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.social-status {
+  margin: 10px 0 0;
+  min-height: 1.2em;
+  font: 600 0.85rem/1.35 var(--label);
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.social-status.ok { color: var(--cyan) }
+.social-status.err { color: #ffb4ab }
+
+.social-empty {
+  padding: 8px 0 4px;
+  color: var(--muted);
+}
