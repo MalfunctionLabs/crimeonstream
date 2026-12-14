@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "updated": "2026-12-13T19:05:00-07:00",
+  "studio": {
+    "title": "Crime on Stream · Live City",
+    "status": "standby",
+    "focusGame": "LIVE CITY",
+    "focusLabel": "Live City",
+    "playUrl": "https://crimeonstream.live/play/",
+    "promptHint": "Type !idea … or !bug … in chat"
+  },
+  "swarmlink": {
+    "queue": 0,
+    "activeSeat": null,
+    "activeStatus": null,
+    "heardFlash": null,
+    "tickets": []
+  },
+  "hourly": {
+    "version": null,
+    "notes": "No verified Live City release yet.",
+    "credit": null,
+    "at": null,
+    "url": null
+  }
+}

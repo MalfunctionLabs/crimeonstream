@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920">
+<meta name="robots" content="noindex">
+<title>Live City Overlay · Crime on Stream</title>
+<style>
+@font-face { font-family: Russo; src: local('Russo One'), local('Arial Black'); }
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: transparent !important; font-family: Russo, 'Arial Black', Impact, sans-serif; color: #fffdf0; }
+body { position: relative; width: 1920px; height: 1080px; }
+.plate { position: absolute; overflow: hidden; background: linear-gradient(180deg, rgba(18,22,28,.92), rgba(10,12,16,.88)); border: 1px solid rgba(255,214,110,.55); box-shadow: 0 0 0 1px rgba(0,0,0,.85) inset, 0 8px 22px rgba(0,0,0,.55); clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 14px, 100% calc(100% - 14px), calc(100% - 14px) 100%, 14px 100%, 0 calc(100% - 14px), 0 14px); }
+.plate::before { content: ''; position: absolute; left: 10px; right: 10px; top: 0; height: 2px; background: linear-gradient(90deg, transparent, #f0b228, transparent); }
+.lab { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: #f0b228; text-shadow: 0 2px 2px #000; }
+.title { font-size: 22px; line-height: 1.05; text-shadow: 0 2px 0 #121418, 0 3px 6px rgba(0,0,0,.85); }
+.title em { font-style: normal; color: #f0b228; }
+.dot { width: 12px; height: 12px; border-radius: 50%; background: #f0b228; box-shadow: 0 0 10px #f0b228; animation: pulse 1.4s ease-in-out infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.55} }
+.badge { top: 28px; left: 28px; width: 360px; height: 78px; display: flex; align-items: center; gap: 14px; padding: 0 22px 0 18px; box-sizing: border-box; }
+.ship { top: 28px; right: 28px; width: 420px; min-height: 92px; padding: 14px 22px 16px; box-sizing: border-box; }
+.ship .line { font-size: 20px; margin-top: 4px; }
+.ship .notes { margin-top: 6px; font-family: 'Segoe UI', Tahoma, sans-serif; font-size: 13px; font-weight: 600; color: rgba(244,238,223,.78); max-width: 38ch; line-height: 1.25; }
+.desk { top: 140px; right: 28px; width: 420px; padding: 16px 20px 18px; box-sizing: border-box; }
+.desk .head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.desk .product { font-size: 26px; }
+.desk .product span { color: #f0b228; }
+.desk .q { font-family: 'Segoe UI', Tahoma, sans-serif; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: rgba(244,238,223,.7); }
+.desk .q b { color: #fffdf0; font-size: 16px; font-family: Russo, sans-serif; }
+.active { font-family: 'Segoe UI', Tahoma, sans-serif; font-size: 13px; font-weight: 600; color: rgba(244,238,223,.85); margin-bottom: 10px; }
+.active .seat { color: #f0b228; letter-spacing: .08em; text-transform: uppercase; font-family: Russo, sans-serif; font-size: 14px; }
+.tickets { display: grid; gap: 8px; }
+.ticket { display: grid; grid-template-columns: 72px 1fr auto; gap: 10px; align-items: start; padding: 8px 10px; background: rgba(0,0,0,.35); clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px); border: 1px solid rgba(255,214,110,.22); }
+.ticket .cmd { color: #f0b228; font-size: 13px; }
+.ticket .body { font-family: 'Segoe UI', Tahoma, sans-serif; font-size: 13px; font-weight: 600; color: rgba(244,238,223,.92); line-height: 1.25; }
+.ticket .who { display: block; margin-top: 3px; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: rgba(244,238,223,.5); }
+.pill { font-family: 'Segoe UI', Tahoma, sans-serif; font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; padding: 4px 7px; color: #121418; background: #c9d2dd; clip-path: polygon(4px 0, calc(100% - 4px) 0, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0 calc(100% - 4px), 0 4px); }
+.pill.queued { background: #f0b228; }
+.pill.active, .pill.building, .pill.working { background: #38bdf0; color: #0b0f14; }
+.prompt { left: 28px; right: 470px; bottom: 118px; min-height: 52px; padding: 12px 20px; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; font-size: 15px; font-weight: 600; color: rgba(244,238,223,.9); }
+.prompt strong { font-family: Russo, sans-serif; color: #fffdf0; font-weight: 400; letter-spacing: .04em; margin-right: 8px; }
+.flash { position: absolute; top: 118px; left: 50%; transform: translateX(-50%) translateY(-8px); padding: 10px 22px; background: rgba(12,14,18,.92); border: 1px solid #f0b228; clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px); font-size: 18px; letter-spacing: .06em; opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease; text-shadow: 0 2px 4px #000; z-index: 20; }
+.flash.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+  <div class="plate badge"><span class="dot"></span><div><div class="lab">Live City</div><div class="title">CRIME ON <em>STREAM</em></div></div></div>
+  <div class="plate ship"><div class="lab">Hourly ship</div><div class="line" id="shipVer">—</div><div class="notes" id="shipNotes"></div></div>
+  <div class="flash" id="flash" role="status"></div>
+  <div class="plate desk"><div class="head"><div class="product">SWARM<span>LINK</span></div><div class="q">Queue <b id="queue">0</b></div></div><div class="active"><span class="seat" id="activeSeat">—</span><span id="activeStatus"></span></div><div class="tickets" id="tickets"></div></div>
+  <div class="plate prompt" id="prompt"><strong>Prompt the city</strong> waiting for state…</div>
+<script>
+(function () {
+  const URLS = ["http://127.0.0.1:8767/state.json", "/state.json"];
+  let lastHeard = null;
+  const esc = s => String(s == null ? "" : s).replace(/[<>&]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]));
+  const pill = s => { s = (s||'queued').toLowerCase(); return '<span class="pill '+esc(s)+'">'+esc(s)+'</span>'; };
+  function render(state) {
+    const sl = state.swarmlink || {}, studio = state.studio || {}, hourly = state.hourly || {};
+    document.getElementById('queue').textContent = sl.queue != null ? sl.queue : (sl.tickets||[]).length;
+    document.getElementById('activeSeat').textContent = sl.activeSeat || '—';
+    document.getElementById('activeStatus').textContent = sl.activeStatus ? ' · ' + sl.activeStatus : '';
+    document.getElementById('prompt').innerHTML = '<strong>Prompt the city</strong> ' + esc(studio.promptHint || 'Type !idea or !bug in chat');
+    const tickets = (sl.tickets || []).slice(0, 3);
+    document.getElementById('tickets').innerHTML = tickets.map(t =>
+      '<div class="ticket"><div class="cmd">'+esc(t.command||'!')+'</div><div class="body">'+esc(t.text||'')+'<span class="who">'+esc(t.from||'')+' · '+esc(t.seat||'')+'</span></div>'+pill(t.state)+'</div>'
+    ).join('') || '<div class="ticket"><div class="cmd">—</div><div class="body">Queue clear — type !idea in chat</div></div>';
+    document.getElementById('shipVer').textContent = (hourly.version || 'Building') + (studio.focusLabel ? ' · ' + studio.focusLabel : '');
+    document.getElementById('shipNotes').textContent = hourly.notes || '';
+    if (sl.heardFlash && sl.heardFlash !== lastHeard) {
+      lastHeard = sl.heardFlash;
+      const f = document.getElementById('flash');
+      f.textContent = sl.heardFlash; f.classList.add('on');
+      setTimeout(() => f.classList.remove('on'), 2800);
+    }
+  }
+  async function tick() {
+    for (const base of URLS) {
+      try {
+        const res = await fetch(base + (base.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) continue;
+        render(await res.json()); break;
+      } catch (e) {}
+    }
+    setTimeout(tick, 4000);
+  }
+  tick();
+})();
+</script>
+</body>
+</html>

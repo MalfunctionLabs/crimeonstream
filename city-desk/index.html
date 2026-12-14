@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0c10">
+<meta name="description" content="SWARMLINK city desk — public queue, active seat, and ticket readout for Crime on Stream.">
+<meta property="og:title" content="City desk · Crime on Stream">
+<meta property="og:url" content="https://crimeonstream.live/city-desk/">
+<meta property="og:image" content="https://crimeonstream.live/media/badge-seal.webp">
+<title>City desk · Crime on Stream</title>
+<link rel="canonical" href="https://crimeonstream.live/city-desk/">
+<link rel="icon" href="/media/badge-seal.webp" type="image/webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Chakra+Petch:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="/css/site.css?v=20261213a">
+</head>
+<body class="page">
+  <header class="topbar">
+    <a class="brand" href="/"><img src="/media/badge-seal.webp" width="42" height="42" alt="">Crime on Stream</a>
+    <nav class="nav" aria-label="Site">
+      <a href="/">City</a>
+      <a href="/play/">How to play</a>
+      <a href="/city-desk/">City desk</a>
+      <a href="/credits/">Credits</a>
+      <a href="/updates/">Updates</a>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <p class="kicker">03 / SWARMLINK city desk</p>
+    <h1>From chat to street.</h1>
+    <p class="lead" id="deskSub">Public desk feed — same data the stream overlay uses.</p>
+
+    <section class="section panel">
+      <p class="lab">Live readout</p>
+      <div id="deskList"></div>
+    </section>
+
+    <section class="section panel">
+      <p class="lab">Example ticket path · not live activity</p>
+      <h2>The night shift diner</h2>
+      <p style="color:var(--muted)">“Could we get a place to eat by the docks after midnight?”</p>
+      <div class="choices" id="steps"></div>
+      <p class="status" id="detail" role="status"></p>
+    </section>
+
+    <p class="foot"><a href="/updates/">Read the bulletin →</a> · <a href="/">Back to city</a></p>
+  </main>
+<script src="/js/live-state.js?v=20261213a"></script>
+<script src="/js/site.js?v=20261213a"></script>
+</body>
+</html>
