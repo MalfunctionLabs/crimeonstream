@@ -250,8 +250,9 @@ body.is-signed-in .social-body {
 }
 .mast-auth .auth-btn-tiktok img {
   display: block;
-  width: min(315px, 100%);
+  width: min(280px, 100%);
   height: auto;
+  /* Official Black style — dark fill + white label for our ink background */
 }
 .mast-auth .auth-btn-google:hover,
 .mast-auth .auth-btn-tiktok:hover {
