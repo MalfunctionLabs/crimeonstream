@@ -4,24 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0c10">
-<meta name="description" content="Live City launcher — sign in with Gmail, email, Discord, Twitch, TikTok, or YouTube.">
-<meta property="og:title" content="Launcher · Crime on Stream">
+<meta name="description" content="Download Crime on Stream: Live City and link Discord, Twitch, YouTube, TikTok, and Google — Social Club style.">
+<meta property="og:title" content="Download · Crime on Stream">
 <meta property="og:url" content="https://crimeonstream.live/launcher/">
 <meta property="og:image" content="https://crimeonstream.live/media/title-sign.webp">
-<title>Launcher · Crime on Stream · Live City</title>
+<title>Download · Crime on Stream · Live City</title>
 <link rel="canonical" href="https://crimeonstream.live/launcher/">
 <link rel="icon" href="/media/badge-seal.webp" type="image/webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Chakra+Petch:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="/css/launcher.css?v=20261214c">
+<link rel="stylesheet" href="/css/launcher.css?v=20261214d">
 </head>
-<body class="launcher">
+<body class="launcher portal">
   <header class="launch-top">
     <a class="launch-home" href="/"><img src="/media/badge-seal.webp" width="36" height="36" alt="">Crime on Stream</a>
     <nav class="launch-nav" aria-label="Site">
       <a href="/">City</a>
-      <a href="/launcher/" aria-current="page">Launcher</a>
+      <a href="/launcher/" aria-current="page">Download</a>
       <a href="/play/">How to play</a>
       <a href="/map/">Map</a>
       <a href="/submit/">Submit</a>
@@ -31,72 +31,81 @@
     </nav>
   </header>
 
-  <div class="launch-stage">
+  <div class="portal-shell">
     <div class="launch-bg" role="img" aria-label="Night city"></div>
     <div class="launch-veil" aria-hidden="true"></div>
 
-    <div class="launch-card">
-      <a href="/" class="launch-brand-link" aria-label="Back to city home">
-        <img class="launch-brand" src="/media/title-sign.webp" width="640" height="360" alt="Crime on Stream Live City">
-      </a>
+    <div class="portal-grid">
+      <!-- Download portal -->
+      <section class="portal-card download-card" aria-labelledby="dlTitle">
+        <a href="/" class="launch-brand-link" aria-label="Back to city home">
+          <img class="launch-brand" src="/media/title-sign.webp" width="640" height="360" alt="Crime on Stream Live City">
+        </a>
+        <p class="launch-kicker">Download portal</p>
+        <h1 class="launch-title" id="dlTitle">Get Live City</h1>
+        <p class="launch-lede">The game runs as a Windows client — not in the browser. Grab the Day Zero build, install, and spawn at the starter garage.</p>
 
-      <div id="authPane" class="auth-pane">
-        <p class="launch-kicker">Live City launcher</p>
-        <h1 class="launch-title">Sign in</h1>
-        <p class="launch-lede">Use the account you already watch or play with. Chat credits and votes will follow the same login later.</p>
-
-        <div class="auth-grid" id="authGrid">
-          <button type="button" class="auth-btn" data-provider="google"><span class="ico" aria-hidden="true">G</span>Gmail / Google<span class="meta">OAuth</span></button>
-          <button type="button" class="auth-btn" data-provider="youtube"><span class="ico" aria-hidden="true">▶</span>YouTube<span class="meta">via Google</span></button>
-          <button type="button" class="auth-btn" data-provider="discord"><span class="ico" aria-hidden="true">D</span>Discord<span class="meta">OAuth</span></button>
-          <button type="button" class="auth-btn" data-provider="twitch"><span class="ico" aria-hidden="true">T</span>Twitch<span class="meta">OAuth</span></button>
-          <button type="button" class="auth-btn" data-provider="tiktok"><span class="ico" aria-hidden="true">♪</span>TikTok<span class="meta">Login Kit</span></button>
+        <div class="dl-meta" id="dlMeta">
+          <div><span class="lab">Platform</span><strong id="dlPlatform">Windows 10/11 · 64-bit</strong></div>
+          <div><span class="lab">Build</span><strong id="dlBuild">Day Zero smoke</strong></div>
+          <div><span class="lab">Size</span><strong id="dlSize">~920 MB</strong></div>
         </div>
 
-        <div class="divider">email</div>
-        <div class="email-row">
-          <input type="email" id="emailInput" placeholder="you@email.com" autocomplete="email" inputmode="email">
-          <button type="button" id="emailBtn">Send link</button>
+        <a class="primary dl-cta" id="downloadBtn" href="#download">Download for Windows</a>
+        <p class="status" id="dlStatus" role="status"></p>
+
+        <ol class="dl-steps">
+          <li>Download the zip or installer from this portal.</li>
+          <li>Run <code>CrimeOnStream.exe</code> (or <code>Launch Live City.bat</code>).</li>
+          <li>Build your character, then exit the starter garage into the city.</li>
+        </ol>
+
+        <p class="quiet">Mac / Linux builds are not Day Zero. Watch <a href="/updates/">Updates</a> for new drops.</p>
+      </section>
+
+      <!-- Account + linked apps (Rockstar Social–style) -->
+      <section class="portal-card account-card" aria-labelledby="acctTitle">
+        <p class="launch-kicker">Crime on Stream ID</p>
+        <h2 class="launch-title" id="acctTitle" style="font-size:clamp(1.8rem,5vw,2.4rem)">Account</h2>
+        <p class="launch-lede">Sign in once, then connect the apps you already use — Discord, Twitch, YouTube, TikTok, Google — same idea as a social club profile.</p>
+
+        <div id="signedOut" class="acct-block">
+          <div class="auth-grid" id="authGrid">
+            <button type="button" class="auth-btn" data-provider="google" data-mode="signin"><span class="ico" aria-hidden="true">G</span>Sign in with Google<span class="meta">Primary</span></button>
+            <button type="button" class="auth-btn" data-provider="discord" data-mode="signin"><span class="ico" aria-hidden="true">D</span>Sign in with Discord<span class="meta">Primary</span></button>
+            <button type="button" class="auth-btn" data-provider="twitch" data-mode="signin"><span class="ico" aria-hidden="true">T</span>Sign in with Twitch<span class="meta">Primary</span></button>
+          </div>
+          <div class="divider">or</div>
+          <button type="button" class="ghost-link" data-provider="guest" data-mode="signin">Continue as guest (links still work locally)</button>
+          <p class="status" id="status" role="status"></p>
         </div>
 
-        <div class="divider">or</div>
-        <button type="button" class="ghost-link" data-provider="guest">Continue as guest</button>
-        <p class="status" id="status" role="status"></p>
-        <div class="escape-row" aria-label="Browse without signing in">
-          <a href="/">City home</a>
-          <a href="/play/">How to play</a>
-          <a href="/map/">Map</a>
-          <a href="/city-desk/">City desk</a>
-        </div>
-      </div>
+        <div id="signedIn" class="acct-block" hidden>
+          <p class="who" id="who"></p>
+          <p class="quiet">Linked apps unlock chat credits, stream votes, and future cross-play identity. Disconnect anytime.</p>
 
-      <div id="desk" class="desk" hidden>
-        <p class="launch-kicker">You’re in</p>
-        <h2>City desk</h2>
-        <p class="who" id="who"></p>
-        <div class="desk-actions">
-          <a class="primary" id="playBtn" href="/play/">Play Live City</a>
-          <a class="secondary" href="/">City home</a>
-          <a class="secondary" href="/play/">How to play</a>
-          <a class="secondary" href="/map/">Map</a>
-          <a class="secondary" href="/city-desk/">SWARMLINK desk</a>
-          <a class="secondary" id="streamBtn" href="/" hidden>Watch the stream</a>
-          <button type="button" class="secondary" id="signOut">Sign out</button>
-        </div>
-        <p class="status" id="deskNote"></p>
-      </div>
+          <ul class="link-list" id="linkList" aria-label="Connected apps"></ul>
 
-      <p class="launch-foot">
-        <a href="/">City</a> ·
-        <a href="/play/">Play guide</a> ·
-        <a href="/map/">Map</a> ·
-        <a href="/terms/">Terms</a> ·
-        <a href="/privacy/">Privacy</a> ·
-        Malfunction Labs
-      </p>
+          <div class="desk-actions" style="margin-top:18px">
+            <a class="secondary" href="/play/">How to play</a>
+            <a class="secondary" href="/city-desk/">City desk</a>
+            <button type="button" class="secondary" id="signOut">Sign out</button>
+          </div>
+          <p class="status" id="linkStatus" role="status"></p>
+        </div>
+      </section>
     </div>
+
+    <p class="launch-foot portal-foot">
+      <a href="/">City</a> ·
+      <a href="/play/">Play guide</a> ·
+      <a href="/map/">Map</a> ·
+      <a href="/terms/">Terms</a> ·
+      <a href="/privacy/">Privacy</a> ·
+      Malfunction Labs
+    </p>
   </div>
-<script src="/js/launcher-auth.js?v=20261214b"></script>
-<script src="/js/launcher.js?v=20261214b"></script>
+<script src="/js/launcher-auth.js?v=20261214d"></script>
+<script src="/js/launcher.js?v=20261214d"></script>
 </body>
 </html>

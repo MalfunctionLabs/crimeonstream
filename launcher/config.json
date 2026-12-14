@@ -1,15 +1,23 @@
 {
-  "schema": 1,
+  "schema": 2,
   "game": "Live City",
   "playUrl": "",
   "streamUrl": "",
+  "download": {
+    "platform": "Windows 10/11 · 64-bit",
+    "label": "Day Zero smoke",
+    "sizeLabel": "~920 MB",
+    "cta": "Download for Windows",
+    "windowsUrl": "",
+    "note": "Windows client only — browser is the download + account portal."
+  },
   "auth": {
-    "googleClientId": "",
-    "discordClientId": "",
-    "twitchClientId": "",
+    "googleClientId": "34661318893-o0avnofmp2orqu15mr17qubo2qpgefi3.apps.googleusercontent.com",
+    "discordClientId": "1581937538757558325",
+    "twitchClientId": "4jm8le3hph3qbxspi4pby3hzj20tq1",
     "tiktokClientKey": "",
     "emailEndpoint": "",
     "redirectUri": "https://crimeonstream.live/launcher/callback/"
   },
-  "note": "Public OAuth client IDs only. Never put client secrets in this file. Email magic-link needs a POST endpoint that sends mail."
+  "note": "Public OAuth client IDs only. Set download.windowsUrl to a GitHub Release asset or CDN zip when the Day Zero build is published."
 }

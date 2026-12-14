@@ -1,5 +1,5 @@
-/* Crime on Stream launcher auth — browser OAuth + local session.
-   Secrets never live here. Fill public client IDs in /launcher/config.json. */
+/* Crime on Stream portal auth — OAuth sign-in + Social Club-style app links.
+   Secrets never live here. Public client IDs only in /launcher/config.json. */
 (function (global) {
   const SESSION_KEY = "cos.launcher.session.v1";
   const STATE_KEY = "cos.launcher.oauth.state";
@@ -46,11 +46,55 @@
     return (cfg.auth && cfg.auth.redirectUri) || location.origin + "/launcher/callback/";
   }
 
-  function startGoogle(cfg, intent) {
+  function ensureLinks(session) {
+    if (!session.links) session.links = {};
+    return session;
+  }
+
+  function guestSession() {
+    return setSession(
+      ensureLinks({
+        provider: "guest",
+        displayName: "Guest",
+        email: null,
+        at: new Date().toISOString(),
+        guest: true,
+        links: {},
+      })
+    );
+  }
+
+  function linkProvider(provider, patch) {
+    const session = ensureLinks(getSession() || guestSession());
+    session.links[provider] = Object.assign(
+      { connected: true, at: new Date().toISOString() },
+      patch || {}
+    );
+    if (session.guest && patch && patch.displayName) {
+      session.displayName = patch.displayName;
+    }
+    return setSession(session);
+  }
+
+  function unlinkProvider(provider) {
+    const session = ensureLinks(getSession() || { links: {} });
+    if (session.links) delete session.links[provider];
+    return setSession(session);
+  }
+
+  function beginOAuthState(provider, mode) {
+    const state = randomState();
+    sessionStorage.setItem(
+      STATE_KEY,
+      JSON.stringify({ state, provider, mode: mode || "signin", at: Date.now() })
+    );
+    return state;
+  }
+
+  function startGoogle(cfg, intent, mode) {
     const clientId = cfg.auth && cfg.auth.googleClientId;
     if (!clientId) return { ok: false, reason: "Add googleClientId in /launcher/config.json (Google Cloud OAuth Web client)." };
-    const state = randomState();
-    sessionStorage.setItem(STATE_KEY, JSON.stringify({ state, provider: intent || "google", at: Date.now() }));
+    const state = beginOAuthState(intent || "google", mode);
     const u = new URL("https://accounts.google.com/o/oauth2/v2/auth");
     u.searchParams.set("client_id", clientId);
     u.searchParams.set("redirect_uri", redirectUri(cfg));
@@ -63,11 +107,10 @@
     return { ok: true };
   }
 
-  function startDiscord(cfg) {
+  function startDiscord(cfg, mode) {
     const clientId = cfg.auth && cfg.auth.discordClientId;
     if (!clientId) return { ok: false, reason: "Add discordClientId in /launcher/config.json (Discord Developer Portal → OAuth2)." };
-    const state = randomState();
-    sessionStorage.setItem(STATE_KEY, JSON.stringify({ state, provider: "discord", at: Date.now() }));
+    const state = beginOAuthState("discord", mode);
     const u = new URL("https://discord.com/api/oauth2/authorize");
     u.searchParams.set("client_id", clientId);
     u.searchParams.set("redirect_uri", redirectUri(cfg));
@@ -78,11 +121,10 @@
     return { ok: true };
   }
 
-  function startTwitch(cfg) {
+  function startTwitch(cfg, mode) {
     const clientId = cfg.auth && cfg.auth.twitchClientId;
     if (!clientId) return { ok: false, reason: "Add twitchClientId in /launcher/config.json (Twitch Dev Console → Public client)." };
-    const state = randomState();
-    sessionStorage.setItem(STATE_KEY, JSON.stringify({ state, provider: "twitch", at: Date.now() }));
+    const state = beginOAuthState("twitch", mode);
     const u = new URL("https://id.twitch.tv/oauth2/authorize");
     u.searchParams.set("client_id", clientId);
     u.searchParams.set("redirect_uri", redirectUri(cfg));
@@ -93,16 +135,15 @@
     return { ok: true };
   }
 
-  function startTikTok(cfg) {
+  function startTikTok(cfg, mode) {
     const clientKey = cfg.auth && cfg.auth.tiktokClientKey;
     if (!clientKey) {
       return {
         ok: false,
-        reason: "TikTok Login Kit needs a TikTok developer app + client key, then tiktokClientKey in config. Approval can take time.",
+        reason: "TikTok Login Kit needs a TikTok developer app + client key, then tiktokClientKey in config.",
       };
     }
-    const state = randomState();
-    sessionStorage.setItem(STATE_KEY, JSON.stringify({ state, provider: "tiktok", at: Date.now() }));
+    const state = beginOAuthState("tiktok", mode);
     const u = new URL("https://www.tiktok.com/v2/auth/authorize/");
     u.searchParams.set("client_key", clientKey);
     u.searchParams.set("redirect_uri", redirectUri(cfg));
@@ -120,7 +161,7 @@
     if (!endpoint) {
       return {
         ok: false,
-        reason: "Email magic-link needs a mail endpoint (emailEndpoint in config). Gmail OAuth works today once googleClientId is set.",
+        reason: "Email magic-link needs a mail endpoint (emailEndpoint in config).",
       };
     }
     const res = await fetch(endpoint, {
@@ -130,16 +171,6 @@
     });
     if (!res.ok) return { ok: false, reason: "Mail service returned " + res.status };
     return { ok: true, reason: "Check your inbox for the login link." };
-  }
-
-  function guestSession() {
-    return setSession({
-      provider: "guest",
-      displayName: "Guest",
-      email: null,
-      at: new Date().toISOString(),
-      guest: true,
-    });
   }
 
   function finishOAuthFromHash() {
@@ -158,19 +189,38 @@
     })();
 
     if (err) return { ok: false, reason: err };
-    if (!saved || !state || saved.state !== state) return { ok: false, reason: "Login state mismatch. Try again from the launcher." };
+    if (!saved || !state || saved.state !== state) {
+      return { ok: false, reason: "Login state mismatch. Try again from the download portal." };
+    }
 
     if (access) {
       const provider = saved.provider || "oauth";
-      setSession({
-        provider,
-        displayName: provider.charAt(0).toUpperCase() + provider.slice(1) + " player",
-        email: null,
-        accessToken: access,
-        tokenType: hash.get("token_type") || "Bearer",
-        at: new Date().toISOString(),
-        guest: false,
-      });
+      const label = provider.charAt(0).toUpperCase() + provider.slice(1) + " player";
+      const mode = saved.mode || "signin";
+
+      if (mode === "link") {
+        linkProvider(provider, {
+          displayName: label,
+          accessToken: access,
+          tokenType: hash.get("token_type") || "Bearer",
+        });
+      } else {
+        const prev = getSession();
+        setSession(
+          ensureLinks({
+            provider,
+            displayName: label,
+            email: null,
+            accessToken: access,
+            tokenType: hash.get("token_type") || "Bearer",
+            at: new Date().toISOString(),
+            guest: false,
+            links: Object.assign({}, (prev && prev.links) || {}, {
+              [provider]: { connected: true, displayName: label, at: new Date().toISOString() },
+            }),
+          })
+        );
+      }
       sessionStorage.removeItem(STATE_KEY);
       history.replaceState({}, "", location.pathname);
       return { ok: true, session: getSession() };
@@ -188,16 +238,17 @@
 
   async function start(provider, opts) {
     const cfg = await loadConfig();
+    const mode = (opts && opts.mode) || "signin";
     switch (provider) {
       case "google":
       case "youtube":
-        return startGoogle(cfg, provider);
+        return startGoogle(cfg, provider, mode);
       case "discord":
-        return startDiscord(cfg);
+        return startDiscord(cfg, mode);
       case "twitch":
-        return startTwitch(cfg);
+        return startTwitch(cfg, mode);
       case "tiktok":
-        return startTikTok(cfg);
+        return startTikTok(cfg, mode);
       case "email":
         return startEmail(cfg, opts && opts.email);
       case "guest":
@@ -229,5 +280,7 @@
     finishOAuthFromHash,
     providerStatus,
     guestSession,
+    linkProvider,
+    unlinkProvider,
   };
 })(window);
