@@ -4,11 +4,11 @@
   var LINKS = [
     { name: "Discord", icon: "discord", url: "https://discord.gg/CST65ZJvdr" },
     { name: "YouTube", icon: "youtube", url: "https://www.youtube.com/@MalfunctionLabs" },
-    { name: "Twitch", icon: "twitch", url: "" },
+    { name: "Twitch", icon: "twitch", url: "https://www.twitch.tv/controversyxtra" },
     { name: "X", icon: "x", url: "https://x.com/ControversyXtra" },
     { name: "TikTok", icon: "tiktok", url: "https://www.tiktok.com/@controversyxtra" },
     { name: "Facebook", icon: "facebook", url: "https://www.facebook.com/MalfunctionLabs" },
-    { name: "Instagram", icon: "instagram", url: "" },
+    { name: "Instagram", icon: "instagram", url: "" }, // no account yet
     { name: "Site", icon: "website", url: "https://malfunctionlabs.com/" },
   ];
   window.COS_SOCIALS = LINKS;
