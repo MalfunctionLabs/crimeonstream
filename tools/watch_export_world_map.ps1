@@ -4,13 +4,15 @@
 #   pwsh -File watch_export_world_map.ps1
 #   pwsh -File watch_export_world_map.ps1 -NoPush   # export + mirror only
 #
-# Debounces rapid Team3 writes, exports world-map.json + basemap PNG, mirrors to
-# website/, then commits and pushes so the public map poll picks up the new rev.
+# Polls design mtimes, debounces rapid Team3 writes, exports world-map.json +
+# basemap PNG, mirrors to website/, then commits and pushes so /map/ poll
+# (world-map.meta.json ~45s) picks up the new rev.
 
 [CmdletBinding()]
 param(
   [switch]$NoPush,
-  [int]$DebounceMs = 2500
+  [int]$DebounceMs = 2500,
+  [int]$PollMs = 1500
 )
 
 $ErrorActionPreference = "Stop"
@@ -26,8 +28,18 @@ $ExportPy = Join-Path $PSScriptRoot "export_world_map.py"
 if (-not (Test-Path $DesignDir)) { throw "Design dir missing: $DesignDir" }
 if (-not (Test-Path $ExportPy)) { throw "Missing $ExportPy" }
 
-$script:pending = $false
-$script:timer = $null
+function Get-WatchStamp {
+  $parts = foreach ($name in $WatchNames) {
+    $p = Join-Path $DesignDir $name
+    if (Test-Path $p) {
+      $i = Get-Item $p
+      "{0}:{1}:{2}" -f $name, $i.Length, $i.LastWriteTimeUtc.Ticks
+    } else {
+      "{0}:missing" -f $name
+    }
+  }
+  return ($parts -join "|")
+}
 
 function Sync-WebsiteMirror {
   $pairs = @(
@@ -73,50 +85,32 @@ function Invoke-MapExport {
   }
 }
 
-function Queue-Export {
-  $script:pending = $true
-  if ($script:timer) {
-    $script:timer.Stop()
-    $script:timer.Dispose()
-  }
-  $script:timer = New-Object System.Timers.Timer $DebounceMs
-  $script:timer.AutoReset = $false
-  Register-ObjectEvent -InputObject $script:timer -EventName Elapsed -Action {
-    $script:timer.Stop()
-    if (-not $script:pending) { return }
-    $script:pending = $false
-    try { Invoke-MapExport }
-    catch { Write-Host "ERROR: $_" }
-  } | Out-Null
-  $script:timer.Start()
-}
-
 Write-Host "Watching $DesignDir for $($WatchNames -join ', ')"
-Write-Host "Debounce ${DebounceMs}ms · Push=$(-not $NoPush) · Ctrl+C to stop"
+Write-Host "Poll ${PollMs}ms · Debounce ${DebounceMs}ms · Push=$(-not $NoPush) · Ctrl+C to stop"
+
+$lastStamp = Get-WatchStamp
+$dirtySince = $null
 Invoke-MapExport
+$lastStamp = Get-WatchStamp
 
-$fsw = New-Object System.IO.FileSystemWatcher $DesignDir, "*.*"
-$fsw.IncludeSubdirectories = $false
-$fsw.NotifyFilter = [IO.NotifyFilters]::LastWrite -bor [IO.NotifyFilters]::FileName -bor [IO.NotifyFilters]::Size
-$fsw.EnableRaisingEvents = $true
-
-$handler = {
-  $name = $Event.SourceEventArgs.Name
-  if ($WatchNames -contains $name) {
-    Write-Host ("[{0:HH:mm:ss}] change {1}" -f (Get-Date), $name)
-    Queue-Export
+while ($true) {
+  Start-Sleep -Milliseconds $PollMs
+  $stamp = Get-WatchStamp
+  if ($stamp -ne $lastStamp) {
+    if (-not $dirtySince) {
+      Write-Host ("[{0:HH:mm:ss}] design changed — debounce {1}ms" -f (Get-Date), $DebounceMs)
+    }
+    $dirtySince = Get-Date
+    $lastStamp = $stamp
   }
-}
-Register-ObjectEvent $fsw Changed -Action $handler | Out-Null
-Register-ObjectEvent $fsw Created -Action $handler | Out-Null
-Register-ObjectEvent $fsw Renamed -Action $handler | Out-Null
-
-try {
-  while ($true) { Start-Sleep -Seconds 1 }
-}
-finally {
-  $fsw.EnableRaisingEvents = $false
-  $fsw.Dispose()
-  Get-EventSubscriber | Where-Object { $_.SourceObject -eq $fsw -or $_.SourceObject -eq $script:timer } | Unregister-Event
-  if ($script:timer) { $script:timer.Dispose() }
+  if ($dirtySince -and ((Get-Date) - $dirtySince).TotalMilliseconds -ge $DebounceMs) {
+    $dirtySince = $null
+    try {
+      Invoke-MapExport
+      $lastStamp = Get-WatchStamp
+    }
+    catch {
+      Write-Host "ERROR: $_"
+    }
+  }
 }
