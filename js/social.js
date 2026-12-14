@@ -80,20 +80,22 @@
   }
 
   function paintHeader() {
+    if (!session) return;
     const name = displayName();
     const meta =
       (session.provider || "account") +
       (session.guest ? " · guest" : "") +
       " · Live City Social";
-    if (els.whoTitle) els.whoTitle.textContent = name;
-    if (els.whoMeta) els.whoMeta.textContent = meta;
-    if (els.homeName) els.homeName.textContent = name;
-    if (els.homeBlurb) els.homeBlurb.textContent = meta;
-    if (els.mastTitle) els.mastTitle.textContent = name;
+    // Brand mast stays brand — never swap the H1 for a personal name
+    if (els.mastTitle) els.mastTitle.textContent = "Live City Social";
     if (els.mastLede)
       els.mastLede.textContent =
         "Friends, crew, submissions, linked apps, and settings — your Social home for Live City.";
+    if (els.whoTitle) els.whoTitle.textContent = name;
+    if (els.whoMeta) els.whoMeta.textContent = meta;
     if (els.mastId) els.mastId.hidden = false;
+    if (els.homeName) els.homeName.textContent = name;
+    if (els.homeBlurb) els.homeBlurb.textContent = meta;
     if (els.homeFriendCount) {
       const n = getFriends().length;
       const show = getSettings().publicFriends;
@@ -205,7 +207,8 @@
     showPanel(hash);
   }
 
-  function showSignedOut() {
+  function showSignedOut(opts) {
+    session = null;
     els.signedIn.hidden = true;
     els.signedOut.hidden = false;
     document.body.classList.add("is-signed-out");
@@ -215,6 +218,19 @@
     if (els.mastLede)
       els.mastLede.textContent =
         "Sign in for your Social profile — friends, crew, submissions, linked apps, and account settings. The Windows client stays on the download portal.";
+    const resume = document.getElementById("resumeSession");
+    if (resume) {
+      const saved = opts && opts.saved;
+      if (saved && saved.displayName) {
+        resume.hidden = false;
+        resume.textContent =
+          "Continue as " + saved.displayName + " (saved on this browser)";
+        resume.dataset.resume = "1";
+      } else {
+        resume.hidden = true;
+        delete resume.dataset.resume;
+      }
+    }
   }
 
   async function boot() {
@@ -233,9 +249,25 @@
       if (meta) meta.textContent = on ? "Ready" : "Needs setup";
     });
 
-    session = await CosAuth.verifiedSession();
-    if (session) showSignedIn(session);
-    else showSignedOut();
+    // Fresh OAuth return → enter club. Otherwise stay signed-out; never dump a
+    // stale localStorage name onto Social Home without an explicit continue.
+    const q = new URLSearchParams(location.search);
+    const h = location.hash || "";
+    const oauthReturn =
+      q.has("code") ||
+      q.has("state") ||
+      h.includes("access_token") ||
+      h.includes("error=");
+    let justAuthed = null;
+    if (oauthReturn) justAuthed = await CosAuth.finishOAuthFromHash();
+    const saved = await CosAuth.verifiedSession();
+    if (justAuthed && justAuthed.ok && (justAuthed.session || saved)) {
+      showSignedIn(justAuthed.session || saved);
+    } else {
+      if (justAuthed && !justAuthed.ok && justAuthed.reason)
+        setStatus(els.status, justAuthed.reason, "err");
+      showSignedOut({ saved: saved || null });
+    }
 
     document.querySelectorAll("#signedOut [data-provider]").forEach((el) => {
       el.addEventListener("click", async () => {
@@ -249,6 +281,18 @@
         if (result.session) showSignedIn(result.session);
       });
     });
+
+    const resumeBtn = document.getElementById("resumeSession");
+    if (resumeBtn) {
+      resumeBtn.addEventListener("click", async () => {
+        const again = await CosAuth.verifiedSession();
+        if (again) showSignedIn(again);
+        else {
+          showSignedOut({ saved: null });
+          setStatus(els.status, "Saved session expired — sign in again.", "err");
+        }
+      });
+    }
 
     document.querySelectorAll(".social-rail button").forEach((btn) => {
       btn.addEventListener("click", () => showPanel(btn.getAttribute("data-panel")));
@@ -337,8 +381,7 @@
 
     function doSignOut() {
       CosAuth.clearSession();
-      session = null;
-      showSignedOut();
+      showSignedOut({ saved: null });
       setStatus(els.status, "Signed out.");
       history.replaceState(null, "", "/social/");
     }
