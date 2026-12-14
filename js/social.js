@@ -5,11 +5,11 @@
   const SUB_DRAFT_KEY = "cos.submit.lastDraft.v1";
 
   const LINK_PROVIDERS = [
-    { id: "google", label: "Google / Gmail" },
-    { id: "youtube", label: "YouTube" },
-    { id: "discord", label: "Discord" },
-    { id: "twitch", label: "Twitch" },
-    { id: "tiktok", label: "TikTok" },
+    { id: "google", label: "Google / Gmail", icon: "google" },
+    { id: "youtube", label: "YouTube", icon: "youtube" },
+    { id: "discord", label: "Discord", icon: "discord" },
+    { id: "twitch", label: "Twitch", icon: null },
+    { id: "tiktok", label: "TikTok", icon: "tiktok" },
   ];
 
   const els = {
@@ -121,8 +121,11 @@
       const action = connected
         ? `<button type="button" class="btn-slim danger" data-unlink="${p.id}">Disconnect</button>`
         : `<button type="button" class="btn-slim" data-link="${p.id}" ${can ? "" : "disabled"}>Connect</button>`;
+      const ico = p.icon
+        ? `<img class="prov-ico" src="/media/social/${p.icon}.png" srcset="/media/social/${p.icon}.png 1x, /media/social/${p.icon}@2x.png 2x" width="28" height="28" alt="">`
+        : `<span class="prov-ico ico-letter" aria-hidden="true">${esc(p.label.charAt(0))}</span>`;
       return (
-        `<li><span class="meta"><strong>${esc(p.label)}</strong><span>${detail}</span></span>${action}</li>`
+        `<li>${ico}<span class="meta"><strong>${esc(p.label)}</strong><span>${detail}</span></span>${action}</li>`
       );
     }).join("");
   }
@@ -245,8 +248,7 @@
       const p = btn.getAttribute("data-provider");
       const on = !!ready[p];
       btn.classList.toggle("ready", on);
-      const meta = btn.querySelector(".meta");
-      if (meta) meta.textContent = on ? "Ready" : "Needs setup";
+      btn.title = on ? "Ready" : "Needs setup";
     });
 
     // Fresh OAuth return → enter club. Otherwise stay signed-out; never dump a

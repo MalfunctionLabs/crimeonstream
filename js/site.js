@@ -12,7 +12,7 @@
     }
   });
 
-  // Copyright + trademark line on every public footer
+  // Copyright + trademark line on every public footer — never remove Terms/Privacy
   const COPY_MARK = "© 2026 Malfunction Labs · Crime on Stream™ · Live City™";
   document.querySelectorAll(".foot").forEach((foot) => {
     if (!/©\s*2026\s*Malfunction Labs/.test(foot.textContent) || !/Crime on Stream™/.test(foot.textContent)) {
@@ -21,21 +21,35 @@
       lead.textContent = COPY_MARK + " · ";
       foot.prepend(lead);
     }
-    if (foot.dataset.legal === "1") return;
     const html = foot.innerHTML;
-    if (/\/privacy\//i.test(html) && /\/terms\//i.test(html)) {
-      foot.dataset.legal = "1";
-      return;
+    const hasTerms = /\/terms\//i.test(html);
+    const hasPrivacy = /\/privacy\//i.test(html);
+    if (!hasTerms || !hasPrivacy) {
+      if (!hasTerms) {
+        foot.append(document.createTextNode(" · "));
+        const terms = document.createElement("a");
+        terms.href = "/terms/";
+        terms.textContent = "Terms";
+        foot.append(terms);
+      }
+      if (!hasPrivacy) {
+        foot.append(document.createTextNode(" · "));
+        const privacy = document.createElement("a");
+        privacy.href = "/privacy/";
+        privacy.textContent = "Privacy";
+        foot.append(privacy);
+      }
     }
-    const sep = document.createTextNode(" · ");
-    const terms = document.createElement("a");
-    terms.href = "/terms/";
-    terms.textContent = "Terms";
-    const privacy = document.createElement("a");
-    privacy.href = "/privacy/";
-    privacy.textContent = "Privacy";
-    foot.append(sep, terms, document.createTextNode(" · "), privacy);
     foot.dataset.legal = "1";
+
+    // Icon strip above footer only — does not alter legal links
+    if (
+      !document.body.hasAttribute("data-no-socialbar") &&
+      !(foot.previousElementSibling && foot.previousElementSibling.classList.contains("cos-socialbar")) &&
+      !foot.parentElement.querySelector(":scope > .cos-socialbar, :scope > [data-cos-socials] .cos-socialbar")
+    ) {
+      // Left to /js/cos-socials.js when that script is on the page with [data-cos-socials]
+    }
   });
 
   // Google AdSense (Malfunction Labs publisher) — Auto ads on public pages

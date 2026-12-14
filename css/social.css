@@ -9,23 +9,23 @@
   border-bottom: 1px solid rgba(240, 178, 40, 0.14);
 }
 
-/* Signed-out: one viewport, no page scroll (desktop + mobile) */
+/* Signed-out: compact first screen — legal footer always stays visible */
 body.is-signed-out.social-page {
-  height: 100vh;
-  height: 100dvh;
-  overflow: hidden;
+  min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
-}
-body.is-signed-out .foot {
-  display: none;
 }
 body.is-signed-out .social-mast {
   flex: 1 1 auto;
   min-height: 0;
   height: auto;
   align-items: center;
-  padding: 12px clamp(14px, 4vw, 40px) 16px;
+  padding: 12px clamp(14px, 4vw, 40px) 12px;
+}
+body.is-signed-out .social-foot-wrap {
+  flex: 0 0 auto;
+  display: block;
 }
 body.is-signed-in .social-mast {
   min-height: min(36vh, 360px);
@@ -197,18 +197,49 @@ body.is-signed-out .social-mast .kicker {
 }
 .mast-auth .auth-btn .ico {
   flex: 0 0 auto;
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  display: block;
+  border-radius: 0;
+  background: transparent;
+}
+.mast-auth .auth-btn .ico-letter {
   display: grid;
   place-items: center;
   background: rgba(240, 178, 40, 0.14);
   color: var(--amber);
   font-size: 0.78rem;
-}
-.mast-auth .auth-btn .meta {
-  display: none;
+  font-weight: 700;
 }
 .mast-auth .auth-btn.ready { border-color: rgba(94, 210, 220, 0.45) }
+
+.social-foot-wrap {
+  width: min(1100px, 100%);
+  margin: 0 auto;
+  padding: 8px clamp(16px, 4vw, 48px) 28px;
+}
+.social-foot-wrap .cos-socialbar {
+  margin-top: 8px;
+  margin-bottom: 10px;
+}
+.social-foot-wrap .foot {
+  padding: 0 !important;
+}
+
+.social-list .prov-ico {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  flex: 0 0 auto;
+}
+.social-list .prov-ico.ico-letter {
+  display: grid;
+  place-items: center;
+  background: rgba(240, 178, 40, 0.14);
+  color: var(--amber);
+  font: 700 0.78rem/1 var(--label);
+}
 .mast-auth .ghost-link {
   justify-self: start;
   padding: 4px 0;

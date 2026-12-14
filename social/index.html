@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0c10">
+<meta name="google-adsense-account" content="ca-pub-7273535826340846">
 <meta name="description" content="Crime on Stream: Live City Social — profile, friends, crew, submissions, linked apps, and settings.">
 <meta property="og:title" content="Live City Social · Crime on Stream">
 <meta property="og:url" content="https://crimeonstream.live/social/">
@@ -15,9 +16,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Chakra+Petch:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="/css/site.css?v=20261214c">
-<link rel="stylesheet" href="/css/social.css?v=20261214club5">
+<link rel="stylesheet" href="/css/social.css?v=20261214club7">
 </head>
-<body class="page social-page is-signed-out">
+<body class="page social-page is-signed-out" data-no-socialbar>
   <header class="topbar">
     <a class="brand" href="/"><img src="/media/badge-seal.webp" width="42" height="42" alt="">Crime on Stream™</a>
     <nav class="nav" aria-label="Site">
@@ -48,10 +49,10 @@
       <!-- Sign-in lives in the mast — no overlay card -->
       <div id="signedOut" class="mast-auth">
         <div class="auth-grid" id="authGrid">
-          <button type="button" class="auth-btn" data-provider="google" data-mode="signin"><span class="ico" aria-hidden="true">G</span>Google / Gmail<span class="meta">Primary</span></button>
-          <button type="button" class="auth-btn" data-provider="discord" data-mode="signin"><span class="ico" aria-hidden="true">D</span>Discord<span class="meta">Primary</span></button>
-          <button type="button" class="auth-btn" data-provider="twitch" data-mode="signin"><span class="ico" aria-hidden="true">T</span>Twitch<span class="meta">Primary</span></button>
-          <button type="button" class="auth-btn" data-provider="tiktok" data-mode="signin"><span class="ico" aria-hidden="true">♪</span>TikTok<span class="meta">Login Kit</span></button>
+          <button type="button" class="auth-btn" data-provider="google" data-mode="signin"><img class="ico" src="/media/social/google.png" srcset="/media/social/google.png 1x, /media/social/google@2x.png 2x" width="28" height="28" alt="" decoding="async">Google / Gmail</button>
+          <button type="button" class="auth-btn" data-provider="discord" data-mode="signin"><img class="ico" src="/media/social/discord.png" srcset="/media/social/discord.png 1x, /media/social/discord@2x.png 2x" width="28" height="28" alt="" decoding="async">Discord</button>
+          <button type="button" class="auth-btn" data-provider="twitch" data-mode="signin"><span class="ico ico-letter" aria-hidden="true">T</span>Twitch</button>
+          <button type="button" class="auth-btn" data-provider="tiktok" data-mode="signin"><img class="ico" src="/media/social/tiktok.png" srcset="/media/social/tiktok.png 1x, /media/social/tiktok@2x.png 2x" width="28" height="28" alt="" decoding="async">TikTok</button>
         </div>
         <button type="button" class="ghost-link" id="resumeSession" hidden>Continue with saved session</button>
         <button type="button" class="ghost-link" data-provider="guest" data-mode="signin">Continue as guest</button>
@@ -206,13 +207,19 @@
     </div>
   </div>
 
-  <p class="foot" style="width:min(1100px,100%);margin:0 auto;padding:0 clamp(16px,4vw,48px) 48px" data-legal="1">
-    © 2026 Malfunction Labs · Crime on Stream™ · Live City™ · Live City Social ·
-    <a href="/">City</a> · <a href="/launcher/">Download</a> ·
-    <a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a>
-  </p>
+  <div class="social-foot-wrap" id="socialFoot">
+    <div data-cos-socials></div>
+    <p class="foot" data-legal="1">
+      © 2026 Malfunction Labs · Crime on Stream™ · Live City™ · Live City Social ·
+      <a href="/">City</a> · <a href="/launcher/">Download</a> ·
+      <a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a> ·
+      <a href="mailto:support@crimeonstream.live">support</a>
+    </p>
+  </div>
 
-<script src="/js/launcher-auth.js?v=20261214club5"></script>
-<script src="/js/social.js?v=20261214club5"></script>
+<script src="/js/launcher-auth.js?v=20261214club7"></script>
+<script src="/js/cos-socials.js?v=20261214club7"></script>
+<script src="/js/social.js?v=20261214club7"></script>
+<script src="/js/site.js?v=20261214tm1"></script>
 </body>
 </html>
