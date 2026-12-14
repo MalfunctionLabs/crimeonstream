@@ -359,6 +359,48 @@
       })
       .join("");
 
+    const layers = data.layers || {};
+    const locG = document.getElementById("layerLocations");
+    if (locG) {
+      locG.innerHTML = (layers.locations || [])
+        .map((p) =>
+          p.x != null && p.z != null
+            ? marker(p.x, p.z, "loc", p.id || p.name || "")
+            : ""
+        )
+        .join("");
+    }
+    const facG = document.getElementById("layerFacilities");
+    if (facG) {
+      facG.innerHTML = (layers.facilities || [])
+        .map((p) =>
+          p.x != null && p.z != null
+            ? marker(
+                p.x,
+                p.z,
+                "facility " + esc(p.kind || "facility"),
+                p.id || p.name || ""
+              )
+            : ""
+        )
+        .join("");
+    }
+    const chG = document.getElementById("layerChanges");
+    if (chG) {
+      chG.innerHTML = (layers.changes || [])
+        .map((p) =>
+          p.x != null && p.z != null
+            ? marker(
+                p.x,
+                p.z,
+                "change " + esc(p.kind || "change"),
+                p.label || p.id || p.name || ""
+              )
+            : ""
+        )
+        .join("");
+    }
+
     const pickG = document.getElementById("layerPick");
     if (pickG && !pick) pickG.innerHTML = "";
     if (revEl) revEl.textContent = data.rev;

@@ -19,23 +19,40 @@ $ErrorActionPreference = "Stop"
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $WebsiteRoot = (Resolve-Path (Join-Path $RepoRoot "..\website")).Path
 $DesignDir = "Z:\Crime on Stream\world\design\v1"
+$FeedDir = "Z:\Crime on Stream\world\map-feed"
 $WatchNames = @(
   "Live_City_Unity_XZ.json",
-  "Live_City_Team3_Map.png"
+  "Live_City_Team3_Map.png",
+  "Key_Locations.csv",
+  "DayZero_Facilities.json"
 )
+$FeedWatchNames = @("live.json")
+if (-not (Test-Path $FeedDir)) {
+  New-Item -ItemType Directory -Force -Path $FeedDir | Out-Null
+}
 $ExportPy = Join-Path $PSScriptRoot "export_world_map.py"
 
 if (-not (Test-Path $DesignDir)) { throw "Design dir missing: $DesignDir" }
 if (-not (Test-Path $ExportPy)) { throw "Missing $ExportPy" }
 
 function Get-WatchStamp {
-  $parts = foreach ($name in $WatchNames) {
+  $parts = @()
+  foreach ($name in $WatchNames) {
     $p = Join-Path $DesignDir $name
     if (Test-Path $p) {
       $i = Get-Item $p
-      "{0}:{1}:{2}" -f $name, $i.Length, $i.LastWriteTimeUtc.Ticks
+      $parts += ("{0}:{1}:{2}" -f $name, $i.Length, $i.LastWriteTimeUtc.Ticks)
     } else {
-      "{0}:missing" -f $name
+      $parts += ("{0}:missing" -f $name)
+    }
+  }
+  foreach ($name in $FeedWatchNames) {
+    $p = Join-Path $FeedDir $name
+    if (Test-Path $p) {
+      $i = Get-Item $p
+      $parts += ("feed/{0}:{1}:{2}" -f $name, $i.Length, $i.LastWriteTimeUtc.Ticks)
+    } else {
+      $parts += ("feed/{0}:missing" -f $name)
     }
   }
   return ($parts -join "|")
@@ -86,6 +103,7 @@ function Invoke-MapExport {
 }
 
 Write-Host "Watching $DesignDir for $($WatchNames -join ', ')"
+Write-Host "Watching $FeedDir for $($FeedWatchNames -join ', ')"
 Write-Host "Poll ${PollMs}ms · Debounce ${DebounceMs}ms · Push=$(-not $NoPush) · Ctrl+C to stop"
 
 $lastStamp = Get-WatchStamp

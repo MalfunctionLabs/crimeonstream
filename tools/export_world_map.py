@@ -23,10 +23,15 @@ HERE = Path(__file__).resolve().parent
 WEB = HERE.parent
 DEFAULT_SRC = Path(r"Z:\Crime on Stream\world\design\v1\Live_City_Unity_XZ.json")
 DEFAULT_PNG = Path(r"Z:\Crime on Stream\world\design\v1\Live_City_Team3_Map.png")
+DEFAULT_KEYS = Path(r"Z:\Crime on Stream\world\design\v1\Key_Locations.csv")
+DEFAULT_FACILITIES = Path(r"Z:\Crime on Stream\world\design\v1\DayZero_Facilities.json")
+# Team 3 / mapFeed drop — each write republishes via watch_export_world_map.ps1
+DEFAULT_FEED = Path(r"Z:\Crime on Stream\world\map-feed\live.json")
 OUT = WEB / "map"
 MEDIA = WEB / "media"
 # America/Denver standard offset for stamp labels (export machine is local Denver).
 DENVER = timezone(timedelta(hours=-7), name="America/Denver")
+GRID_CORNER_IDS = frozenset({"ORIGIN", "NW", "NE", "SE"})
 
 
 def dist(a, b):
@@ -159,10 +164,125 @@ def build_layers(features):
     return layers
 
 
+def load_key_locations(path: Path):
+    if not path.exists():
+        return []
+    import csv
+
+    out = []
+    with path.open(encoding="utf-8", newline="") as f:
+        for row in csv.DictReader(f):
+            kid = (row.get("id") or "").strip()
+            if not kid or kid in GRID_CORNER_IDS:
+                continue
+            try:
+                x = float(row["unity_x_m"])
+                z = float(row["unity_z_m"])
+            except (KeyError, TypeError, ValueError):
+                continue
+            note = (row.get("note") or "").strip()
+            out.append(
+                {
+                    "id": kid,
+                    "name": note or kid,
+                    "x": round(x, 1),
+                    "z": round(z, 1),
+                }
+            )
+    return out
+
+
+def load_facilities(path: Path):
+    if not path.exists():
+        return []
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    items = raw.get("facilities") if isinstance(raw, dict) else raw
+    out = []
+    for f in items or []:
+        try:
+            x = float(f.get("unity_x_m", f.get("x")))
+            z = float(f.get("unity_z_m", f.get("z")))
+        except (TypeError, ValueError):
+            continue
+        fid = f.get("id")
+        if not fid:
+            continue
+        out.append(
+            {
+                "id": fid,
+                "kind": f.get("kind") or "facility",
+                "name": f.get("label") or f.get("name") or fid,
+                "x": round(x, 1),
+                "z": round(z, 1),
+            }
+        )
+    return out
+
+
+def load_feed(path: Path):
+    """Team 3 mapFeed drop: {schema,rev,updated,layers:{locations,facilities,changes}}."""
+    empty = {"locations": [], "facilities": [], "changes": [], "rev": None}
+    if not path.exists():
+        return empty
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return empty
+    layers = raw.get("layers") if isinstance(raw, dict) else None
+    if not isinstance(layers, dict):
+        layers = {}
+
+    def norm_points(rows, default_kind=None):
+        out = []
+        for r in rows or []:
+            if not isinstance(r, dict):
+                continue
+            try:
+                x = float(r["x"])
+                z = float(r["z"])
+            except (KeyError, TypeError, ValueError):
+                continue
+            item = {
+                "id": r.get("id") or f"pt-{len(out)}",
+                "x": round(x, 1),
+                "z": round(z, 1),
+            }
+            if r.get("name"):
+                item["name"] = r["name"]
+            if r.get("label"):
+                item["label"] = r["label"]
+            kind = r.get("kind") or default_kind
+            if kind:
+                item["kind"] = kind
+            out.append(item)
+        return out
+
+    return {
+        "locations": norm_points(layers.get("locations")),
+        "facilities": norm_points(layers.get("facilities"), "facility"),
+        "changes": norm_points(layers.get("changes"), "change"),
+        "rev": raw.get("rev") if isinstance(raw, dict) else None,
+    }
+
+
+def merge_by_id(base, overlay):
+    """Overlay wins on matching id; base fills gaps."""
+    by = {item["id"]: dict(item) for item in base if item.get("id")}
+    for item in overlay:
+        iid = item.get("id")
+        if not iid:
+            continue
+        by[iid] = {**by.get(iid, {}), **item}
+    return list(by.values())
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--src", type=Path, default=DEFAULT_SRC)
     ap.add_argument("--png", type=Path, default=DEFAULT_PNG)
+    ap.add_argument("--keys", type=Path, default=DEFAULT_KEYS)
+    ap.add_argument("--facilities", type=Path, default=DEFAULT_FACILITIES)
+    ap.add_argument("--feed", type=Path, default=DEFAULT_FEED)
     ap.add_argument("--rev", default=None, help="Map pack revision id (default: timestamped)")
     ap.add_argument("--parcels", type=Path, default=None, help="Optional parcels JSON array")
     ap.add_argument("--out", type=Path, default=OUT)
@@ -205,6 +325,16 @@ def main():
         "local": {"label": "New road", "locked": False, "open": True},
     }
 
+    feed = load_feed(args.feed)
+    locations = merge_by_id(load_key_locations(args.keys), feed["locations"])
+    facilities = merge_by_id(load_facilities(args.facilities), feed["facilities"])
+    changes = feed["changes"]
+
+    layers = build_layers(data["features"])
+    layers["locations"] = locations
+    layers["facilities"] = facilities
+    layers["changes"] = changes
+
     pack = {
         "schema": 1,
         "game": "COS",
@@ -226,11 +356,14 @@ def main():
             "note": "Design plate aligned to frame; road vectors for draw mode",
         },
         "center": {"x": 13000, "z": 13000, "cell": "C0606"},
-        "layers": build_layers(data["features"]),
+        "layers": layers,
         "roads_policy": roads_policy,
         "road_proposals": prev_proposals,
         "parcels": parcels,
-        "notes": "Rebuild with website/tools/export_world_map.py after world changes. Owner road fits: apply_road_edit.py --owner.",
+        "notes": (
+            "Rebuild with tools/export_world_map.py (or watch_export_world_map.ps1). "
+            "Live overlays: Z:/Crime on Stream/world/map-feed/live.json from Team 3 mapFeed."
+        ),
     }
 
     args.out.mkdir(parents=True, exist_ok=True)
@@ -247,7 +380,6 @@ def main():
     if args.png.exists():
         shutil.copy2(args.png, MEDIA / "world-map.png")
 
-    layers = pack["layers"]
     print("rev", rev)
     print("wrote", out_json, out_json.stat().st_size, "bytes")
     print(
@@ -257,6 +389,12 @@ def main():
         len(layers["roads"].get("I01", {}).get("line", [])),
         "H01",
         len(layers["roads"].get("H01", {}).get("line", [])),
+        "locations",
+        len(locations),
+        "facilities",
+        len(facilities),
+        "changes",
+        len(changes),
         "parcels",
         len(parcels),
     )

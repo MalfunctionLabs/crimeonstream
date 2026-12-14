@@ -528,6 +528,11 @@ input[type="search"] {
 .world-map .grid { stroke: rgba(243, 239, 228, 0.12); stroke-width: 14; fill: none }
 .world-map .mk circle { fill: var(--cyan); opacity: 0.9 }
 .world-map .mk.center circle { fill: var(--cyan); opacity: 0.85 }
+.world-map .mk.loc circle { fill: var(--amber-hot, #ffc857); opacity: 0.92 }
+.world-map .mk.facility circle { fill: var(--amber); opacity: 0.95 }
+.world-map .mk.facility.starter_garage circle { fill: #f0b228 }
+.world-map .mk.facility.runway_hangar circle { fill: #3dd6e0 }
+.world-map .mk.change circle { fill: #ff6b5a; opacity: 0.95 }
 .world-map .mk text {
   fill: var(--cream);
   font-size: 180px;
