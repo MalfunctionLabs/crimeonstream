@@ -251,13 +251,18 @@
       btn.title = on ? "Ready" : "Needs setup";
     });
 
-    // Enter the hub only after a real auth handoff (callback flag / OAuth
-    // return / guest). Stale localStorage alone stays on the sign-in screen
-    // with an optional Continue — so a random revisit never looks “logged in.”
+    // Enter hub after OAuth handoff / fresh session. Stale sessions only get Continue.
     const q = new URLSearchParams(location.search);
     const h = location.hash || "";
+    let handoff = null;
+    try {
+      handoff = JSON.parse(sessionStorage.getItem("cos.social.handoff") || "null");
+    } catch (_) {
+      handoff = null;
+    }
     const fromCallback =
       q.get("enter") === "1" ||
+      !!handoff ||
       (() => {
         try {
           return sessionStorage.getItem("cos.social.enter") === "1";
@@ -267,24 +272,43 @@
       })();
     const oauthReturn =
       q.has("code") ||
-      (q.has("state") && (q.has("code") || h.includes("access_token"))) ||
       h.includes("access_token") ||
       h.includes("error=");
     let justAuthed = null;
     if (oauthReturn) justAuthed = await CosAuth.finishOAuthFromHash();
+    if (handoff && handoff.provider) {
+      try {
+        CosAuth.setSession(handoff);
+      } catch (_) {}
+    }
     const saved = await CosAuth.verifiedSession();
+    function recentlyAuthed(s) {
+      if (!s || s.guest || !s.at) return false;
+      const t = Date.parse(s.at);
+      return Number.isFinite(t) && Date.now() - t < 10 * 60 * 1000;
+    }
+    const next = (justAuthed && justAuthed.session) || handoff || saved;
     const enterHub =
+      (justAuthed && justAuthed.ok) ||
       fromCallback ||
-      (justAuthed && justAuthed.ok);
-    if (enterHub && (justAuthed?.session || saved)) {
+      recentlyAuthed(saved) ||
+      recentlyAuthed(handoff);
+    if (enterHub && next) {
       try {
         sessionStorage.removeItem("cos.social.enter");
+        sessionStorage.removeItem("cos.social.handoff");
       } catch (_) {}
-      if (q.has("enter")) history.replaceState(null, "", "/social/");
-      showSignedIn(justAuthed?.session || saved);
+      history.replaceState(null, "", "/social/#home");
+      showSignedIn(next);
     } else {
       if (justAuthed && !justAuthed.ok && justAuthed.reason)
         setStatus(els.status, justAuthed.reason, "err");
+      else if (fromCallback && !next)
+        setStatus(
+          els.status,
+          "Sign-in didn’t stick. Try Google again (one tab only).",
+          "err"
+        );
       showSignedOut({ saved: saved || null });
     }
 

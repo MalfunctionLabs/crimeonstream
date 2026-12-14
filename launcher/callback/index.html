@@ -5,6 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
+<meta name="google-adsense-account" content="ca-pub-7273535826340846">
 <title>Connecting · Live City</title>
 <link rel="stylesheet" href="/css/launcher.css?v=20261214tt1">
 </head>
@@ -19,22 +20,26 @@
       <p class="launch-foot">© 2026 Malfunction Labs · Crime on Stream™ · Live City™ · <a href="/social/">Live City Social</a> · <a href="/launcher/">Download</a> · <a href="/">City home</a> · <a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a></p>
     </div>
   </div>
-<script src="/js/launcher-auth.js?v=20261214club11"></script>
+<script src="/js/launcher-auth.js?v=20261214club12"></script>
 <script>
 (async function () {
   const status = document.getElementById("status");
-  const result = await CosAuth.finishOAuthFromHash();
-  if (result.ok) {
-    status.className = "status ok";
-    status.textContent = "Connected. Opening Live City Social…";
-    try {
-      sessionStorage.setItem("cos.social.enter", "1");
-    } catch (_) {}
-    location.replace("/social/?enter=1");
-    return;
+  try {
+    const result = await CosAuth.finishOAuthFromHash();
+    if (result && result.ok) {
+      const session = result.session || CosAuth.getSession();
+      if (session) CosAuth.markSocialEnter(session);
+      status.className = "status ok";
+      status.textContent = "Connected. Opening Live City Social…";
+      location.replace("/social/?enter=1#home");
+      return;
+    }
+    status.className = "status err";
+    status.textContent = (result && result.reason) || "Connection failed.";
+  } catch (e) {
+    status.className = "status err";
+    status.textContent = "Connection failed. Try again from Live City Social.";
   }
-  status.className = "status err";
-  status.textContent = result.reason || "Connection failed.";
 })();
 </script>
 </body>

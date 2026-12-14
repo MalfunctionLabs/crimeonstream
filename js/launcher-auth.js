@@ -97,11 +97,45 @@
 
   function beginOAuthState(provider, mode) {
     const state = randomState();
-    sessionStorage.setItem(
-      STATE_KEY,
-      JSON.stringify({ state, provider, mode: mode || "signin", at: Date.now() })
-    );
+    const payload = JSON.stringify({
+      state,
+      provider,
+      mode: mode || "signin",
+      at: Date.now(),
+    });
+    // sessionStorage + localStorage backup — some returns drop sessionStorage
+    sessionStorage.setItem(STATE_KEY, payload);
+    try {
+      localStorage.setItem(STATE_KEY, payload);
+    } catch (_) {}
     return state;
+  }
+
+  function readOAuthState() {
+    try {
+      const a = sessionStorage.getItem(STATE_KEY);
+      if (a) return JSON.parse(a);
+    } catch (_) {}
+    try {
+      const b = localStorage.getItem(STATE_KEY);
+      if (b) return JSON.parse(b);
+    } catch (_) {}
+    return null;
+  }
+
+  function clearOAuthState() {
+    sessionStorage.removeItem(STATE_KEY);
+    try {
+      localStorage.removeItem(STATE_KEY);
+    } catch (_) {}
+  }
+
+  function markSocialEnter(session) {
+    try {
+      sessionStorage.setItem("cos.social.enter", "1");
+      if (session)
+        sessionStorage.setItem("cos.social.handoff", JSON.stringify(session));
+    } catch (_) {}
   }
 
   function startGoogle(cfg, intent, mode) {
@@ -301,26 +335,26 @@
     const state = hash.get("state") || query.get("state");
     const err = hash.get("error") || query.get("error");
     const code = query.get("code");
-    const saved = (() => {
-      try {
-        return JSON.parse(sessionStorage.getItem(STATE_KEY) || "null");
-      } catch {
-        return null;
-      }
-    })();
+    const saved = readOAuthState();
 
     if (saved?.provider === "tiktok") {
       history.replaceState({}, "", location.pathname);
       if (!state || saved.state !== query.get("state") || access)
-        return {ok:false,reason:"Invalid TikTok callback."};
-      sessionStorage.removeItem(STATE_KEY);
+        return { ok: false, reason: "Invalid TikTok callback." };
+      clearOAuthState();
       if (err || !code || Date.now() - saved.at > 600000)
-        return {ok:false,reason:"TikTok sign-in cancelled or expired."};
-      return finishTikTok(saved,code);
+        return { ok: false, reason: "TikTok sign-in cancelled or expired." };
+      return finishTikTok(saved, code).then((r) => {
+        if (r && r.ok) markSocialEnter(getSession());
+        return r;
+      });
     }
     if (err) return { ok: false, reason: err };
     if (!saved || !state || saved.state !== state) {
-      return { ok: false, reason: "Login state mismatch. Try again from the download portal." };
+      return {
+        ok: false,
+        reason: "Login state mismatch. Close extra tabs and try Google again from Live City Social.",
+      };
     }
 
     if (access) {
@@ -346,14 +380,20 @@
             at: new Date().toISOString(),
             guest: false,
             links: Object.assign({}, (prev && prev.links) || {}, {
-              [provider]: { connected: true, displayName: label, at: new Date().toISOString() },
+              [provider]: {
+                connected: true,
+                displayName: label,
+                at: new Date().toISOString(),
+              },
             }),
           })
         );
       }
-      sessionStorage.removeItem(STATE_KEY);
+      clearOAuthState();
+      const session = getSession();
+      markSocialEnter(session);
       history.replaceState({}, "", location.pathname);
-      return { ok: true, session: getSession() };
+      return { ok: true, session };
     }
 
     return { ok: false, reason: "No login token in the callback." };
@@ -406,5 +446,6 @@
     guestSession,
     linkProvider,
     unlinkProvider,
+    markSocialEnter,
   };
 })(window);
