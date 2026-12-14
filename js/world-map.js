@@ -1,9 +1,10 @@
-/* Live City public map — pin locations + draw/adjust roads. */
+/* Live City public map — pin, draw roads, wheel zoom + drag pan. */
 (function () {
   const META_URL = "/map/world-map.meta.json";
   const FALLBACK_MAP = "/map/world-map.json";
   const POLL_MS = 45000;
   const MIN_POINTS = 2;
+  const MIN_CAM = 800; // metres across at max zoom
 
   const stage = document.getElementById("mapStage");
   const svg = document.getElementById("mapSvg");
@@ -27,15 +28,23 @@
   const loadOfficial = document.getElementById("loadOfficial");
   const submitRoad = document.getElementById("submitRoad");
   const roadLenEl = document.getElementById("roadLen");
+  const resetZoom = document.getElementById("resetZoom");
+  const resetZoomDraw = document.getElementById("resetZoomDraw");
 
   if (!stage || !svg) return;
 
   let pack = null;
   let lastRev = null;
   let pick = null;
-  let mode = "pin"; // pin | draw
-  let draft = []; // [[x,z], ...]
-  let view = { x: 0, z: 0, w: 26000, h: 26000 };
+  let mode = "pin";
+  let draft = [];
+  let frame = { w: 26000, h: 26000 };
+  // Camera in SVG space (y grows south / down)
+  let cam = { x: 0, y: 0, w: 26000, h: 26000 };
+  let camReady = false;
+
+  let drag = null; // { sx, sy, camX, camY, moved }
+  let suppressClick = false;
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[<>&"]/g, (c) =>
@@ -50,13 +59,27 @@
   }
 
   function worldToSvg(x, z) {
-    const H = view.h;
-    return { sx: x - view.x, sy: H - (z - view.z) };
+    return { sx: x, sy: frame.h - z };
   }
 
   function svgToWorld(sx, sy) {
-    const H = view.h;
-    return { x: sx + view.x, z: H - sy + view.z };
+    return { x: sx, z: frame.h - sy };
+  }
+
+  function applyCam() {
+    cam.w = Math.max(MIN_CAM, Math.min(frame.w, cam.w));
+    cam.h = cam.w;
+    cam.x = Math.max(0, Math.min(frame.w - cam.w, cam.x));
+    cam.y = Math.max(0, Math.min(frame.h - cam.h, cam.y));
+    svg.setAttribute("viewBox", cam.x + " " + cam.y + " " + cam.w + " " + cam.h);
+    // Scale stroke-ish markers by zoom so picks stay readable
+    const zoom = frame.w / cam.w;
+    svg.style.setProperty("--map-zoom", String(zoom));
+  }
+
+  function resetCam() {
+    cam = { x: 0, y: 0, w: frame.w, h: frame.h };
+    applyCam();
   }
 
   function polyPoints(ring) {
@@ -75,31 +98,26 @@
   function pathLength(pts) {
     let n = 0;
     for (let i = 1; i < pts.length; i++) {
-      const dx = pts[i][0] - pts[i - 1][0];
-      const dz = pts[i][1] - pts[i - 1][1];
-      n += Math.hypot(dx, dz);
+      n += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
     }
     return n;
   }
 
   function policyFor(id) {
     const p = (pack && pack.roads_policy) || {};
-    if (id === "local") {
-      return p.local || { locked: false, label: "New road", open: true };
-    }
-    return (
-      p[id] || {
-        locked: false,
-        owner_edits_left: 3,
-        label: id,
-      }
-    );
+    if (id === "local") return p.local || { locked: false, label: "New road", open: true };
+    return p[id] || { locked: false, owner_edits_left: 3, label: id };
   }
 
   function isTargetLocked(id) {
     if (id === "local") return false;
     const pol = policyFor(id);
-    return !!(pol.locked || (pol.owner_edits_left != null && pol.owner_edits_left <= 0 && pol.lock_when_exhausted !== false));
+    return !!(
+      pol.locked ||
+      (pol.owner_edits_left != null &&
+        pol.owner_edits_left <= 0 &&
+        pol.lock_when_exhausted !== false)
+    );
   }
 
   function renderGrid(g, cellM, cols, rows) {
@@ -161,32 +179,6 @@
     );
   }
 
-  function renderOfficialRoads() {
-    const g = document.getElementById("layerRoads");
-    if (!g) return;
-    const roads = (pack && pack.layers && pack.layers.roads) || {};
-    let html = "";
-    if (roads.I01 && roads.I01.line) {
-      html +=
-        '<polyline class="road i01" points="' + linePoints(roads.I01.line) + '" />';
-    }
-    if (roads.H01 && roads.H01.line) {
-      html +=
-        '<polyline class="road h01" points="' + linePoints(roads.H01.line) + '" />';
-    }
-    const proposals = (pack && pack.road_proposals) || [];
-    proposals.forEach((r) => {
-      if (!r.line || r.line.length < 2) return;
-      html +=
-        '<polyline class="road proposal" points="' +
-        linePoints(r.line) +
-        '" data-id="' +
-        esc(r.id || "") +
-        '" />';
-    });
-    g.innerHTML = html;
-  }
-
   function renderDraft() {
     const g = document.getElementById("layerDraft");
     if (!g) return;
@@ -197,8 +189,7 @@
     }
     let html = "";
     if (draft.length >= 2) {
-      html +=
-        '<polyline class="road draft" points="' + linePoints(draft) + '" />';
+      html += '<polyline class="road draft" points="' + linePoints(draft) + '" />';
     }
     draft.forEach((pt, i) => {
       const p = worldToSvg(pt[0], pt[1]);
@@ -228,27 +219,31 @@
     const pol = policyFor(id);
     if (id === "local") {
       roadStatus.textContent =
-        "Draw a new road proposal. Studio reviews before it hits the world.";
+        "Draw a new road. Wheel zooms · drag pans · click adds points.";
       if (loadOfficial) loadOfficial.disabled = true;
       if (submitRoad) submitRoad.disabled = draft.length < MIN_POINTS;
       return;
     }
     if (isTargetLocked(id)) {
       roadStatus.textContent =
-        (pol.label || id) +
-        " is locked. Owner fit passes are done — proposals for this corridor are closed.";
+        (pol.label || id) + " is locked — adjust proposals closed.";
       if (loadOfficial) loadOfficial.disabled = true;
       if (submitRoad) submitRoad.disabled = true;
       return;
     }
-    const left =
-      pol.owner_edits_left != null ? pol.owner_edits_left : "?";
+    const left = pol.owner_edits_left != null ? pol.owner_edits_left : "?";
     roadStatus.textContent =
       (pol.label || id) +
-      " open for fit. Owner edits left before lock: " +
+      " open. Owner edits left: " +
       left +
-      ". Click to place points along the new path.";
-    if (loadOfficial) loadOfficial.disabled = !(pack && pack.layers && pack.layers.roads && pack.layers.roads[id]);
+      ". Load official, then edit points.";
+    if (loadOfficial)
+      loadOfficial.disabled = !(
+        pack &&
+        pack.layers &&
+        pack.layers.roads &&
+        pack.layers.roads[id]
+      );
     if (submitRoad) submitRoad.disabled = draft.length < MIN_POINTS;
   }
 
@@ -267,9 +262,7 @@
         return (
           '<option value="' +
           o.id +
-          '"' +
-          (locked ? ' data-locked="1"' : "") +
-          ">" +
+          '">' +
           o.label +
           (locked ? " — locked" : "") +
           (pol.owner_edits_left != null && !locked
@@ -288,32 +281,37 @@
     if (pinPanel) pinPanel.hidden = mode !== "pin";
     if (drawPanel) drawPanel.hidden = mode !== "draw";
     svg.classList.toggle("draw-mode", mode === "draw");
+    // Never stack official road SVG on the basemap (that was the double outline).
+    const roadsG = document.getElementById("layerRoads");
+    if (roadsG) roadsG.innerHTML = "";
     if (mode === "draw") {
       clearPick();
-      renderOfficialRoads();
       renderDraft();
       updateRoadStatus();
     } else {
       const draftG = document.getElementById("layerDraft");
       if (draftG) draftG.innerHTML = "";
-      // Keep official roads visible faintly only in draw mode
-      const roadsG = document.getElementById("layerRoads");
-      if (roadsG) roadsG.innerHTML = "";
     }
   }
 
   function renderPack(data) {
     pack = data;
     lastRev = data.rev;
-    view.w = data.frame_m[0];
-    view.h = data.frame_m[1];
-    svg.setAttribute("viewBox", "0 0 " + view.w + " " + view.h);
+    frame.w = data.frame_m[0];
+    frame.h = data.frame_m[1];
+    if (!camReady) {
+      cam = { x: 0, y: 0, w: frame.w, h: frame.h };
+      camReady = true;
+    }
+    applyCam();
 
     const img = document.getElementById("mapBasemap");
     if (img && data.basemap && data.basemap.image) {
       img.setAttribute("href", data.basemap.image + "?r=" + encodeURIComponent(data.rev));
-      img.setAttribute("width", view.w);
-      img.setAttribute("height", view.h);
+      img.setAttribute("x", "0");
+      img.setAttribute("y", "0");
+      img.setAttribute("width", frame.w);
+      img.setAttribute("height", frame.h);
       img.setAttribute("preserveAspectRatio", "none");
     }
 
@@ -322,21 +320,15 @@
     const rows = (data.cells && data.cells.rows) || 13;
     renderGrid(document.getElementById("layerGrid"), cellM, cols, rows);
 
-    const marks = document.getElementById("layerMarks");
-    const parcels = document.getElementById("layerParcels");
-    marks.innerHTML = data.center
+    document.getElementById("layerMarks").innerHTML = data.center
       ? marker(data.center.x, data.center.z, "center", "CENTER")
       : "";
 
-    parcels.innerHTML = (data.parcels || [])
+    document.getElementById("layerParcels").innerHTML = (data.parcels || [])
       .map((p) => {
         if (p.ring) {
           return (
-            '<polygon class="parcel" data-label="' +
-            esc(p.id || p.label || "parcel") +
-            '" points="' +
-            polyPoints(p.ring) +
-            '" />'
+            '<polygon class="parcel" points="' + polyPoints(p.ring) + '" />'
           );
         }
         if (p.x != null && p.z != null) {
@@ -362,11 +354,10 @@
 
     fillTargets();
     if (mode === "draw") {
-      renderOfficialRoads();
       renderDraft();
       updateRoadStatus();
     }
-    if (pick) setPick(pick.x, pick.z, false);
+    if (pick) setPick(pick.x, pick.z);
 
     const lockBanner = document.getElementById("highwayLock");
     if (lockBanner) {
@@ -384,8 +375,8 @@
   }
 
   function setPick(x, z) {
-    x = Math.round(Math.max(0, Math.min(view.w, x)));
-    z = Math.round(Math.max(0, Math.min(view.h, z)));
+    x = Math.round(Math.max(0, Math.min(frame.w, x)));
+    z = Math.round(Math.max(0, Math.min(frame.h, z)));
     const cellM = (pack && pack.cell_m) || 2000;
     const cols = (pack && pack.cells && pack.cells.cols) || 13;
     const rows = (pack && pack.cells && pack.cells.rows) || 13;
@@ -472,7 +463,9 @@
       line: draft.map((p) => [p[0], p[1]]),
       length_m: Math.round(pathLength(draft) * 10) / 10,
       point_count: draft.length,
-      created: new Date().toLocaleString("en-US", { timeZone: "America/Denver" }) + " America/Denver",
+      created:
+        new Date().toLocaleString("en-US", { timeZone: "America/Denver" }) +
+        " America/Denver",
       note: "Drawn on crimeonstream.live/map — studio applies via tools/apply_road_edit.py",
     };
     const blob = new Blob([JSON.stringify(body, null, 2)], { type: "application/json" });
@@ -491,29 +484,72 @@
       body.point_count +
       " pts. Attached JSON from map draw.";
     const mid = Math.floor(draft.length / 2);
-    const href =
-      "/submit/?category=idea&x=" +
-      encodeURIComponent(draft[mid][0]) +
-      "&z=" +
-      encodeURIComponent(draft[mid][1]) +
-      "&note=" +
-      encodeURIComponent(note);
-    if (submitRoad) {
-      submitRoad.removeAttribute("aria-disabled");
-      // keep as button; also offer submit link
-    }
     const go = document.getElementById("submitRoadLink");
     if (go) {
-      go.href = href;
+      go.href =
+        "/submit/?category=idea&x=" +
+        encodeURIComponent(draft[mid][0]) +
+        "&z=" +
+        encodeURIComponent(draft[mid][1]) +
+        "&note=" +
+        encodeURIComponent(note);
       go.hidden = false;
     }
   }
 
+  svg.addEventListener(
+    "wheel",
+    (evt) => {
+      evt.preventDefault();
+      const sp = clientToSvg(evt);
+      if (!sp) return;
+      const factor = evt.deltaY < 0 ? 0.82 : 1.22;
+      const nextW = Math.max(MIN_CAM, Math.min(frame.w, cam.w * factor));
+      const k = nextW / cam.w;
+      cam.x = sp.x - (sp.x - cam.x) * k;
+      cam.y = sp.y - (sp.y - cam.y) * k;
+      cam.w = nextW;
+      cam.h = nextW;
+      applyCam();
+    },
+    { passive: false }
+  );
+
+  svg.addEventListener("pointerdown", (evt) => {
+    if (evt.button !== 0) return;
+    drag = {
+      clientX: evt.clientX,
+      clientY: evt.clientY,
+      camX: cam.x,
+      camY: cam.y,
+      moved: false,
+      id: evt.pointerId,
+    };
+    try {
+      svg.setPointerCapture(evt.pointerId);
+    } catch (_) {}
+  });
+
   svg.addEventListener("pointermove", (evt) => {
     const sp = clientToSvg(evt);
     if (!sp || !hoverEl) return;
+    if (drag && drag.id === evt.pointerId) {
+      const scaleX = cam.w / Math.max(1, svg.clientWidth);
+      const scaleY = cam.h / Math.max(1, svg.clientHeight);
+      const dx = (evt.clientX - drag.clientX) * scaleX;
+      const dy = (evt.clientY - drag.clientY) * scaleY;
+      if (Math.hypot(evt.clientX - drag.clientX, evt.clientY - drag.clientY) > 4)
+        drag.moved = true;
+      if (drag.moved) {
+        cam.x = drag.camX - dx;
+        cam.y = drag.camY - dy;
+        applyCam();
+        svg.classList.add("panning");
+      }
+    }
+
     const w = svgToWorld(sp.x, sp.y);
-    if (w.x < 0 || w.z < 0 || w.x > view.w || w.z > view.h) {
+    if (w.x < 0 || w.z < 0 || w.x > frame.w || w.z > frame.h) {
       hoverEl.textContent = "Outside frame";
       return;
     }
@@ -527,27 +563,45 @@
       Math.round(w.z).toLocaleString() +
       " · " +
       cellId(w.x, w.z, cellM, cols, rows);
-    if (mode === "draw") msg += " · click to add point";
+    if (mode === "draw") msg += " · click add · wheel zoom · drag pan";
+    else msg += " · wheel zoom · drag pan";
     hoverEl.textContent = msg;
   });
 
+  function endDrag(evt) {
+    if (!drag || (evt && drag.id !== evt.pointerId)) return;
+    if (drag.moved) suppressClick = true;
+    drag = null;
+    svg.classList.remove("panning");
+  }
+
+  svg.addEventListener("pointerup", endDrag);
+  svg.addEventListener("pointercancel", endDrag);
+
   svg.addEventListener("click", (evt) => {
+    if (suppressClick) {
+      suppressClick = false;
+      return;
+    }
     const sp = clientToSvg(evt);
     if (!sp) return;
     const w = svgToWorld(sp.x, sp.y);
-    if (w.x < 0 || w.z < 0 || w.x > view.w || w.z > view.h) return;
+    if (w.x < 0 || w.z < 0 || w.x > frame.w || w.z > frame.h) return;
     if (mode === "draw") addDraftPoint(w.x, w.z);
     else setPick(w.x, w.z);
   });
 
   if (clearBtn) clearBtn.addEventListener("click", clearPick);
+  if (resetZoom) resetZoom.addEventListener("click", resetCam);
+  if (resetZoomDraw) resetZoomDraw.addEventListener("click", resetCam);
   if (modePin) modePin.addEventListener("click", () => setMode("pin"));
   if (modeDraw) modeDraw.addEventListener("click", () => setMode("draw"));
-  if (roadTarget) roadTarget.addEventListener("change", () => {
-    draft = [];
-    renderDraft();
-    updateRoadStatus();
-  });
+  if (roadTarget)
+    roadTarget.addEventListener("change", () => {
+      draft = [];
+      renderDraft();
+      updateRoadStatus();
+    });
   if (undoPt)
     undoPt.addEventListener("click", () => {
       draft.pop();
@@ -566,7 +620,12 @@
     loadOfficial.addEventListener("click", () => {
       const id = roadTarget.value;
       if (isTargetLocked(id)) return;
-      const line = pack && pack.layers && pack.layers.roads && pack.layers.roads[id] && pack.layers.roads[id].line;
+      const line =
+        pack &&
+        pack.layers &&
+        pack.layers.roads &&
+        pack.layers.roads[id] &&
+        pack.layers.roads[id].line;
       if (!line) return;
       draft = line.map((p) => [p[0], p[1]]);
       renderDraft();
@@ -596,8 +655,7 @@
     try {
       const meta = await loadMap(META_URL);
       if (meta.rev && meta.rev === lastRev && pack) return;
-      const url = meta.url || FALLBACK_MAP;
-      renderPack(await loadMap(url));
+      renderPack(await loadMap(meta.url || FALLBACK_MAP));
     } catch (e) {
       if (!pack) {
         try {

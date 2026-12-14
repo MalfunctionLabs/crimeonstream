@@ -433,6 +433,8 @@ input[type="search"] {
   border-color: var(--amber);
 }
 .world-map.draw-mode { cursor: crosshair }
+.world-map.panning { cursor: grabbing }
+.world-map { overscroll-behavior: contain }
 .world-map .road {
   fill: none;
   stroke-linecap: round;

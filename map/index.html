@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Chakra+Petch:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="/css/site.css?v=20261213i">
+<link rel="stylesheet" href="/css/site.css?v=20261213j">
 </head>
 <body class="page">
   <header class="topbar">
@@ -54,7 +54,7 @@
           <g id="layerMarks"></g>
           <g id="layerPick"></g>
         </svg>
-        <p class="map-hover" id="mapHover" aria-live="polite">Move over the map for coordinates</p>
+        <p class="map-hover" id="mapHover" aria-live="polite">Wheel zooms · drag pans · move for coordinates</p>
       </div>
 
       <aside class="map-side panel">
@@ -76,6 +76,7 @@
           <div class="cta-row" style="margin-top:14px;flex-wrap:wrap">
             <a class="btn btn-play" id="useLocation" aria-disabled="true">Use for idea</a>
             <button type="button" class="btn btn-ghost" id="clearPick">Clear</button>
+            <button type="button" class="btn btn-ghost" id="resetZoom">Reset zoom</button>
           </div>
         </div>
 
@@ -92,6 +93,7 @@
             <button type="button" class="btn btn-ghost" id="undoPt">Undo point</button>
             <button type="button" class="btn btn-ghost" id="clearRoad">Clear</button>
             <button type="button" class="btn btn-play" id="submitRoad" disabled>Download proposal</button>
+            <button type="button" class="btn btn-ghost" id="resetZoomDraw">Reset zoom</button>
           </div>
           <p style="margin:12px 0 0">
             <a id="submitRoadLink" class="btn btn-ghost" hidden href="/submit/">Open submit with note →</a>
@@ -111,6 +113,6 @@
     <p class="foot"><a href="/submit/">Submit desk →</a> · <a href="/">Back to city</a></p>
   </main>
 <script src="/js/live-state.js?v=20261213c"></script>
-<script src="/js/world-map.js?v=20261213i"></script>
+<script src="/js/world-map.js?v=20261213j"></script>
 </body>
 </html>
