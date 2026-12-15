@@ -309,12 +309,9 @@
     });
 
     $("send").disabled = true;
-    status("Packing F8-style report…", true);
+    status("Sending report to the Lab…", true);
 
     try {
-      const zip = await buildZip(folder, text, imageBlob);
-      downloadBlob(zip, folder + ".zip");
-
       const payload = {
         report_id: "web:cos:" + category + ":" + stampIso() + ":" + shortId(),
         game: cfg.game || "COS",
@@ -337,26 +334,37 @@
         payload.screenshot_jpeg_base64 = await blobToBase64(imageBlob);
       }
 
-      if (cfg.intakeUrl) {
-        const res = await fetch(cfg.intakeUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        });
-        if (!res.ok) throw new Error("Intake returned " + res.status);
-        status("Report downloaded and sent to the Lab intake. Thank you.", true);
-      } else {
-        status(
-          "Report ZIP downloaded (same shape as in-game F8). Lab intake URL not set yet — file stays with you / the desk.",
-          true
-        );
+      if (!cfg.intakeUrl) {
+        throw new Error("Lab intake URL is not configured.");
       }
+      const res = await fetch(cfg.intakeUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || "Intake returned " + res.status);
+      }
+      // Keep a local F8-shaped ZIP as a personal copy after successful send.
+      try {
+        const zip = await buildZip(folder, text, imageBlob);
+        downloadBlob(zip, folder + ".zip");
+      } catch (_) {
+        /* send already succeeded */
+      }
+      status(
+        "Report sent to the Lab" +
+          (data.id ? " (" + data.id + ")" : "") +
+          ". A ZIP copy was saved on this device. Thank you.",
+        true
+      );
       $("form").reset();
       imageBlob = null;
       $("preview").hidden = true;
       updateHint();
     } catch (err) {
-      status("Saved locally if the ZIP downloaded. Send failed: " + (err.message || err), false);
+      status("Send failed: " + (err.message || err) + " — nothing was filed with the Lab.", false);
     } finally {
       $("send").disabled = false;
     }

@@ -10,6 +10,6 @@
     { "id": "model", "label": "Model reference", "hint": "Image for the build team / Sloyd reference (lot, prop, facade)" },
     { "id": "fix", "label": "Fix", "hint": "Correct something already in the city" }
   ],
-  "intakeUrl": "",
-  "notes": "Leave intakeUrl empty to download an F8-style local package. Set intakeUrl to a Lab endpoint that accepts the same JSON schema as in-game F8 (see /submit/SCHEMA.md)."
+  "intakeUrl": "https://cos-web-intake.jewel-speech.workers.dev/api/report",
+  "notes": "Posts F8-schema JSON to Lab intake Worker (D1). Claim CF preview if this host expires."
 }

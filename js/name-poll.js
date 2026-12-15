@@ -55,7 +55,7 @@
 
     const authNote = $("#pollAuth");
     if (authNote) {
-      authNote.textContent = "Voting opens soon. Votes will be counted on our server.";
+      authNote.textContent = "Naming poll is finished. Results stay with the Lab — voting is closed.";
     }
 
     const totalEl = $("#pollTotal");
@@ -90,7 +90,7 @@
     const toast = $("#pollToast");
     if (toast && PREVIEW) {
       toast.hidden = false;
-      toast.textContent = "Voting opens soon. Votes will be counted on our server.";
+      toast.textContent = "Naming poll finished — voting closed.";
     }
 
     void windowOpen;
