@@ -80,7 +80,7 @@
     /* Plain watchdog: module import failure or blank 3D → 2D within 8 s */
     (function () {
       var el = document.getElementById("liveMap");
-      var opts = { src: "/media/livemap/latest.json", classic: "/media/world-map.png" };
+      var opts = { src: "/media/livemap/latest.json", classic: "/media/livemap/world_overview_2k.png" };
       var done = false;
       function show2d(why) {
         if (done || !el || !window.LiveMap) return;
@@ -124,7 +124,7 @@
   </script>
   <script type="module">
     import { mount } from "/js/live-map-3d.js?v=20261215fbc5ebc";
-    mount("#liveMap", { src: "/media/livemap/latest.json", classic: "/media/world-map.png" });
+    mount("#liveMap", { src: "/media/livemap/latest.json", classic: "/media/livemap/world_overview_2k.png" });
   </script>
 </body>
 </html>
