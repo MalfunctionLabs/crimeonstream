@@ -249,26 +249,32 @@
       alert("That name is already on the ballot — cast a vote for it.");
       return;
     }
-    poll.submissions = poll.submissions || [];
-    poll.submissions.push({
+    // Held for moderation (WO2 sec. 2) — not shown on ballot until eligible:true
+    const entry = {
       id,
       label,
       source: "community",
-      eligible: true,
+      eligible: false,
+      held: true,
       by: ak.slice(0, 32),
       at: new Date().toISOString(),
-    });
+    };
+    poll.submissions = poll.submissions || [];
+    poll.submissions.push(entry);
     const local = loadLocal();
     local.pendingSubmissions = local.pendingSubmissions || [];
-    local.pendingSubmissions.push({ id, label, at: new Date().toISOString() });
+    local.pendingSubmissions.push(entry);
     saveLocal(local);
     if (input) input.value = "";
-    // Auto-vote for your submission
-    castVote(poll, id);
+    render(poll);
     const toast = $("#pollToast");
     if (toast) {
       toast.hidden = false;
-      toast.textContent = "“" + label + "” added — your vote moved to it.";
+      toast.textContent = "“" + label + "” submitted — held for moderation before it joins the ballot.";
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => {
+        toast.hidden = true;
+      }, 4200);
     }
   }
 
@@ -294,12 +300,18 @@
         votes: {},
       };
     }
-    // Merge community submissions from this browser
+    // Merge held community submissions from this browser (not shown until eligible)
     const local = loadLocal();
     (local.pendingSubmissions || []).forEach((s) => {
       if (!(poll.submissions || []).some((x) => x.id === s.id)) {
         poll.submissions = poll.submissions || [];
-        poll.submissions.push({ id: s.id, label: s.label, source: "community", eligible: true });
+        poll.submissions.push({
+          id: s.id,
+          label: s.label,
+          source: "community",
+          eligible: false,
+          held: true,
+        });
       }
     });
 

@@ -101,15 +101,25 @@
           show2d(msg.slice(0, 80));
         }
       });
-      setTimeout(function () {
-        if (!window.__cosLiveMap3dReady && !window.__cosLiveMap3dFallback) {
-          show2d("no 3D frame in 8s");
+      var visibleMs = 0;
+      var last = Date.now();
+      var watch = setInterval(function () {
+        var now = Date.now();
+        if (document.visibilityState === "visible") visibleMs += now - last;
+        last = now;
+        if (window.__cosLiveMap3dReady || window.__cosLiveMap3dFallback) {
+          clearInterval(watch);
+          return;
         }
-      }, 8000);
+        if (visibleMs >= 8000) {
+          clearInterval(watch);
+          show2d("no 3D frame in 8s visible");
+        }
+      }, 250);
     })();
   </script>
   <script type="module">
-    import { mount } from "/js/live-map-3d.js?v=20261214j16b";
+    import { mount } from "/js/live-map-3d.js?v=20261214j16c";
     mount("#liveMap", { src: "/media/livemap/latest.json", classic: "/media/world-map.png" });
   </script>
 </body>

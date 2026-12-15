@@ -5,6 +5,7 @@ import { GLTFLoader } from "/js/vendor/three/examples/jsm/loaders/GLTFLoader.js"
 
 const FRAME = 26000;
 const BG = 0x12161c;
+const DROP_PIN_IDS = new Set(["ORIGIN", "NW", "NE", "SE"]);
 
 function supportsWebGL() {
   try {
@@ -13,6 +14,20 @@ function supportsWebGL() {
   } catch (e) {
     return false;
   }
+}
+
+function isFrameCornerPin(f) {
+  if (!f || f.points) return true;
+  if (DROP_PIN_IDS.has(f.id)) return true;
+  if (typeof f.id === "string" && f.id.startsWith("scn_") && (f.x === 0 || f.z === 0)) return true;
+  const x = Number(f.x);
+  const z = Number(f.z);
+  if (!Number.isFinite(x) || !Number.isFinite(z)) return true;
+  // Sea-corner frame markers (within 200 m of a corner)
+  const near = (a, b) => Math.hypot(a - b, 0) < 200;
+  const corner =
+    (near(x, 0) || near(x, FRAME)) && (near(z, 0) || near(z, FRAME));
+  return corner;
 }
 
 function mount3d(el, opts) {
@@ -44,21 +59,24 @@ function mount3d(el, opts) {
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(BG);
-  scene.fog = new THREE.FogExp2(0x0a1020, 0.000035);
+  // Lighter fog so land/rock/water stay readable
+  scene.fog = new THREE.FogExp2(0x1a2434, 0.000018);
 
   const camera = new THREE.PerspectiveCamera(50, 1, 50, 80000);
-  camera.position.set(FRAME * 0.45, 9000, FRAME * 0.55);
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setClearColor(BG, 1);
   canvasHost.appendChild(renderer.domElement);
 
-  const hemi = new THREE.HemisphereLight(0xb8c4d8, 0x1a1f28, 0.55);
+  const hemi = new THREE.HemisphereLight(0xe8eef8, 0x3a4558, 1.15);
   scene.add(hemi);
-  const sun = new THREE.DirectionalLight(0xfff2dd, 0.85);
-  sun.position.set(12000, 18000, 8000);
+  const sun = new THREE.DirectionalLight(0xfff6e8, 1.55);
+  sun.position.set(14000, 22000, 10000);
   scene.add(sun);
+  const fill = new THREE.DirectionalLight(0xa8c4e8, 0.45);
+  fill.position.set(-8000, 12000, -6000);
+  scene.add(fill);
 
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
@@ -66,15 +84,24 @@ function mount3d(el, opts) {
   controls.minDistance = 300;
   controls.maxDistance = 40000;
   controls.target.set(FRAME * 0.5, 0, -FRAME * 0.5);
+  // Default start: ~35° from overhead, north up (camera south of target)
+  {
+    const elev = THREE.MathUtils.degToRad(35);
+    const dist = 22000;
+    const cx = FRAME * 0.5;
+    const cz = -FRAME * 0.5;
+    camera.position.set(cx, dist * Math.cos(elev), cz + dist * Math.sin(elev));
+  }
 
   let modelRoot = null;
   let currentRev = "";
   let vscale = 1.5;
-  let features = [];
   let pinEls = [];
   let firstFrame = false;
   let fellBack = false;
   let animId = 0;
+  let visibleMs = 0;
+  let lastVisTick = performance.now();
   const loader = new GLTFLoader();
 
   function setStatus(t) {
@@ -98,16 +125,34 @@ function mount3d(el, opts) {
     return new THREE.Vector3(x, (y || 0) * vscale, -z);
   }
 
+  function frameIsland(root) {
+    const box = new THREE.Box3().setFromObject(root);
+    if (box.isEmpty()) return;
+    const size = box.getSize(new THREE.Vector3());
+    const center = box.getCenter(new THREE.Vector3());
+    controls.target.copy(center);
+    const span = Math.max(size.x, size.z, 1000);
+    // Fill ~80% of the view at 50° FOV
+    const halfFov = THREE.MathUtils.degToRad(camera.fov * 0.5);
+    const dist = (span * 0.5) / Math.tan(halfFov) / 0.8;
+    const elev = THREE.MathUtils.degToRad(35);
+    camera.position.set(
+      center.x,
+      center.y + dist * Math.cos(elev),
+      center.z + dist * Math.sin(elev)
+    );
+    controls.update();
+  }
+
   function clearPins() {
-    pinEls.forEach((p) => p.remove());
+    pinEls.forEach((p) => p.el.remove());
     pinEls = [];
   }
 
   function rebuildPins(data) {
     clearPins();
-    features = data.features || [];
+    const features = (data.features || []).filter((f) => !isFrameCornerPin(f));
     features.forEach((f) => {
-      if (f.points && f.points.length) return; // skip long polylines as HTML pins
       const elp = document.createElement("button");
       elp.type = "button";
       elp.className = "live-pin";
@@ -119,7 +164,7 @@ function mount3d(el, opts) {
       elp.addEventListener("click", () => {
         const t = worldToThree(f.x, f.y || 0, f.z);
         const start = camera.position.clone();
-        const end = t.clone().add(new THREE.Vector3(800, 600, 800));
+        const end = t.clone().add(new THREE.Vector3(600, 900, 900));
         const st = controls.target.clone();
         const et = t.clone();
         const t0 = performance.now();
@@ -174,19 +219,24 @@ function mount3d(el, opts) {
     const model =
       latest.model_url ||
       (latest.model ? "/media/livemap/" + latest.model : "/media/livemap/world_overview.glb");
-    return loadModel(model).then((root) => {
-      if (modelRoot) scene.remove(modelRoot);
-      modelRoot = root;
-      scene.add(modelRoot);
-      rebuildPins(data);
-      currentRev = latest.rev || "";
-      const when = latest.updated ? new Date(latest.updated) : null;
-      setStatus(
-        "3D · Rev " +
-          currentRev +
-          (when && !isNaN(when) ? " · Updated " + when.toLocaleString() : "")
-      );
-    });
+    return loadModel(model)
+      .then((root) => {
+        if (modelRoot) scene.remove(modelRoot);
+        modelRoot = root;
+        scene.add(modelRoot);
+        frameIsland(root);
+        rebuildPins(data);
+        currentRev = latest.rev || "";
+        const when = latest.updated ? new Date(latest.updated) : null;
+        setStatus(
+          "3D · Rev " +
+            currentRev +
+            (when && !isNaN(when) ? " · Updated " + when.toLocaleString() : "")
+        );
+      })
+      .catch((err) => {
+        fallback2d(err);
+      });
   }
 
   function fallback2d(err) {
@@ -229,8 +279,13 @@ function mount3d(el, opts) {
       .catch(fallback2d);
   }
 
-  function tick() {
+  function tick(now) {
     if (fellBack) return;
+    const t = now || performance.now();
+    if (document.visibilityState === "visible") {
+      visibleMs += Math.min(100, t - lastVisTick);
+    }
+    lastVisTick = t;
     controls.update();
     if (camera.position.y < 80) camera.position.y = 80;
     renderer.render(scene, camera);
@@ -241,16 +296,26 @@ function mount3d(el, opts) {
 
   resize();
   window.addEventListener("resize", resize);
+  document.addEventListener("visibilitychange", () => {
+    lastVisTick = performance.now();
+  });
   refresh();
   setInterval(() => {
     if (!fellBack) refresh();
   }, 60000);
   animId = requestAnimationFrame(tick);
 
-  // Watchdog: first useful frame (model drawn) within 8 s
-  setTimeout(() => {
-    if (!firstFrame && !fellBack) fallback2d(new Error("no first frame in 8s"));
-  }, 8000);
+  // Watchdog: 8 s of *visible* time only (background tabs pause rAF)
+  const watch = setInterval(() => {
+    if (fellBack || firstFrame) {
+      clearInterval(watch);
+      return;
+    }
+    if (visibleMs >= 8000) {
+      clearInterval(watch);
+      fallback2d(new Error("no first frame in 8s visible"));
+    }
+  }, 250);
 
   return { refresh, destroy: () => renderer.dispose(), fallback2d };
 }
