@@ -56,13 +56,13 @@
 
     <section class="name-submit section" aria-labelledby="submitHeading">
       <h2 id="submitHeading">Put a name on the ballot</h2>
-      <p class="lead">Community names enter the same poll once they clear the form. Keep it place-shaped — not a meme dump.</p>
+      <p class="lead">Community names will enter the ballot after moderation once voting opens on the server.</p>
       <form id="nameForm" class="name-form">
         <label class="field">
           <span>World name</span>
-          <input id="nameSubmit" name="name" maxlength="40" minlength="3" placeholder="e.g. Harbor Noir" autocomplete="off" required>
+          <input id="nameSubmit" name="name" maxlength="40" minlength="3" placeholder="e.g. Harbor Noir" autocomplete="off" disabled>
         </label>
-        <button type="submit" class="btn btn-play">Submit &amp; vote</button>
+        <button type="submit" class="btn btn-play" disabled>Submit &amp; vote</button>
       </form>
     </section>
 
@@ -82,8 +82,6 @@
     <p><a href="/">Crime on Stream™</a> · <a href="/map/">Map</a> · <a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a></p>
   </footer>
 
-  <script src="/js/launcher-auth.js?v=20261214name3"></script>
-  <script src="/js/name-poll-tally.js?v=20261214name3"></script>
-  <script src="/js/name-poll.js?v=20261214name3"></script>
+  <script src="/js/name-poll.js?v=20261214name4"></script>
 </body>
 </html>
