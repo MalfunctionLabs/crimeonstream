@@ -844,4 +844,5 @@
   });
   if (window.LiveStudio && LiveStudio.poll) LiveStudio.poll(refresh, POLL_MS);
   else setInterval(refresh, POLL_MS);
+  window.addEventListener("resize", updateScaleBar);
 })();
