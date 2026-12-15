@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0a0c10">
 <meta name="google-adsense-account" content="ca-pub-7273535826340846">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7273535826340846" crossorigin="anonymous"></script>
-<meta name="description" content="Submit a Crime on Stream tip — bugs, ideas, art, and model references. Same shape as in-game F8 reports.">
+<meta name="description" content="Send Crime on Stream tips from in-game F8 — same path as PBR and KAOS.">
 <meta property="og:title" content="Submit · Crime on Stream">
 <meta property="og:url" content="https://crimeonstream.live/submit/">
 <meta property="og:image" content="https://crimeonstream.live/media/badge-seal.webp">
@@ -38,12 +38,29 @@
 
   <main class="wrap">
     <p class="kicker">04 / Report desk</p>
-    <h1>Send it like F8.</h1>
-    <p class="lead">Same shape as in-game F8: a short note, what you were doing, and an optional screenshot or model reference. Builds a report package the Lab can triage.</p>
+    <h1>Send it from the game.</h1>
+    <p class="lead">Same as PBR and KAOS: press <strong>F8</strong> in Live City. It grabs a screenshot, takes your note, and sends the report to the Lab on your session.</p>
 
     <section class="section panel">
-      <p class="lab">Website · mirrors in-game F8</p>
-      <form id="form" class="report-form" novalidate>
+      <p class="lab">In-game · F8</p>
+      <h2>How to file</h2>
+      <ul class="cmd">
+        <li><code>F8</code><span>Opens the report form anywhere in the city</span></li>
+        <li><code>Note</code><span>One short line — what broke or what you want</span></li>
+        <li><code>Send</code><span>Goes to the city server under your account (picture optional)</span></li>
+      </ul>
+      <div class="cta-row" style="margin-top:18px">
+        <a class="btn btn-play" href="/launcher/">Get Live City</a>
+        <a class="btn btn-ghost" href="/play/">Controls &amp; F8</a>
+      </div>
+      <p style="margin:16px 0 0;color:var(--muted)">Chat can still use <code>!bug</code> / <code>!idea</code> / <code>!art</code> on stream. Longer pitches: <a href="mailto:ideas@crimeonstream.live">ideas@crimeonstream.live</a>.</p>
+    </section>
+
+    <section class="section panel">
+      <p class="lab">Optional · offline pack</p>
+      <h2>Need a ZIP without the client?</h2>
+      <p style="color:var(--muted);max-width:52ch">Art and model refs you want on disk (or to hand someone later) can still pack as an F8-shaped ZIP. This does <em>not</em> file with the Lab — use F8 in-game for that.</p>
+      <form id="form" class="report-form" novalidate style="margin-top:18px">
         <label class="field">
           <span>Category</span>
           <select id="category" name="category" required></select>
@@ -83,27 +100,16 @@
         </label>
         <img id="preview" class="report-preview" alt="Selected image preview" hidden>
         <div class="cta-row" style="margin-top:18px">
-          <button class="btn btn-play" type="submit" id="send">Pack &amp; send report</button>
+          <button class="btn btn-play" type="submit" id="send">Pack &amp; download ZIP</button>
         </div>
         <p class="status" id="status" role="status"></p>
       </form>
-    </section>
-
-    <section class="section panel">
-      <p class="lab">How it connects</p>
-      <h2>Website and F8 share one schema</h2>
-      <ul class="cmd">
-        <li><code>report.txt</code><span>Category, note, scene, player, platform</span></li>
-        <li><code>screenshot.jpg</code><span>Optional capture or model reference</span></li>
-        <li><code>F8 in-game</code><span>Same folder layout under the install’s BugReports</span></li>
-      </ul>
-      <p style="margin:16px 0 0;color:var(--muted)">Chat can still use <code>!bug</code> / <code>!idea</code> / <code>!art</code>. This page is for image-backed tips and model refs. Spec: <a href="/submit/SCHEMA.md">SCHEMA.md</a>.</p>
-      <p style="margin:12px 0 0;color:var(--muted)">Longer pitches by mail: <a href="mailto:ideas@crimeonstream.live">ideas@crimeonstream.live</a>. Account / play help: <a href="mailto:support@crimeonstream.live">support@crimeonstream.live</a>.</p>
+      <p style="margin:12px 0 0;color:var(--muted)">Spec: <a href="/submit/SCHEMA.md">SCHEMA.md</a>. Account help: <a href="mailto:support@crimeonstream.live">support@crimeonstream.live</a>.</p>
     </section>
 
     <p class="foot" data-legal="1">© 2026 Malfunction Labs · Crime on Stream™ · Live City™ · <a href="/city-desk/">City desk</a> · <a href="/">Back to city</a> · <a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a> · <a href="mailto:support@crimeonstream.live">support</a></p>
   </main>
-<script src="/js/submit-report.js?v=20261215send1"></script>
+<script src="/js/submit-report.js?v=20261215f8"></script>
 <script src="/js/site.js?v=20261214ads1"></script>
 </body>
 </html>

@@ -104,13 +104,13 @@
             <button type="button" class="btn btn-ghost" id="loadOfficial">Load official path</button>
             <button type="button" class="btn btn-ghost" id="undoPt">Undo point</button>
             <button type="button" class="btn btn-ghost" id="clearRoad">Clear</button>
-            <button type="button" class="btn btn-play" id="submitRoad" disabled>Send proposal</button>
+            <button type="button" class="btn btn-play" id="submitRoad" disabled>Download proposal</button>
             <button type="button" class="btn btn-ghost" id="resetZoomDraw">Reset zoom</button>
           </div>
           <p style="margin:12px 0 0">
             <a id="submitRoadLink" class="btn btn-ghost" hidden href="/submit/">Open submit with note →</a>
           </p>
-          <p class="hint" style="margin-top:14px">Click the map to drop points. Load official, nudge the path, then <strong>Send proposal</strong> to the Lab. Owner applies fit with <code>apply_road_edit.py</code>; when edits hit zero, that highway locks.</p>
+          <p class="hint" style="margin-top:14px">Click the map to drop points. Load official, nudge the path, then <strong>Download proposal</strong> (JSON for the desk). Owner applies fit with <code>apply_road_edit.py</code>; when edits hit zero, that highway locks. Bugs and ideas: press <strong>F8</strong> in Live City.</p>
         </div>
 
         <p class="hint" style="margin-top:16px">Pack updated <span id="mapUpdated">—</span>.</p>
@@ -125,7 +125,7 @@
     <p class="foot" data-legal="1">© 2026 Malfunction Labs · Crime on Stream™ · Live City™ · <a href="/submit/">Submit</a> · <a href="/">Back to city</a> · <a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a> · <a href="mailto:support@crimeonstream.live">support</a></p>
   </main>
 <script src="/js/live-state.js?v=20261213c"></script>
-<script src="/js/world-map.js?v=20261215send1"></script>
+<script src="/js/world-map.js?v=20261215dl1"></script>
 <script src="/js/site.js?v=20261214ads1"></script>
 </body>
 </html>

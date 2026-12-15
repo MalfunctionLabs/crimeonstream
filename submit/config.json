@@ -10,6 +10,6 @@
     { "id": "model", "label": "Model reference", "hint": "Image for the build team / Sloyd reference (lot, prop, facade)" },
     { "id": "fix", "label": "Fix", "hint": "Correct something already in the city" }
   ],
-  "intakeUrl": "https://cos-web-intake.jewel-speech.workers.dev/api/report",
-  "notes": "Posts F8-schema JSON to Lab intake Worker (D1). Claim CF preview if this host expires."
+  "intakeUrl": "",
+  "notes": "Lab filing is in-game F8 → city server /bugreport (same as PBR/KAOS). This page only packs a local ZIP. Leave intakeUrl empty."
 }

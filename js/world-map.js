@@ -605,7 +605,7 @@
     updateRoadStatus();
   }
 
-  async function sendProposal() {
+  function downloadProposal() {
     const target = roadTarget ? roadTarget.value : "local";
     if (isTargetLocked(target) || draft.length < MIN_POINTS) return;
     const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
@@ -634,51 +634,17 @@
       " m, " +
       body.point_count +
       " pts.";
-    const mid = Math.floor(draft.length / 2);
-    if (submitRoad) {
-      submitRoad.disabled = true;
-      submitRoad.textContent = "Sending…";
-    }
-    try {
-      const cfgRes = await fetch("/submit/config.json?t=" + Date.now(), { cache: "no-store" });
-      const cfg = cfgRes.ok ? await cfgRes.json() : {};
-      if (!cfg.intakeUrl) throw new Error("Lab intake URL missing");
-      const payload = {
-        report_id: "web:cos:road:" + stamp + ":" + Math.random().toString(36).slice(2, 6),
-        game: "COS",
-        category: "road",
-        source: "website-map",
-        text: note,
-        doing: "map draw / road proposal",
-        player: "guest",
-        build: "web",
-        scene: "map",
-        platform: "web",
-        path: "website-map",
-        location_x_m: draft[mid][0],
-        location_z_m: draft[mid][1],
-        road_json: body,
-      };
-      const res = await fetch(cfg.intakeUrl, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.ok) throw new Error(data.error || "Intake " + res.status);
-      if (roadStatus) {
-        roadStatus.textContent =
-          "Sent to Lab" + (data.id ? " (" + data.id + ")" : "") + " · " + note;
-      }
-    } catch (err) {
-      if (roadStatus) {
-        roadStatus.textContent = "Send failed: " + (err.message || err);
-      }
-    } finally {
-      if (submitRoad) {
-        submitRoad.textContent = "Send proposal";
-        submitRoad.disabled = draft.length < MIN_POINTS || isTargetLocked(target);
-      }
+    const blob = new Blob([JSON.stringify(body, null, 2)], {
+      type: "application/json",
+    });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "cos_road_" + target + "_" + stamp + ".json";
+    a.click();
+    URL.revokeObjectURL(a.href);
+    if (roadStatus) {
+      roadStatus.textContent =
+        "Downloaded proposal JSON · " + note + " · Hand to studio or apply with apply_road_edit.py";
     }
   }
 
@@ -823,7 +789,7 @@
       renderDraft();
       updateRoadStatus();
     });
-  if (submitRoad) submitRoad.addEventListener("click", () => sendProposal());
+  if (submitRoad) submitRoad.addEventListener("click", () => downloadProposal());
 
   function applyManual() {
     if (!xInput || !zInput || mode !== "pin") return;

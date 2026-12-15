@@ -31,10 +31,6 @@
     );
   }
 
-  function stampIso() {
-    return new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
-  }
-
   function fillCategories(list) {
     const sel = $("category");
     sel.innerHTML = "";
@@ -153,14 +149,6 @@
       ""
     );
     return lines.join("\r\n");
-  }
-
-  async function blobToBase64(blob) {
-    const buf = await blob.arrayBuffer();
-    let binary = "";
-    const bytes = new Uint8Array(buf);
-    for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
-    return btoa(binary);
   }
 
   function downloadBlob(blob, name) {
@@ -309,54 +297,13 @@
     });
 
     $("send").disabled = true;
-    status("Sending report to the Lab…", true);
+    status("Packing F8-style ZIP…", true);
 
     try {
-      const payload = {
-        report_id: "web:cos:" + category + ":" + stampIso() + ":" + shortId(),
-        game: cfg.game || "COS",
-        category,
-        source: "website",
-        text: note,
-        doing,
-        player,
-        build: "web",
-        scene: doing,
-        platform: "web",
-        path: "website-submit",
-      };
-      if (coords) {
-        payload.location_x_m = coords.x;
-        payload.location_z_m = coords.z;
-        payload.cell = coords.cell;
-      }
-      if (imageBlob) {
-        payload.screenshot_jpeg_base64 = await blobToBase64(imageBlob);
-      }
-
-      if (!cfg.intakeUrl) {
-        throw new Error("Lab intake URL is not configured.");
-      }
-      const res = await fetch(cfg.intakeUrl, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.ok) {
-        throw new Error(data.error || "Intake returned " + res.status);
-      }
-      // Keep a local F8-shaped ZIP as a personal copy after successful send.
-      try {
-        const zip = await buildZip(folder, text, imageBlob);
-        downloadBlob(zip, folder + ".zip");
-      } catch (_) {
-        /* send already succeeded */
-      }
+      const zip = await buildZip(folder, text, imageBlob);
+      downloadBlob(zip, folder + ".zip");
       status(
-        "Report sent to the Lab" +
-          (data.id ? " (" + data.id + ")" : "") +
-          ". A ZIP copy was saved on this device. Thank you.",
+        "ZIP downloaded. To file with the Lab, press F8 in Live City (same path as PBR/KAOS).",
         true
       );
       $("form").reset();
@@ -364,7 +311,7 @@
       $("preview").hidden = true;
       updateHint();
     } catch (err) {
-      status("Send failed: " + (err.message || err) + " — nothing was filed with the Lab.", false);
+      status("Pack failed: " + (err.message || err), false);
     } finally {
       $("send").disabled = false;
     }
