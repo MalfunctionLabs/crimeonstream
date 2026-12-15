@@ -66,6 +66,12 @@
     return { x: sx, z: frame.h - sy };
   }
 
+  function formatDist(m) {
+    if (!Number.isFinite(m) || m < 0) return "";
+    if (m >= 1000) return (m / 1000).toFixed(m >= 10000 ? 1 : 2) + " km";
+    return Math.round(m) + " m";
+  }
+
   function applyCam() {
     cam.w = Math.max(MIN_CAM, Math.min(frame.w, cam.w));
     cam.h = cam.w;
@@ -75,6 +81,7 @@
     // Scale stroke-ish markers by zoom so picks stay readable
     const zoom = frame.w / cam.w;
     svg.style.setProperty("--map-zoom", String(zoom));
+    updateScaleBar();
   }
 
   function resetCam() {
@@ -124,10 +131,13 @@
     let html = "";
     for (let c = 0; c <= cols; c++) {
       const x = c * cellM;
+      const major = c % 2 === 0;
       const a = worldToSvg(x, 0);
       const b = worldToSvg(x, rows * cellM);
       html +=
-        '<line class="grid" x1="' +
+        '<line class="grid' +
+        (major ? " major" : "") +
+        '" x1="' +
         a.sx +
         '" y1="' +
         a.sy +
@@ -136,13 +146,27 @@
         '" y2="' +
         b.sy +
         '" />';
+      if (major) {
+        const lab = worldToSvg(x, 0);
+        html +=
+          '<text class="grid-label" x="' +
+          (lab.sx + 80) +
+          '" y="' +
+          (lab.sy - 120) +
+          '">' +
+          c * (cellM / 1000) +
+          " km</text>";
+      }
     }
     for (let r = 0; r <= rows; r++) {
       const z = r * cellM;
+      const major = r % 2 === 0;
       const a = worldToSvg(0, z);
       const b = worldToSvg(cols * cellM, z);
       html +=
-        '<line class="grid" x1="' +
+        '<line class="grid' +
+        (major ? " major" : "") +
+        '" x1="' +
         a.sx +
         '" y1="' +
         a.sy +
@@ -151,8 +175,39 @@
         '" y2="' +
         b.sy +
         '" />';
+      if (major && r > 0) {
+        const lab = worldToSvg(0, z);
+        html +=
+          '<text class="grid-label" x="' +
+          (lab.sx + 80) +
+          '" y="' +
+          (lab.sy - 80) +
+          '">' +
+          r * (cellM / 1000) +
+          " km</text>";
+      }
     }
     g.innerHTML = html;
+  }
+
+  function updateScaleBar() {
+    const el = document.getElementById("mapScaleBar");
+    const label = document.getElementById("mapScaleLabel");
+    if (!el || !label || !svg) return;
+    const pxW = Math.max(1, svg.clientWidth || stage.clientWidth || 1);
+    // Target ~120 CSS px bar; pick a round metres distance from current camera width.
+    const mPerPx = cam.w / pxW;
+    const targetPx = 120;
+    const rawM = mPerPx * targetPx;
+    const nice = [100, 200, 500, 1000, 2000, 4000, 5000, 10000];
+    let best = nice[0];
+    for (let i = 0; i < nice.length; i++) {
+      if (Math.abs(nice[i] - rawM) < Math.abs(best - rawM)) best = nice[i];
+    }
+    const barPx = best / mPerPx;
+    el.style.width = Math.max(40, Math.round(barPx)) + "px";
+    label.textContent =
+      best >= 1000 ? best / 1000 + " km" : best + " m";
   }
 
   function marker(x, z, cls, label) {
@@ -659,13 +714,20 @@
     const cellM = (pack && pack.cell_m) || 2000;
     const cols = (pack && pack.cells && pack.cells.cols) || 13;
     const rows = (pack && pack.cells && pack.cells.rows) || 13;
+    const fromSw = Math.hypot(w.x, w.z);
     let msg =
       "X " +
       Math.round(w.x).toLocaleString() +
-      " · Z " +
+      " m · Z " +
       Math.round(w.z).toLocaleString() +
+      " m · " +
+      cellId(w.x, w.z, cellM, cols, rows) +
       " · " +
-      cellId(w.x, w.z, cellM, cols, rows);
+      formatDist(fromSw) +
+      " from SW";
+    if (pick && Number.isFinite(pick.x) && Number.isFinite(pick.z)) {
+      msg += " · " + formatDist(Math.hypot(w.x - pick.x, w.z - pick.z)) + " from pin";
+    }
     if (mode === "draw") msg += " · click add · wheel zoom · drag pan";
     else msg += " · wheel zoom · drag pan";
     hoverEl.textContent = msg;

@@ -611,7 +611,7 @@ input[type="search"] {
   align-items: start;
   margin: 28px 0 8px;
 }
-.map-stage { padding-bottom: 12px }
+.map-stage { padding-bottom: 12px; position: relative }
 .world-map {
   display: block;
   width: 100%;
@@ -624,7 +624,45 @@ input[type="search"] {
   cursor: crosshair;
   touch-action: manipulation;
 }
-.world-map .grid { stroke: rgba(243, 239, 228, 0.12); stroke-width: 14; fill: none }
+.world-map .grid {
+  stroke: rgba(10, 12, 16, 0.55);
+  stroke-width: 18;
+  fill: none;
+}
+.world-map .grid.major {
+  stroke: rgba(10, 12, 16, 0.78);
+  stroke-width: 28;
+}
+.world-map .grid-label {
+  fill: rgba(10, 12, 16, 0.88);
+  font-size: 420px;
+  font-family: "Chakra Petch", sans-serif;
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: rgba(243, 239, 228, 0.55);
+  stroke-width: 60px;
+}
+.map-scale {
+  position: absolute;
+  left: 14px;
+  bottom: 42px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  pointer-events: none;
+  color: #f3efe4;
+  font: 600 12px/1.2 "Chakra Petch", sans-serif;
+  text-shadow: 0 1px 2px rgba(10, 12, 16, 0.9);
+}
+.map-scale-bar {
+  height: 8px;
+  border: 2px solid #f3efe4;
+  border-top: none;
+  background: linear-gradient(90deg, rgba(10,12,16,0.55) 0 50%, transparent 50% 100%);
+  background-size: 20% 100%;
+  box-shadow: 0 0 0 1px rgba(10, 12, 16, 0.45);
+}
 .world-map .mk circle { fill: var(--cyan); opacity: 0.9 }
 .world-map .mk.center circle { fill: var(--cyan); opacity: 0.85 }
 .world-map .mk.loc circle { fill: var(--amber-hot, #ffc857); opacity: 0.92 }

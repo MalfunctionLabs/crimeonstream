@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Chakra+Petch:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="/css/site.css?v=20261215liveplate1">
+<link rel="stylesheet" href="/css/site.css?v=20261215grid2">
 </head>
 <body class="page">
   <header class="topbar">
@@ -62,7 +62,11 @@
           <g id="layerMarks"></g>
           <g id="layerPick"></g>
         </svg>
-        <p class="map-hover" id="mapHover" aria-live="polite">Wheel zooms · drag pans · move for coordinates</p>
+        <div class="map-scale" id="mapScale" aria-hidden="true">
+          <div class="map-scale-bar" id="mapScaleBar"></div>
+          <span id="mapScaleLabel">2 km</span>
+        </div>
+        <p class="map-hover" id="mapHover" aria-live="polite">Wheel zooms · drag pans · move for coordinates + distance</p>
       </div>
 
       <aside class="map-side panel">
@@ -121,7 +125,7 @@
     <p class="foot" data-legal="1">© 2026 Malfunction Labs · Crime on Stream™ · Live City™ · <a href="/submit/">Submit</a> · <a href="/">Back to city</a> · <a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a> · <a href="mailto:support@crimeonstream.live">support</a></p>
   </main>
 <script src="/js/live-state.js?v=20261213c"></script>
-<script src="/js/world-map.js?v=20261215fbc5ebc"></script>
+<script src="/js/world-map.js?v=20261215grid2"></script>
 <script src="/js/site.js?v=20261214ads1"></script>
 </body>
 </html>
