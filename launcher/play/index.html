@@ -1,44 +1,78 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Play Live City · Crime on Stream</title>
-  <meta name="robots" content="noindex">
-  <link rel="stylesheet" href="/css/site.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a0c10">
+<title>Play · Crime on Stream</title>
+<link rel="icon" href="/media/badge-seal.webp" type="image/webp">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Chakra+Petch:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="/css/site.css?v=20261214c">
 </head>
-<body class="portal">
-  <main class="portal-main" style="max-width:32rem;margin:4rem auto;padding:1.5rem">
+<body class="page">
+  <header class="topbar">
+    <a class="brand" href="/"><img src="/media/badge-seal.webp" width="42" height="42" alt="">Crime on Stream™</a>
+    <nav class="nav" aria-label="Site">
+      <a href="/">City</a>
+      <a href="/launcher/">Download</a>
+      <a href="/play/">How to play</a>
+      <a href="/social/">Social</a>
+      <a href="/map/">Map</a>
+    </nav>
+  </header>
+
+  <main class="wrap">
     <p class="kicker">Live City</p>
     <h1>Play</h1>
-    <p id="status" class="status" role="status">Opening Live City…</p>
-    <p class="lead">No sign-in required to play. If you already linked TikTok on <a href="/social/">Live City Social</a>, we attach your account; otherwise you launch as a guest.</p>
-    <p><a class="btn btn-ghost" href="/launcher/">Download client</a> · <a class="btn btn-ghost" href="/social/#games">Social</a></p>
+    <p class="lead">No sign-in required. Install the Windows client, then open it from here or from the desktop launcher.</p>
+
+    <section class="section panel">
+      <p class="lab">Get in</p>
+      <div class="cta-row" style="margin-top:14px;flex-wrap:wrap">
+        <a class="btn btn-play" href="/launcher/">Download for Windows</a>
+        <button type="button" class="btn btn-ghost" id="openClient">Open installed client</button>
+        <a class="btn btn-ghost" href="/play/">How to play</a>
+        <a class="btn btn-ghost" href="/social/#games">Live City Social</a>
+      </div>
+      <p class="status" id="status" role="status" style="margin-top:14px"></p>
+      <p class="hint" style="margin-top:12px">“Open installed client” only runs if you already installed Live City and registered the <code>crimeonstream://</code> link. Otherwise use Download.</p>
+    </section>
+
+    <p class="foot" data-legal="1">© 2026 Malfunction Labs · <a href="/">Back to city</a> · <a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a></p>
   </main>
-  <script src="/js/launcher-auth.js?v=20261215play2"></script>
-  <script>
-    (async function () {
-      const el = document.getElementById("status");
-      function say(msg, kind) {
-        el.textContent = msg;
-        el.className = "status" + (kind ? " " + kind : "");
-      }
+<script src="/js/launcher-auth.js?v=20261215play3"></script>
+<script src="/js/site.js?v=20261214ads1"></script>
+<script>
+(function () {
+  const el = document.getElementById("status");
+  const btn = document.getElementById("openClient");
+  function say(msg, kind) {
+    if (!el) return;
+    el.textContent = msg || "";
+    el.className = "status" + (kind ? " " + kind : "");
+  }
+  if (btn) {
+    btn.addEventListener("click", async () => {
+      say("Opening Live City…");
       try {
         const r = await CosAuth.playLiveCity();
         if (!r.ok) {
-          say(r.reason || "Could not open Live City.", "err");
+          say(r.reason || "Could not open the client.", "err");
           return;
         }
         say(
           r.guest
-            ? "Opening Live City as guest. If nothing launches, install the Windows client from Download."
-            : "Opening Live City with your linked account…",
+            ? "Asked Windows to open the client (guest). If nothing happens, use Download."
+            : "Asked Windows to open the client with your linked account.",
           "ok"
         );
-      } catch (e) {
-        say("Could not open Live City. Try the Download portal.", "err");
+      } catch (_) {
+        say("Could not open the client. Use Download.", "err");
       }
-    })();
-  </script>
+    });
+  }
+})();
+</script>
 </body>
 </html>
