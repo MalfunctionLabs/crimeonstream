@@ -1,4 +1,6 @@
 
 # Live Unity captures stay on R2 / local Exports — not Pages
 media/livemap/*.png
+# Stable 2k plate must ship on Pages (live map basemap)
+!media/livemap/world_overview_2k.png
 

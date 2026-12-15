@@ -33,7 +33,7 @@ function isFrameCornerPin(f) {
 function mount3d(el, opts) {
   opts = opts || {};
   const src = opts.src || "/media/livemap/latest.json";
-  const classic = opts.classic || "/media/world-map.png";
+  const classic = opts.classic || "/media/livemap/world_overview_2k.png";
   if (typeof el === "string") el = document.querySelector(el);
   if (!el) throw new Error("LiveMap3D.mount: element required");
 

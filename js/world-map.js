@@ -388,9 +388,12 @@
             : "/media/livemap/" + latest.image
           : null) ||
         "/media/world-map.png";
-      // GH Pages ignores media/livemap/*.png — keep plate on /media/world-map.png.
-      if (href.indexOf("/media/livemap/") >= 0 && /\.png($|\?)/i.test(href)) {
-        href = "/media/world-map.png";
+      // Prefer stable tracked Unity plate; never a design-plan diagram.
+      if (href.indexOf("world_overview") < 0 && href.indexOf("world-map.png") >= 0) {
+        href = "/media/livemap/world_overview_2k.png";
+      }
+      if (href.indexOf("/media/livemap/") >= 0 && /\.png($|\?)/i.test(href) && href.indexOf("world_overview_2k") < 0) {
+        href = "/media/livemap/world_overview_2k.png";
       }
       const img = document.getElementById("mapBasemap");
       if (!img) return;

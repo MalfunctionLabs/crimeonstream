@@ -1,13 +1,13 @@
 /* Live City live map — Leaflet CRS.Simple over Unity X/Z metres.
    LiveMap.mount(el, { src: "/media/livemap/latest.json" })
-   Until a good Unity capture exists: classic /media/world-map.png basemap.
-   Never show a flat/blank livemap PNG.
+   Basemap is always the Unity LiveMap plate (world_overview_2k.png).
+   Never fall back to a design-plan diagram.
    Owner: CR Launch Dev (Job 14). */
 (function (global) {
   "use strict";
 
   var FRAME = 26000;
-  var CLASSIC = "/media/world-map.png";
+  var LIVE_PLATE = "/media/livemap/world_overview_2k.png";
   var BG = "#12161c";
   var AMBER = "#f0b228";
   var TYPES = {
@@ -32,10 +32,6 @@
     return new Promise(function (resolve) {
       if (!url) {
         resolve(false);
-        return;
-      }
-      if (url.indexOf("world-map.png") >= 0) {
-        resolve(true);
         return;
       }
       var img = new Image();
@@ -83,7 +79,7 @@
   function mount(el, opts) {
     opts = opts || {};
     var src = opts.src || "/media/livemap/latest.json";
-    var classic = opts.classic || CLASSIC;
+    var plate = opts.classic || opts.plate || LIVE_PLATE;
     if (typeof el === "string") el = document.querySelector(el);
     if (!el) throw new Error("LiveMap.mount: element required");
     if (!global.L) throw new Error("LiveMap.mount: Leaflet missing");
@@ -112,7 +108,7 @@
     var layers = {};
     var control = null;
     var currentRev = "";
-    var usingClassic = false;
+    var usingFallback = false;
 
     function worldToLatLng(x, z) {
       return [z, x];
@@ -146,7 +142,7 @@
       );
     }
 
-    function apply(latest, data, imgUrl, classicFallback) {
+    function apply(latest, data, imgUrl, degraded) {
       var rev = latest.rev || "";
       if (overlay) map.removeLayer(overlay);
       overlay = global.L.imageOverlay(imgUrl, [
@@ -198,10 +194,10 @@
 
       if (!currentRev) map.fitBounds(bounds());
       currentRev = rev;
-      usingClassic = !!classicFallback;
+      usingFallback = !!degraded;
       var when = latest.updated ? new Date(latest.updated) : null;
       setStatus(
-        (classicFallback ? "Classic basemap · " : "") +
+        (degraded ? "Live plate · " : "") +
           "Rev " +
           rev +
           (when && !isNaN(when) ? " · Updated " + when.toLocaleString() : "")
@@ -216,15 +212,17 @@
     }
 
     function candidateUrl(latest) {
-      if (latest.force_classic) return classic;
-      return (
-        latest.image_url ||
-        (latest.image
-          ? src.indexOf("http") === 0
-            ? src.replace(/[^/]+$/, latest.image)
-            : "/media/livemap/" + latest.image
-          : "")
-      );
+      // Never use a design-plan diagram. Prefer Unity LiveMap plate URLs only.
+      if (latest.image_url && latest.image_url.indexOf("livemap") >= 0) return latest.image_url;
+      if (latest.image_2k)
+        return latest.image_2k.indexOf("/") === 0
+          ? latest.image_2k
+          : "/media/livemap/" + latest.image_2k;
+      if (latest.image && String(latest.image).indexOf("world_overview") >= 0)
+        return latest.image.indexOf("/") === 0
+          ? latest.image
+          : "/media/livemap/" + latest.image;
+      return plate;
     }
 
     function refresh() {
@@ -245,13 +243,13 @@
               return r.json();
             })
             .then(function (data) {
-              var cand = candidateUrl(latest);
+              var cand = candidateUrl(latest) || plate;
               return imageIsUsable(cand).then(function (ok) {
-                var img = ok ? cand : classic;
+                var img = ok ? cand : plate;
                 var same =
                   latest.rev &&
                   latest.rev === currentRev &&
-                  !!ok === !usingClassic;
+                  !!ok === !usingFallback;
                 if (same && ok) return;
                 apply(latest, data, img, !ok);
               });
@@ -261,10 +259,10 @@
           apply(
             { rev: "offline", updated: new Date().toISOString() },
             { features: [] },
-            classic,
+            plate,
             true
           );
-          setStatus("Classic basemap — feed unavailable (" + err.message + ")");
+          setStatus("Live plate — feed unavailable (" + err.message + ")");
         });
     }
 
@@ -280,5 +278,5 @@
     };
   }
 
-  global.LiveMap = { mount: mount, FRAME: FRAME, CLASSIC: CLASSIC };
+  global.LiveMap = { mount: mount, FRAME: FRAME, LIVE_PLATE: LIVE_PLATE };
 })(typeof window !== "undefined" ? window : this);
