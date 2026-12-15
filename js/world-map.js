@@ -320,11 +320,23 @@
       const res = await fetch("/media/livemap/latest.json?t=" + Date.now(), { cache: "no-store" });
       if (!res.ok) return;
       const latest = await res.json();
-      const href =
+      let href =
         latest.image_url ||
-        (latest.image_2k ? "/media/livemap/" + latest.image_2k : null) ||
-        (latest.image ? "/media/livemap/" + latest.image : null);
-      if (!href) return;
+        (latest.image_2k
+          ? latest.image_2k.startsWith("/")
+            ? latest.image_2k
+            : "/media/livemap/" + latest.image_2k
+          : null) ||
+        (latest.image
+          ? latest.image.startsWith("/")
+            ? latest.image
+            : "/media/livemap/" + latest.image
+          : null) ||
+        "/media/world-map.png";
+      // GH Pages ignores media/livemap/*.png — keep plate on /media/world-map.png.
+      if (href.indexOf("/media/livemap/") >= 0 && /\.png($|\?)/i.test(href)) {
+        href = "/media/world-map.png";
+      }
       const img = document.getElementById("mapBasemap");
       if (!img) return;
       const bust = href.includes("?") ? "&" : "?";

@@ -1,13 +1,13 @@
 {
-    "updated":  "2026-12-15T04:19:24.7482016Z",
-    "image_2k":  "world_overview_2k_20261215T060544Z-cbf6ba7.png",
-    "data":  "map_data.json",
-    "image_url":  "https://crimeonstream.live/media/livemap/world_overview_2k_20261215T060544Z-cbf6ba7.png",
-    "rev":  "20261215T041914Z-e2ee5fe",
-    "image":  "world_overview_2k_20261215T060544Z-cbf6ba7.png",
-    "model_url":  "https://crimeonstream.live/media/livemap/world_overview_20261215T041914Z-e2ee5fe.glb",
-    "basemap_note":  "2D basemap PNG is newest Unity capture cbf6ba7; GLB mesh still e2ee5fe pending clean re-export",
-    "model":  "world_overview_20261215T041914Z-e2ee5fe.glb",
-    "vscale":  1.5,
-    "data_url":  "https://crimeonstream.live/media/livemap/map_data.json"
+  "rev": "20261215T060544Z-cbf6ba7",
+  "updated": "2026-12-15T06:05:44Z",
+  "image": "/media/world-map.png",
+  "image_2k": "/media/world-map.png",
+  "image_url": "https://crimeonstream.live/media/world-map.png",
+  "data": "map_data.json",
+  "data_url": "https://crimeonstream.live/media/livemap/map_data.json",
+  "model": "world_overview_20261215T041914Z-e2ee5fe.glb",
+  "model_url": "https://crimeonstream.live/media/livemap/world_overview_20261215T041914Z-e2ee5fe.glb",
+  "vscale": 1.5,
+  "basemap_note": "2D plate = Unity overview mirrored to /media/world-map.png (livemap/*.png gitignored). GLB mesh still e2ee5fe."
 }
