@@ -1,47 +1,104 @@
 /* Live City live map — Leaflet CRS.Simple over Unity X/Z metres.
    LiveMap.mount(el, { src: "/media/livemap/latest.json" })
+   Until a good Unity capture exists: classic /media/world-map.png basemap.
+   Never show a flat/blank livemap PNG.
    Owner: CR Launch Dev (Job 14). */
 (function (global) {
   "use strict";
 
   var FRAME = 26000;
+  var CLASSIC = "/media/world-map.png";
+  var BG = "#12161c";
+  var AMBER = "#f0b228";
   var TYPES = {
-    landmark: "#f0b228",
+    landmark: AMBER,
     spawn: "#3dd6e0",
     garage: "#f07828",
-    hangar: "#a0b0c0",
-    runway: "#e8e8e8",
+    hangar: "#c8b89a",
+    runway: "#d8d0c0",
     road: "#c8a060",
     zone: "#68c878",
     structure: "#d0d0d0"
   };
 
   function bounds() {
-    // Leaflet CRS.Simple: [y, x] = [z, x]; NW is top-left → y increases south in image space.
-    // We keep world z as "lat" so north is higher numerically; image overlay uses [[FRAME,0],[0,FRAME]]
-    // with image flipped so NW is top. Bounds: south-west / north-east in [z,x].
     return [
       [0, 0],
       [FRAME, FRAME]
     ];
   }
 
+  function imageIsUsable(url) {
+    return new Promise(function (resolve) {
+      if (!url) {
+        resolve(false);
+        return;
+      }
+      if (url.indexOf("world-map.png") >= 0) {
+        resolve(true);
+        return;
+      }
+      var img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = function () {
+        try {
+          var c = document.createElement("canvas");
+          var w = Math.min(64, img.naturalWidth || 64);
+          var h = Math.min(64, img.naturalHeight || 64);
+          c.width = w;
+          c.height = h;
+          var ctx = c.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          var data = ctx.getImageData(0, 0, w, h).data;
+          var unique = Object.create(null);
+          var count = 0;
+          var sum = 0;
+          var samples = 0;
+          for (var i = 0; i < data.length; i += 16) {
+            var r = data[i],
+              g = data[i + 1],
+              b = data[i + 2];
+            sum += (r + g + b) / 3;
+            samples++;
+            var key = (r >> 3) + "," + (g >> 3) + "," + (b >> 3);
+            if (!unique[key]) {
+              unique[key] = 1;
+              count++;
+            }
+          }
+          var mean = samples ? sum / samples : 255;
+          // Refuse flat colour OR blown-out near-white plate
+          resolve(count > 6 && mean > 18 && mean < 220);
+        } catch (e) {
+          resolve(false);
+        }
+      };
+      img.onerror = function () {
+        resolve(false);
+      };
+      img.src = url + (url.indexOf("?") >= 0 ? "&" : "?") + "v=probe";
+    });
+  }
+
   function mount(el, opts) {
     opts = opts || {};
     var src = opts.src || "/media/livemap/latest.json";
+    var classic = opts.classic || CLASSIC;
     if (typeof el === "string") el = document.querySelector(el);
     if (!el) throw new Error("LiveMap.mount: element required");
     if (!global.L) throw new Error("LiveMap.mount: Leaflet missing");
 
     el.innerHTML = "";
     el.classList.add("live-map");
+    el.style.background = BG;
     var status = document.createElement("div");
     status.className = "live-map-status";
     status.textContent = "Loading…";
     el.appendChild(status);
     var mapDiv = document.createElement("div");
     mapDiv.className = "live-map-canvas";
-    mapDiv.style.cssText = "width:100%;height:100%;min-height:420px;background:#0a0c10";
+    mapDiv.style.cssText =
+      "width:100%;height:100%;min-height:420px;background:" + BG;
     el.appendChild(mapDiv);
 
     var map = global.L.map(mapDiv, {
@@ -50,14 +107,14 @@
       maxZoom: 2,
       zoomSnap: 0.25
     });
+    map.getContainer().style.background = BG;
     var overlay = null;
     var layers = {};
     var control = null;
     var currentRev = "";
+    var usingClassic = false;
 
     function worldToLatLng(x, z) {
-      // PNG NW at top-left; ImageOverlay SW = bottom-left of image = world (0,0).
-      // CRS.Simple [y,x] = [z, x] so north (high z) is toward the top of the image.
       return [z, x];
     }
 
@@ -65,18 +122,34 @@
       status.textContent = t;
     }
 
-    function apply(latest, data) {
-      var rev = latest.rev || "";
-      var img =
-        latest.image_url ||
-        (latest.image
-          ? (src.indexOf("http") === 0
-              ? src.replace(/[^/]+$/, latest.image)
-              : "/media/livemap/" + latest.image)
-          : "/media/livemap/world_overview.png");
+    function pinStyle(color) {
+      return {
+        radius: 6,
+        color: "#0a0c10",
+        weight: 2,
+        fillColor: color || AMBER,
+        fillOpacity: 1
+      };
+    }
 
+    function popupHtml(f, t) {
+      return (
+        '<div class="live-map-popup"><strong>' +
+        esc(f.name || f.id) +
+        "</strong><br>" +
+        esc(t) +
+        "<br>X " +
+        Math.round(f.x || (f.points && f.points[0] ? f.points[0][0] : 0)) +
+        " · Z " +
+        Math.round(f.z || (f.points && f.points[0] ? f.points[0][1] : 0)) +
+        "</div>"
+      );
+    }
+
+    function apply(latest, data, imgUrl, classicFallback) {
+      var rev = latest.rev || "";
       if (overlay) map.removeLayer(overlay);
-      overlay = global.L.imageOverlay(img, [
+      overlay = global.L.imageOverlay(imgUrl, [
         [0, 0],
         [FRAME, FRAME]
       ]).addTo(map);
@@ -89,41 +162,30 @@
       (data.features || []).forEach(function (f) {
         var t = f.type || "structure";
         if (!groups[t]) groups[t] = global.L.layerGroup();
-        var color = TYPES[t] || "#ccc";
+        var color = TYPES[t] || AMBER;
         if (f.points && f.points.length) {
           var latlngs = f.points.map(function (p) {
             return worldToLatLng(p[0], p[1]);
           });
-          var line = global.L.polyline(latlngs, { color: color, weight: 2, opacity: 0.85 });
-          line.bindPopup(
-            "<strong>" +
-              esc(f.name || f.id) +
-              "</strong><br>" +
-              esc(t) +
-              "<br>X " +
-              Math.round(f.x || f.points[0][0]) +
-              " · Z " +
-              Math.round(f.z || f.points[0][1])
-          );
-          groups[t].addLayer(line);
+          var shape =
+            t === "zone"
+              ? global.L.polygon(latlngs, {
+                  color: color,
+                  weight: 1.5,
+                  opacity: 0.95,
+                  fillColor: color,
+                  fillOpacity: 0.16
+                })
+              : global.L.polyline(latlngs, {
+                  color: color,
+                  weight: 2.25,
+                  opacity: 0.9
+                });
+          shape.bindPopup(popupHtml(f, t));
+          groups[t].addLayer(shape);
         } else {
-          var m = global.L.circleMarker(worldToLatLng(f.x, f.z), {
-            radius: 6,
-            color: color,
-            fillColor: color,
-            fillOpacity: 0.9,
-            weight: 1
-          });
-          m.bindPopup(
-            "<strong>" +
-              esc(f.name || f.id) +
-              "</strong><br>" +
-              esc(t) +
-              "<br>X " +
-              Math.round(f.x) +
-              " · Z " +
-              Math.round(f.z)
-          );
+          var m = global.L.circleMarker(worldToLatLng(f.x, f.z), pinStyle(color));
+          m.bindPopup(popupHtml(f, t));
           groups[t].addLayer(m);
         }
       });
@@ -136,9 +198,11 @@
 
       if (!currentRev) map.fitBounds(bounds());
       currentRev = rev;
+      usingClassic = !!classicFallback;
       var when = latest.updated ? new Date(latest.updated) : null;
       setStatus(
-        "Rev " +
+        (classicFallback ? "Classic basemap · " : "") +
+          "Rev " +
           rev +
           (when && !isNaN(when) ? " · Updated " + when.toLocaleString() : "")
       );
@@ -151,6 +215,18 @@
         .replace(/"/g, "&quot;");
     }
 
+    function candidateUrl(latest) {
+      if (latest.force_classic) return classic;
+      return (
+        latest.image_url ||
+        (latest.image
+          ? src.indexOf("http") === 0
+            ? src.replace(/[^/]+$/, latest.image)
+            : "/media/livemap/" + latest.image
+          : "")
+      );
+    }
+
     function refresh() {
       return fetch(src, { cache: "no-store" })
         .then(function (r) {
@@ -158,7 +234,6 @@
           return r.json();
         })
         .then(function (latest) {
-          if (latest.rev && latest.rev === currentRev) return null;
           var dataUrl =
             latest.data_url ||
             (src.indexOf("http") === 0
@@ -170,11 +245,26 @@
               return r.json();
             })
             .then(function (data) {
-              apply(latest, data);
+              var cand = candidateUrl(latest);
+              return imageIsUsable(cand).then(function (ok) {
+                var img = ok ? cand : classic;
+                var same =
+                  latest.rev &&
+                  latest.rev === currentRev &&
+                  !!ok === !usingClassic;
+                if (same && ok) return;
+                apply(latest, data, img, !ok);
+              });
             });
         })
         .catch(function (err) {
-          setStatus("Map feed unavailable — " + err.message);
+          apply(
+            { rev: "offline", updated: new Date().toISOString() },
+            { features: [] },
+            classic,
+            true
+          );
+          setStatus("Classic basemap — feed unavailable (" + err.message + ")");
         });
     }
 
@@ -190,5 +280,5 @@
     };
   }
 
-  global.LiveMap = { mount: mount, FRAME: FRAME };
+  global.LiveMap = { mount: mount, FRAME: FRAME, CLASSIC: CLASSIC };
 })(typeof window !== "undefined" ? window : this);
