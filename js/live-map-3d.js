@@ -72,10 +72,18 @@ function mount3d(el, opts) {
   let vscale = 1.5;
   let features = [];
   let pinEls = [];
+  let firstFrame = false;
+  let fellBack = false;
+  let animId = 0;
   const loader = new GLTFLoader();
 
   function setStatus(t) {
     status.textContent = t;
+  }
+
+  function markReady() {
+    firstFrame = true;
+    window.__cosLiveMap3dReady = true;
   }
 
   function resize() {
@@ -182,10 +190,21 @@ function mount3d(el, opts) {
   }
 
   function fallback2d(err) {
-    setStatus("3D unavailable — classic map (" + (err && err.message ? err.message : "no WebGL") + ")");
+    if (fellBack) return;
+    fellBack = true;
+    if (animId) cancelAnimationFrame(animId);
+    window.__cosLiveMap3dReady = false;
+    window.__cosLiveMap3dFallback = true;
+    const why = err && (err.message || String(err)) ? err.message || String(err) : "timeout";
     if (window.LiveMap && window.LiveMap.mount) {
       el.innerHTML = "";
       window.LiveMap.mount(el, { src, classic });
+      const note = document.createElement("div");
+      note.className = "live-map-status";
+      note.textContent = "Classic map (3D fallback: " + why.slice(0, 80) + ")";
+      el.appendChild(note);
+    } else {
+      setStatus("3D unavailable — " + why);
     }
   }
 
@@ -211,29 +230,47 @@ function mount3d(el, opts) {
   }
 
   function tick() {
+    if (fellBack) return;
     controls.update();
-    // Keep camera above y=50
     if (camera.position.y < 80) camera.position.y = 80;
     renderer.render(scene, camera);
     projectPins();
-    requestAnimationFrame(tick);
+    if (modelRoot && !firstFrame) markReady();
+    animId = requestAnimationFrame(tick);
   }
 
   resize();
   window.addEventListener("resize", resize);
   refresh();
-  setInterval(refresh, 60000);
-  requestAnimationFrame(tick);
+  setInterval(() => {
+    if (!fellBack) refresh();
+  }, 60000);
+  animId = requestAnimationFrame(tick);
 
-  return { refresh, destroy: () => renderer.dispose() };
+  // Watchdog: first useful frame (model drawn) within 8 s
+  setTimeout(() => {
+    if (!firstFrame && !fellBack) fallback2d(new Error("no first frame in 8s"));
+  }, 8000);
+
+  return { refresh, destroy: () => renderer.dispose(), fallback2d };
 }
 
 export function mount(el, opts) {
-  if (!supportsWebGL()) {
-    if (window.LiveMap && window.LiveMap.mount) return window.LiveMap.mount(el, opts);
-    throw new Error("WebGL unavailable");
+  try {
+    if (!supportsWebGL()) {
+      if (window.LiveMap && window.LiveMap.mount) return window.LiveMap.mount(el, opts);
+      throw new Error("WebGL unavailable");
+    }
+    return mount3d(el, opts);
+  } catch (err) {
+    if (window.LiveMap && window.LiveMap.mount) {
+      const node = typeof el === "string" ? document.querySelector(el) : el;
+      if (node) window.LiveMap.mount(node, opts);
+      window.__cosLiveMap3dFallback = true;
+      return null;
+    }
+    throw err;
   }
-  return mount3d(el, opts);
 }
 
 window.LiveMap3D = { mount };

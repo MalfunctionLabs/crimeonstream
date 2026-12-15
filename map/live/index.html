@@ -71,9 +71,45 @@
   </main>
 
   <script src="/js/leaflet/leaflet.js"></script>
-  <script src="/js/live-map.js?v=20261214a2"></script>
+  <script src="/js/live-map.js?v=20261214a3"></script>
+  <script>
+    /* Plain watchdog: module import failure or blank 3D → 2D within 8 s */
+    (function () {
+      var el = document.getElementById("liveMap");
+      var opts = { src: "/media/livemap/latest.json", classic: "/media/world-map.png" };
+      var done = false;
+      function show2d(why) {
+        if (done || !el || !window.LiveMap) return;
+        done = true;
+        window.__cosLiveMap3dFallback = true;
+        el.innerHTML = "";
+        window.LiveMap.mount(el, opts);
+        var note = document.createElement("div");
+        note.className = "live-map-status";
+        note.textContent = "Classic map (" + (why || "3D failed") + ")";
+        el.appendChild(note);
+      }
+      window.addEventListener("error", function (ev) {
+        var msg = (ev && (ev.message || (ev.error && ev.error.message))) || "";
+        if (/three|GLTF|Orbit|live-map-3d|BufferGeometry|Failed to fetch|Importing a module/i.test(msg)) {
+          show2d(msg.slice(0, 80));
+        }
+      });
+      window.addEventListener("unhandledrejection", function (ev) {
+        var msg = String((ev && ev.reason && (ev.reason.message || ev.reason)) || "");
+        if (/three|GLTF|Orbit|live-map-3d|BufferGeometry|Failed to fetch/i.test(msg)) {
+          show2d(msg.slice(0, 80));
+        }
+      });
+      setTimeout(function () {
+        if (!window.__cosLiveMap3dReady && !window.__cosLiveMap3dFallback) {
+          show2d("no 3D frame in 8s");
+        }
+      }, 8000);
+    })();
+  </script>
   <script type="module">
-    import { mount } from "/js/live-map-3d.js?v=20261214j16";
+    import { mount } from "/js/live-map-3d.js?v=20261214j16b";
     mount("#liveMap", { src: "/media/livemap/latest.json", classic: "/media/world-map.png" });
   </script>
 </body>
