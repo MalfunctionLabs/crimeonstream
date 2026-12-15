@@ -1,12 +1,12 @@
 {
-  "rev": "20261215T085234Z-e6fbc69",
-  "updated": "2026-12-15T09:01:42.0038340Z",
+  "rev": "20261215T095904Z-68f0540",
+  "updated": "2026-12-15T09:59:26.0751163Z",
   "image": "world_overview_2k.png",
   "image_2k": "world_overview_2k.png",
-  "image_url": "https://crimeonstream.live/media/livemap/world_overview_2k.png",
   "data": "map_data.json",
+  "image_url": "https://crimeonstream.live/media/livemap/world_overview_2k.png",
   "data_url": "https://crimeonstream.live/media/livemap/map_data.json",
-  "model": "world_overview_20261215T085234Z-e6fbc69.glb",
-  "model_url": "https://crimeonstream.live/media/livemap/world_overview_20261215T085234Z-e6fbc69.glb",
-  "vscale": 1.5
+  "model": "world_overview_20261215T095904Z-68f0540.glb",
+  "vscale": 1.5,
+  "model_url": "https://crimeonstream.live/media/livemap/world_overview_20261215T095904Z-68f0540.glb"
 }
