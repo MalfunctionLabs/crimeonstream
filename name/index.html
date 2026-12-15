@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0c10">
+<meta name="google-adsense-account" content="ca-pub-7273535826340846">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7273535826340846" crossorigin="anonymous"></script>
+<meta name="description" content="Name Our World — community poll for the Crime on Stream: Live City map. Vote closes December 25, 2026.">
+<meta property="og:title" content="Name Our World · Crime on Stream">
+<meta property="og:description" content="San Veyra, Redhaven, Calder Bay, Sierra Vale, Blackridge, Grand Meridian — or submit your own. One changeable vote per account.">
+<meta property="og:url" content="https://crimeonstream.live/name/">
+<meta property="og:image" content="https://crimeonstream.live/media/title-sign.webp">
+<meta property="og:type" content="website">
+<title>Name Our World · Crime on Stream</title>
+<link rel="canonical" href="https://crimeonstream.live/name/">
+<link rel="icon" href="/media/badge-seal.webp" type="image/webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Chakra+Petch:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="/css/site.css?v=20261214name1">
+<link rel="stylesheet" href="/css/name-poll.css?v=20261214name1">
+</head>
+<body class="page name-page">
+  <header class="topbar">
+    <a class="brand" href="/"><img src="/media/badge-seal.webp" width="42" height="42" alt="">Crime on Stream™</a>
+    <nav class="nav" aria-label="Site">
+      <a href="/">City</a>
+      <a href="/social/">Social</a>
+      <a href="/launcher/">Download</a>
+      <a href="/play/">How to play</a>
+      <a href="/map/">Map</a>
+      <a href="/name/" aria-current="page">Name the world</a>
+      <a href="/submit/">Submit</a>
+      <a href="/donate/">Donate</a>
+    </nav>
+  </header>
+
+  <section class="name-hero" aria-label="Name Our World">
+    <div class="name-hero-bg" role="img" aria-label="Night coast over Live City"></div>
+    <div class="name-hero-veil" aria-hidden="true"></div>
+    <div class="name-hero-copy">
+      <p class="kicker">Crime on Stream: Live City</p>
+      <h1>Name Our World</h1>
+      <p class="lede">The game is Live City. The map still needs a name — and that belongs to the community.</p>
+      <p class="name-clock" id="pollClock">Closes Christmas Day · America/Denver</p>
+    </div>
+  </section>
+
+  <main class="wrap name-main">
+    <p class="lead name-pitch">Six starting candidates. Submit your own. One vote per signed-in account — change it anytime before close. Highest eligible name becomes the official map name.</p>
+    <p class="name-auth" id="pollAuth"></p>
+    <p class="name-total" id="pollTotal"></p>
+    <div class="name-list" id="pollList" role="list"></div>
+    <p class="name-toast" id="pollToast" hidden></p>
+
+    <section class="name-submit section" aria-labelledby="submitHeading">
+      <h2 id="submitHeading">Put a name on the ballot</h2>
+      <p class="lead">Community names enter the same poll once they clear the form. Keep it place-shaped — not a meme dump.</p>
+      <form id="nameForm" class="name-form">
+        <label class="field">
+          <span>World name</span>
+          <input id="nameSubmit" name="name" maxlength="40" minlength="3" placeholder="e.g. Harbor Noir" autocomplete="off" required>
+        </label>
+        <button type="submit" class="btn btn-play">Submit &amp; vote</button>
+      </form>
+    </section>
+
+    <section class="name-rules section">
+      <h2>Rules</h2>
+      <ul>
+        <li>Players can submit their own world names.</li>
+        <li>Community-submitted names can enter the poll.</li>
+        <li>One vote per account — you can change your vote until close.</li>
+        <li>Closes <strong>Thursday, December 25, 2026</strong> (America/Denver).</li>
+        <li>Highest-voted eligible name becomes the official map name.</li>
+      </ul>
+      <p class="muted">Studio note: San Veyra is the house favorite — that fictional GTA-geography feel — but the tally decides.</p>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <p><a href="/">Crime on Stream™</a> · <a href="/map/">Map</a> · <a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a></p>
+  </footer>
+
+  <script src="/js/launcher-auth.js?v=20261214name1"></script>
+  <script src="/js/name-poll.js?v=20261214name1"></script>
+</body>
+</html>

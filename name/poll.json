@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "world-name-2026-12",
+  "title": "Name Our World",
+  "game": "Crime on Stream: Live City",
+  "opensAt": "2026-12-14T19:00:00-07:00",
+  "closesAt": "2026-12-25T23:59:59-07:00",
+  "timezone": "America/Denver",
+  "rules": {
+    "oneVotePerAccount": true,
+    "changeable": true,
+    "communitySubmissions": true,
+    "winnerBecomes": "official map / world name"
+  },
+  "candidates": [
+    { "id": "san-veyra", "label": "San Veyra", "source": "studio", "eligible": true },
+    { "id": "redhaven", "label": "Redhaven", "source": "studio", "eligible": true },
+    { "id": "calder-bay", "label": "Calder Bay", "source": "studio", "eligible": true },
+    { "id": "sierra-vale", "label": "Sierra Vale", "source": "studio", "eligible": true },
+    { "id": "blackridge", "label": "Blackridge", "source": "studio", "eligible": true },
+    { "id": "grand-meridian", "label": "Grand Meridian", "source": "studio", "eligible": true }
+  ],
+  "submissions": [],
+  "votes": {},
+  "note": "Studio favorite on launch: San Veyra. Tallies live in this file + localStorage until a signed server endpoint is wired; one changeable vote per signed-in account key."
+}
