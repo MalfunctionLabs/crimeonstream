@@ -254,6 +254,28 @@
     }
   }
 
+  /** Mint 15-minute HMAC for naming poll (POST /poll/token). Needs TikTok session + auth tunnel. */
+  async function mintPollToken() {
+    const session = await verifiedSession();
+    if (!session || !(session.provider === "tiktok" || session.links?.tiktok)) {
+      return { ok: false, reason: "Sign in with TikTok on Live City Social first." };
+    }
+    try {
+      const cfg = await loadConfig();
+      const data = await tikPost("poll/token", {}, cfg);
+      if (!data || typeof data.token !== "string" || !data.token) {
+        return { ok: false, reason: "Auth did not return a poll token (is the tunnel up?)." };
+      }
+      return { ok: true, token: data.token, exp: data.exp };
+    } catch (e) {
+      const code = e && e.code;
+      if (code === "session") return { ok: false, reason: "TikTok session expired. Sign in again." };
+      if (code === "poll_secret_unset")
+        return { ok: false, reason: "POLL_TOKEN_SECRET unset on auth host." };
+      return { ok: false, reason: "Could not mint poll token (auth host/tunnel)." };
+    }
+  }
+
   /** Mint a one-time city handoff code (POST /handoff/start). TikTok sandbox session required. */
   async function startGameHandoff() {
     const session = await verifiedSession();
@@ -526,5 +548,6 @@
     startGameHandoff,
     openGameWithCode,
     playLiveCity,
+    mintPollToken,
   };
 })(window);
