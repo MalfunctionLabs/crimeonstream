@@ -8,7 +8,7 @@
 <title>Live map · Crime on Stream</title>
 <link rel="canonical" href="https://crimeonstream.live/map/live/">
 <link rel="icon" href="/media/badge-seal.webp" type="image/webp">
-<link rel="stylesheet" href="/css/site.css?v=20261214livemap3">
+<link rel="stylesheet" href="/css/site.css?v=20261214livemap-fbc5ebc">
 <link rel="stylesheet" href="/js/leaflet/leaflet.css">
 <script type="importmap">
 {
@@ -81,7 +81,7 @@
       function show2d(why) {
         if (done || !el || !window.LiveMap) return;
         done = true;
-        window.__cosLiveMap3dFallback = true;
+        window.__coslivemap-fbc5ebcdFallback = true;
         el.innerHTML = "";
         window.LiveMap.mount(el, opts);
         var note = document.createElement("div");
@@ -107,7 +107,7 @@
         var now = Date.now();
         if (document.visibilityState === "visible") visibleMs += now - last;
         last = now;
-        if (window.__cosLiveMap3dReady || window.__cosLiveMap3dFallback) {
+        if (window.__coslivemap-fbc5ebcdReady || window.__coslivemap-fbc5ebcdFallback) {
           clearInterval(watch);
           return;
         }
@@ -119,7 +119,7 @@
     })();
   </script>
   <script type="module">
-    import { mount } from "/js/live-map-3d.js?v=20261214j16c";
+    import { mount } from "/js/live-map-3d.js?v=20261215fbc5ebc";
     mount("#liveMap", { src: "/media/livemap/latest.json", classic: "/media/world-map.png" });
   </script>
 </body>
