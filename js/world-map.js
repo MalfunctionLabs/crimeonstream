@@ -315,6 +315,31 @@
     }
   }
 
+  async function preferLiveBasemap() {
+    try {
+      const res = await fetch("/media/livemap/latest.json?t=" + Date.now(), { cache: "no-store" });
+      if (!res.ok) return;
+      const latest = await res.json();
+      const href =
+        latest.image_url ||
+        (latest.image_2k ? "/media/livemap/" + latest.image_2k : null) ||
+        (latest.image ? "/media/livemap/" + latest.image : null);
+      if (!href) return;
+      const img = document.getElementById("mapBasemap");
+      if (!img) return;
+      const bust = href.includes("?") ? "&" : "?";
+      img.setAttribute("href", href + bust + "r=" + encodeURIComponent(latest.rev || ""));
+      img.setAttribute("x", "0");
+      img.setAttribute("y", "0");
+      img.setAttribute("width", String(frame.w));
+      img.setAttribute("height", String(frame.h));
+      img.setAttribute("preserveAspectRatio", "none");
+      if (revEl && latest.rev) revEl.textContent = latest.rev + " · live plate";
+    } catch (e) {
+      /* keep pack basemap */
+    }
+  }
+
   function renderPack(data) {
     pack = data;
     lastRev = data.rev;
@@ -335,6 +360,8 @@
       img.setAttribute("height", frame.h);
       img.setAttribute("preserveAspectRatio", "none");
     }
+    // Prefer live Unity overview (real world plate) over design-grid art.
+    preferLiveBasemap();
 
     const cellM = data.cell_m || 2000;
     const cols = (data.cells && data.cells.cols) || 13;
