@@ -2,7 +2,7 @@
 (function () {
   const POLL_URL = "/name/poll.json";
   const STORE_KEY = "cos.worldname.poll.v1";
-  const CLOSE_FALLBACK = "2026-12-25T23:59:59-07:00";
+  const CLOSE_FALLBACK = "2026-12-19T23:59:00-07:00";
 
   function $(sel) {
     return document.querySelector(sel);
@@ -109,16 +109,31 @@
 
     const clock = $("#pollClock");
     if (clock) {
-      clock.textContent = open
-        ? "Closes " +
+      if (open) {
+        clock.textContent =
+          "Closes " +
           new Date(closeAt).toLocaleString(undefined, {
             timeZone: "America/Denver",
             dateStyle: "medium",
             timeStyle: "short",
           }) +
           " (America/Denver) · " +
-          formatCountdown(closeAt - Date.now())
-        : "Poll closed · winner locks as the official world name";
+          formatCountdown(closeAt - Date.now());
+      } else {
+        const eligible = allOptions(poll).map((o) => o.id);
+        const votes = Object.assign({}, poll.votes || {});
+        const ak2 = accountKey(session);
+        if (ak2 && local.vote && local.vote.choice) {
+          votes[ak2] = { choice: local.vote.choice, at: local.vote.at };
+        }
+        const decision =
+          window.CosNamePollTally && window.CosNamePollTally.decideWinner
+            ? window.CosNamePollTally.decideWinner(votes, eligible)
+            : null;
+        const win = decision && decision.result ? labelFor(poll, decision.result) : "—";
+        clock.textContent =
+          "Poll closed · official world name: " + win + " (most votes; ties → first to final count)";
+      }
     }
 
     const authNote = $("#pollAuth");

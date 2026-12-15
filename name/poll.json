@@ -4,13 +4,14 @@
   "title": "Name Our World",
   "game": "Crime on Stream: Live City",
   "opensAt": "2026-12-14T19:00:00-07:00",
-  "closesAt": "2026-12-25T23:59:59-07:00",
+  "closesAt": "2026-12-19T23:59:00-07:00",
   "timezone": "America/Denver",
   "rules": {
     "oneVotePerAccount": true,
     "changeable": true,
     "communitySubmissions": true,
-    "winnerBecomes": "official map / world name"
+    "winnerBecomes": "official map / world name",
+    "tieBreak": "most votes; exact tie → name that reached its final count first (vote change timestamps)"
   },
   "candidates": [
     { "id": "san-veyra", "label": "San Veyra", "source": "studio", "eligible": true },
@@ -22,5 +23,5 @@
   ],
   "submissions": [],
   "votes": {},
-  "note": "Studio favorite on launch: San Veyra. Tallies live in this file + localStorage until a signed server endpoint is wired; one changeable vote per signed-in account key."
+  "note": "Closes Fri Dec 19 2026 11:59 PM America/Denver (UserSubmit). Tallies + per-vote timestamps; one changeable vote per signed-in account."
 }
