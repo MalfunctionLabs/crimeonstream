@@ -294,15 +294,17 @@
     const playStatus = document.getElementById("playStatus");
     if (playBtn) {
       playBtn.addEventListener("click", async () => {
-        setStatus(playStatus, "Starting handoff…");
+        setStatus(playStatus, "Opening Live City…");
         const result = await CosAuth.playLiveCity();
         if (!result.ok) {
-          setStatus(playStatus, result.reason || "Handoff failed.", "err");
+          setStatus(playStatus, result.reason || "Could not open Live City.", "err");
           return;
         }
         setStatus(
           playStatus,
-          "Opened Live City with a one-time code. If nothing launches, install the client and register crimeonstream:// (see launcher).",
+          result.guest
+            ? "Opened Live City as guest (no login needed). If nothing launches, install the client from Download."
+            : "Opened Live City with your linked account. If nothing launches, install the client from Download.",
           "ok"
         );
       });

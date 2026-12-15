@@ -11,11 +11,11 @@
   <main class="portal-main" style="max-width:32rem;margin:4rem auto;padding:1.5rem">
     <p class="kicker">Live City</p>
     <h1>Play</h1>
-    <p id="status" class="status" role="status">Preparing handoff…</p>
-    <p class="lead">Signs you into the Windows client with a one-time code. Stay signed in on <a href="/social/">Live City Social</a> first.</p>
-    <p><a class="btn btn-ghost" href="/social/#games">Back to Social</a></p>
+    <p id="status" class="status" role="status">Opening Live City…</p>
+    <p class="lead">No sign-in required to play. If you already linked TikTok on <a href="/social/">Live City Social</a>, we attach your account; otherwise you launch as a guest.</p>
+    <p><a class="btn btn-ghost" href="/launcher/">Download client</a> · <a class="btn btn-ghost" href="/social/#games">Social</a></p>
   </main>
-  <script src="/js/launcher-auth.js"></script>
+  <script src="/js/launcher-auth.js?v=20261215play2"></script>
   <script>
     (async function () {
       const el = document.getElementById("status");
@@ -26,12 +26,17 @@
       try {
         const r = await CosAuth.playLiveCity();
         if (!r.ok) {
-          say(r.reason || "Handoff failed.", "err");
+          say(r.reason || "Could not open Live City.", "err");
           return;
         }
-        say("Opening Live City…", "ok");
+        say(
+          r.guest
+            ? "Opening Live City as guest. If nothing launches, install the Windows client from Download."
+            : "Opening Live City with your linked account…",
+          "ok"
+        );
       } catch (e) {
-        say("Handoff failed.", "err");
+        say("Could not open Live City. Try the Download portal.", "err");
       }
     })();
   </script>

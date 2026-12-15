@@ -276,11 +276,11 @@
     }
   }
 
-  /** Mint a one-time city handoff code (POST /handoff/start). TikTok sandbox session required. */
+  /** Mint a one-time city handoff code (POST /handoff/start). Optional — play does not require sign-in. */
   async function startGameHandoff() {
     const session = await verifiedSession();
     if (!session || !(session.provider === "tiktok" || session.links?.tiktok)) {
-      return { ok: false, reason: "Sign in with TikTok on Live City Social first." };
+      return { ok: false, reason: "no_session" };
     }
     try {
       const cfg = await loadConfig();
@@ -291,26 +291,36 @@
       return { ok: true, code: data.code };
     } catch (e) {
       const code = e && e.code;
-      if (code === "session") return { ok: false, reason: "TikTok session expired. Sign in again." };
+      if (code === "session") return { ok: false, reason: "TikTok session expired. Sign in again on Social to link, or play as guest." };
       if (code === "city" || code === "city_unset")
         return { ok: false, reason: "City session issuer is offline (CITY_ISSUE_* on auth host)." };
-      return { ok: false, reason: "Could not start game handoff." };
+      return { ok: false, reason: "Could not start linked handoff — opening as guest." };
     }
   }
 
-  /** Open the Windows client via custom scheme with the one-time code. */
+  /** Open the Windows client via custom scheme. Code is optional (guest play). */
   function openGameWithCode(code) {
-    if (!code) return false;
-    location.href = "crimeonstream://play?code=" + encodeURIComponent(String(code));
+    if (code) {
+      location.href = "crimeonstream://play?code=" + encodeURIComponent(String(code));
+    } else {
+      location.href = "crimeonstream://play";
+    }
     return true;
   }
 
-  /** Mint + open. Used by Social / launcher play bridge. */
+  /**
+   * Open Live City. Sign-in is optional: with TikTok linked we mint a handoff code;
+   * without it we still launch the client as guest.
+   */
   async function playLiveCity() {
     const r = await startGameHandoff();
-    if (!r.ok) return r;
-    openGameWithCode(r.code);
-    return { ok: true, code: r.code };
+    if (r.ok && r.code) {
+      openGameWithCode(r.code);
+      return { ok: true, code: r.code, guest: false };
+    }
+    // Guest / no Social session — play anyway.
+    openGameWithCode(null);
+    return { ok: true, guest: true, note: r.reason && r.reason !== "no_session" ? r.reason : null };
   }
 
   async function startTikTok(cfg, mode) {
