@@ -2,7 +2,7 @@
    Never strips Terms/Privacy/footers. Never touches AdSense. */
 (function () {
   var LINKS = [
-    { name: "Discord", icon: "discord", url: "https://discord.gg/CST65ZJvdr" },
+    { name: "Discord", icon: "discord", url: "https://discord.gg/QkF5skdBkn" },
     { name: "YouTube", icon: "youtube", url: "https://www.youtube.com/@MalfunctionLabs" },
     { name: "Twitch", icon: "twitch", url: "https://www.twitch.tv/controversyxtra" },
     { name: "X", icon: "x", url: "https://x.com/ControversyXtra" },
