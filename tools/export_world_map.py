@@ -27,6 +27,9 @@ DEFAULT_KEYS = Path(r"Z:\Crime on Stream\world\design\v1\Key_Locations.csv")
 DEFAULT_FACILITIES = Path(r"Z:\Crime on Stream\world\design\v1\DayZero_Facilities.json")
 # Team 3 / mapFeed drop — each write republishes via watch_export_world_map.ps1
 DEFAULT_FEED = Path(r"Z:\Crime on Stream\world\map-feed\live.json")
+# The game's own exported map (livemap_sync copies it here): where things really are in the built world.
+# Its positions win over the design CSV / facilities file for any id both have (G01 moved to Chatfield, 2026-12-15).
+DEFAULT_LIVE = WEB / "media" / "livemap" / "map_data.json"
 OUT = WEB / "map"
 MEDIA = WEB / "media"
 # America/Denver standard offset for stamp labels (export machine is local Denver).
@@ -266,6 +269,34 @@ def load_feed(path: Path):
     }
 
 
+def load_live_positions(path: Path):
+    """id -> (x, z) from the game's map_data.json features; {} when missing or unreadable."""
+    if not path or not path.exists():
+        return {}
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    out = {}
+    for f in raw.get("features") or [] if isinstance(raw, dict) else []:
+        try:
+            out[f["id"]] = (round(float(f["x"]), 1), round(float(f["z"]), 1))
+        except (KeyError, TypeError, ValueError):
+            continue
+    return out
+
+
+def apply_live_positions(items, live):
+    """Move every item whose id the live game map knows to the game's position. Returns the ids moved."""
+    moved = []
+    for item in items:
+        pos = live.get(item.get("id"))
+        if pos and (item.get("x"), item.get("z")) != pos:
+            item["x"], item["z"] = pos
+            moved.append(item["id"])
+    return moved
+
+
 def merge_by_id(base, overlay):
     """Overlay wins on matching id; base fills gaps."""
     by = {item["id"]: dict(item) for item in base if item.get("id")}
@@ -284,6 +315,7 @@ def main():
     ap.add_argument("--keys", type=Path, default=DEFAULT_KEYS)
     ap.add_argument("--facilities", type=Path, default=DEFAULT_FACILITIES)
     ap.add_argument("--feed", type=Path, default=DEFAULT_FEED)
+    ap.add_argument("--live", type=Path, default=DEFAULT_LIVE, help="Game map_data.json; its positions win")
     ap.add_argument("--rev", default=None, help="Map pack revision id (default: timestamped)")
     ap.add_argument("--parcels", type=Path, default=None, help="Optional parcels JSON array")
     ap.add_argument("--out", type=Path, default=OUT)
@@ -330,6 +362,10 @@ def main():
     locations = merge_by_id(load_key_locations(args.keys), feed["locations"])
     facilities = merge_by_id(load_facilities(args.facilities), feed["facilities"])
     changes = feed["changes"]
+    live = load_live_positions(args.live)
+    moved = apply_live_positions(locations, live) + apply_live_positions(facilities, live)
+    if moved:
+        print("moved to live game positions:", ", ".join(sorted(set(moved))))
 
     layers = build_layers(data["features"])
     layers["locations"] = locations
