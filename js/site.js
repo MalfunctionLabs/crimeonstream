@@ -1,7 +1,8 @@
 (function () {
   const ADSENSE_CLIENT = "ca-pub-7273535826340846";
   const path = (location.pathname.replace(/\/+$/, "") || "/").toLowerCase();
-  const hideAds = path.indexOf("/ml-cos/") === 0;
+  // No ads on hidden overlays or on utility screens without site content (sign-in return, in-launcher play screen): AdSense policy.
+  const hideAds = path.indexOf("/ml-cos/") === 0 || path === "/launcher/play" || path === "/launcher/callback";
 
   document.querySelectorAll(".nav a").forEach((a) => {
     const href = (a.getAttribute("href") || "").replace(/\/+$/, "") || "/";
@@ -41,6 +42,15 @@
         foot.append(privacy);
       }
     }
+    // About / Contact / FAQ on every public footer (AdSense reviewers look for them)
+    [["/about/", "About"], ["/contact/", "Contact"], ["/faq/", "FAQ"]].forEach(([href, text]) => {
+      if (foot.querySelector('a[href="' + href + '"]')) return;
+      foot.append(document.createTextNode(" · "));
+      const a = document.createElement("a");
+      a.href = href;
+      a.textContent = text;
+      foot.append(a);
+    });
     foot.dataset.legal = "1";
   });
 

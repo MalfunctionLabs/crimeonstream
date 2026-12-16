@@ -1,14 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://crimeonstream.live/</loc></url>
-  <url><loc>https://crimeonstream.live/play/</loc></url>
-  <url><loc>https://crimeonstream.live/map/</loc></url>
-  <url><loc>https://crimeonstream.live/submit/</loc></url>
-  <url><loc>https://crimeonstream.live/city-desk/</loc></url>
-  <url><loc>https://crimeonstream.live/donate/</loc></url>
-  <url><loc>https://crimeonstream.live/credits/</loc></url>
-  <url><loc>https://crimeonstream.live/updates/</loc></url>
-  <url><loc>https://crimeonstream.live/launcher/</loc></url>
-  <url><loc>https://crimeonstream.live/terms/</loc></url>
-  <url><loc>https://crimeonstream.live/privacy/</loc></url>
+  <url><loc>https://crimeonstream.live/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://crimeonstream.live/about/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://crimeonstream.live/play/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://crimeonstream.live/faq/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://crimeonstream.live/launcher/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://crimeonstream.live/map/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://crimeonstream.live/map/live/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://crimeonstream.live/name/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://crimeonstream.live/submit/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://crimeonstream.live/city-desk/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://crimeonstream.live/updates/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://crimeonstream.live/credits/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://crimeonstream.live/donate/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://crimeonstream.live/social/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://crimeonstream.live/contact/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://crimeonstream.live/terms/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://crimeonstream.live/privacy/</loc><lastmod>2026-12-15</lastmod></url>
 </urlset>
