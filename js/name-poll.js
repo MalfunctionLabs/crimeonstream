@@ -3,7 +3,7 @@
    The schedule in /name/poll.json is the page's source of truth: voting is only offered when the schedule says
    open AND the poll server says open, so a server still carrying old dates can never show "closed" or open early. */
 (function () {
-  const API_BASE = "https://cos-name-poll.swanky-sauroposeidon.workers.dev/api/poll";
+  const API_BASE = "https://cos-name-poll.cos-name-poll.workers.dev/api/poll";
   const OPEN_FALLBACK = "2026-12-19T00:00:00-07:00";
   const CLOSE_FALLBACK = "2026-12-25T23:59:00-07:00";
   let schedule = { opensAt: OPEN_FALLBACK, closesAt: CLOSE_FALLBACK };
