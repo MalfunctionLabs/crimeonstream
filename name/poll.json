@@ -3,8 +3,8 @@
   "id": "world-name-2026-12",
   "title": "Name Our World",
   "game": "Crime on Stream: Live City",
-  "opensAt": "2026-12-14T19:00:00-07:00",
-  "closesAt": "2026-12-19T23:59:00-07:00",
+  "opensAt": "2026-12-19T00:00:00-07:00",
+  "closesAt": "2026-12-25T23:59:00-07:00",
   "timezone": "America/Denver",
   "rules": {
     "oneVotePerAccount": true,
@@ -14,14 +14,44 @@
     "tieBreak": "most votes; exact tie → name that reached its final count first (vote change timestamps)"
   },
   "candidates": [
-    { "id": "san-veyra", "label": "San Veyra", "source": "studio", "eligible": true },
-    { "id": "redhaven", "label": "Redhaven", "source": "studio", "eligible": true },
-    { "id": "calder-bay", "label": "Calder Bay", "source": "studio", "eligible": true },
-    { "id": "sierra-vale", "label": "Sierra Vale", "source": "studio", "eligible": true },
-    { "id": "blackridge", "label": "Blackridge", "source": "studio", "eligible": true },
-    { "id": "grand-meridian", "label": "Grand Meridian", "source": "studio", "eligible": true }
+    {
+      "id": "san-veyra",
+      "label": "San Veyra",
+      "source": "studio",
+      "eligible": true
+    },
+    {
+      "id": "redhaven",
+      "label": "Redhaven",
+      "source": "studio",
+      "eligible": true
+    },
+    {
+      "id": "calder-bay",
+      "label": "Calder Bay",
+      "source": "studio",
+      "eligible": true
+    },
+    {
+      "id": "sierra-vale",
+      "label": "Sierra Vale",
+      "source": "studio",
+      "eligible": true
+    },
+    {
+      "id": "blackridge",
+      "label": "Blackridge",
+      "source": "studio",
+      "eligible": true
+    },
+    {
+      "id": "grand-meridian",
+      "label": "Grand Meridian",
+      "source": "studio",
+      "eligible": true
+    }
   ],
   "submissions": [],
   "votes": {},
-  "note": "Closes Fri Dec 19 2026 11:59 PM America/Denver (UserSubmit). Tallies + per-vote timestamps; one changeable vote per signed-in account."
+  "note": "Opens Fri Dec 19 2026 12:00 AM, runs 7 days, closes Thu Dec 25 2026 11:59 PM America/Denver (UserSubmit 2026-12-16). One changeable vote per signed-in account."
 }
