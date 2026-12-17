@@ -6,7 +6,7 @@
   "data": "map_data.json",
   "image_url": "https://crimeonstream.live/media/livemap/world_overview_2k.png",
   "data_url": "https://crimeonstream.live/media/livemap/map_data.json",
-  "model": "world_overview_20261217T133113Z-3e5f18e.glb",
+  "model": "world_overview.glb",
   "vscale": 1.5,
-  "model_url": "https://crimeonstream.live/media/livemap/world_overview_20261217T133113Z-3e5f18e.glb"
+  "model_url": "https://crimeonstream.live/media/livemap/world_overview.glb?rev=20261217T133113Z-3e5f18e"
 }
