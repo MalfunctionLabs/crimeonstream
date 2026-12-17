@@ -18,6 +18,9 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Chakra+Petch:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="/css/site.css?v=20261214c">
 <link rel="stylesheet" href="/css/social.css?v=20261214club20">
+<style>.mast-entering{display:none;margin:18px 0 0;font-weight:600;letter-spacing:.02em;opacity:.85}html.cos-entering #signedOut{display:none}html.cos-entering .mast-entering{display:block}</style>
+<script>/* Back from a sign-in (TikTok etc.): show "Signing you in…" instead of flashing the sign-in buttons while the session is checked. */
+if (/[?&]enter=1\b/.test(location.search) || /[#&](access_token|error)=/.test(location.hash) || /[?&]code=/.test(location.search)) { document.documentElement.classList.add("cos-entering"); setTimeout(function () { document.documentElement.classList.remove("cos-entering"); }, 12000); }</script>
 </head>
 <body class="page social-page is-signed-out" data-no-socialbar>
   <header class="topbar">
@@ -70,6 +73,7 @@
         <p class="social-status" id="status" role="status"></p>
         <p class="mast-auth-note">One ID for Live City Social. Need the Windows client? <a href="/launcher/">Download portal</a></p>
       </div>
+      <p class="mast-entering" role="status">Signing you in…</p>
     </div>
   </section>
 
@@ -248,7 +252,7 @@
 
 <script src="/js/launcher-auth.js?v=20261215play2"></script>
 <script src="/js/cos-socials.js?v=20261214club20"></script>
-<script src="/js/social.js?v=20261215play2"></script>
+<script src="/js/social.js?v=20261216enter1"></script>
 <script src="/js/site.js?v=20261215ads"></script>
 <script>
   document.querySelectorAll(".social-ad-foot .adsbygoogle:not([data-ads-filled])").forEach(function (el) {

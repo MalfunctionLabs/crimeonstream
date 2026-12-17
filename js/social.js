@@ -190,6 +190,7 @@
   }
 
   function showSignedIn(next) {
+    document.documentElement.classList.remove("cos-entering");
     session = next;
     els.signedOut.hidden = true;
     els.signedIn.hidden = false;
@@ -210,6 +211,7 @@
   }
 
   function showSignedOut() {
+    document.documentElement.classList.remove("cos-entering");
     session = null;
     els.signedIn.hidden = true;
     els.signedOut.hidden = false;
