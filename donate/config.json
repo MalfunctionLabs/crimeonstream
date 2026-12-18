@@ -2,16 +2,16 @@
   "schema": 2,
   "enabled": true,
   "title": "Keep the lights on",
-  "blurb": "Live City stays live because the build box, stream, and site stay online. Chip in any amount to keep the lights on — no goal meter, no public total.",
-  "goalLabel": "Any amount helps keep Live City online.",
+  "blurb": "Live City stays live because the build box, stream, and site stay online. Every donation of $5 or more also gets an in-game memorial in Chatfield's cemetery. No goal meter, no public total.",
+  "goalLabel": "$5 or more gets you an in-game memorial in Chatfield's cemetery.",
   "goalUsd": 0,
   "raisedUsd": null,
   "showProgress": false,
   "currency": "USD",
-  "stripePaymentLink": "https://donate.stripe.com/test_3cIaEZdbl7Wj61g3KUcbC00",
-  "stripePaymentLinkId": "plink_1UmRnsPLglpKriOHS5KtzK7J",
-  "stripeMode": "test",
+  "stripePaymentLink": "https://buy.stripe.com/bJeaEWekf1YfaWX5zofQI01",
+  "stripePaymentLinkId": "",
+  "stripeMode": "live",
   "kofiUrl": "https://ko-fi.com/crimeonstreamlivecity",
   "paypalUrl": "",
-  "thanksNote": "Thank you. Donations go to Malfunction Labs for Crime on Stream production — keeping servers, stream, and builds online. Not pay-to-win."
+  "thanksNote": "Thank you. Donations go to Malfunction Labs for Crime on Stream production — keeping servers, stream, and builds online. Your memorial is cosmetic only. Not pay-to-win."
 }
