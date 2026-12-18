@@ -3,7 +3,7 @@
   "enabled": true,
   "title": "Keep the lights on",
   "blurb": "Live City stays live because the build box, stream, and site stay online. Every donation of $5 or more also gets an in-game memorial in Chatfield's cemetery. No goal meter, no public total.",
-  "goalLabel": "$5 or more gets you an in-game memorial in Chatfield's cemetery.",
+  "goalLabel": "$5 or more = your name on a headstone in Chatfield's cemetery.",
   "goalUsd": 0,
   "raisedUsd": null,
   "showProgress": false,
