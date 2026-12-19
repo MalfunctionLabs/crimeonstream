@@ -476,15 +476,9 @@
     }
   }
 
-  // The form !build reads at the end of a message (server/src/mapSquare.js): 2 km square, then a
-  // keypad digit for the third of it (7 8 9 north, 1 2 3 south).
+  // The form !build reads at the end of a message: exact metres, X then Z (server, a2cc6b2).
   function chatSpot(x, z) {
-    const clamp = (v) => Math.max(0, Math.min(25999, v));
-    const cx = clamp(x), cz = clamp(z);
-    const col = Math.floor(cx / 2000), row = Math.floor(cz / 2000);
-    const kx = Math.min(2, Math.floor((cx - col * 2000) / (2000 / 3)));
-    const kz = Math.min(2, Math.floor((cz - row * 2000) / (2000 / 3)));
-    return "at " + "ABCDEFGHIJKLM"[col] + (row + 1) + "." + (kz * 3 + kx + 1);
+    return "at " + Math.round(x) + "," + Math.round(z);
   }
 
   async function copyPick() {
