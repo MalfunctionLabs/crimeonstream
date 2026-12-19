@@ -14,6 +14,8 @@
   const updatedEl = document.getElementById("mapUpdated");
   const useBtn = document.getElementById("useLocation");
   const clearBtn = document.getElementById("clearPick");
+  const copyBtn = document.getElementById("copyPick");
+  const COPY_LABEL = "Copy location for chat";
   const xInput = document.getElementById("coordX");
   const zInput = document.getElementById("coordZ");
   const cellInput = document.getElementById("coordCell");
@@ -474,6 +476,28 @@
     }
   }
 
+  // The form !build reads at the end of a message (server/src/mapSquare.js): 2 km square, then a
+  // keypad digit for the third of it (7 8 9 north, 1 2 3 south).
+  function chatSpot(x, z) {
+    const clamp = (v) => Math.max(0, Math.min(25999, v));
+    const cx = clamp(x), cz = clamp(z);
+    const col = Math.floor(cx / 2000), row = Math.floor(cz / 2000);
+    const kx = Math.min(2, Math.floor((cx - col * 2000) / (2000 / 3)));
+    const kz = Math.min(2, Math.floor((cz - row * 2000) / (2000 / 3)));
+    return "at " + "ABCDEFGHIJKLM"[col] + (row + 1) + "." + (kz * 3 + kx + 1);
+  }
+
+  async function copyPick() {
+    if (!pick) return;
+    const text = chatSpot(pick.x, pick.z);
+    try {
+      await navigator.clipboard.writeText(text);
+      copyBtn.textContent = "Copied: " + text;
+    } catch (e) {
+      copyBtn.textContent = "Copy blocked, type: " + text;
+    }
+  }
+
   function setPick(x, z) {
     x = Math.round(Math.max(0, Math.min(frame.w, x)));
     z = Math.round(Math.max(0, Math.min(frame.h, z)));
@@ -501,6 +525,11 @@
     if (xInput) xInput.value = String(x);
     if (zInput) zInput.value = String(z);
     if (cellInput) cellInput.value = cell;
+    if (copyBtn) {
+      copyBtn.disabled = false;
+      // The 30 s refresh re-places the same pin: keep "Copied" showing for it.
+      if (copyBtn.textContent.indexOf(chatSpot(x, z)) < 0) copyBtn.textContent = COPY_LABEL;
+    }
     if (useBtn) {
       useBtn.removeAttribute("aria-disabled");
       useBtn.href =
@@ -521,6 +550,10 @@
     if (xInput) xInput.value = "";
     if (zInput) zInput.value = "";
     if (cellInput) cellInput.value = "";
+    if (copyBtn) {
+      copyBtn.disabled = true;
+      copyBtn.textContent = COPY_LABEL;
+    }
     if (useBtn) {
       useBtn.setAttribute("aria-disabled", "true");
       useBtn.removeAttribute("href");
@@ -691,6 +724,7 @@
     else setPick(w.x, w.z);
   });
 
+  if (copyBtn) copyBtn.addEventListener("click", copyPick);
   if (clearBtn) clearBtn.addEventListener("click", clearPick);
   if (resetZoom) resetZoom.addEventListener("click", resetCam);
   if (resetZoomDraw) resetZoomDraw.addEventListener("click", resetCam);
@@ -778,7 +812,7 @@
 
   refresh().then(() => {
     setMode(mode);
-    if (Number.isFinite(qx) && Number.isFinite(qz) && mode === "pin") setPick(qx, qz);
+    if (params.has("x") && params.has("z") && Number.isFinite(qx) && Number.isFinite(qz) && mode === "pin") setPick(qx, qz);
   });
   refreshBuilds();
   setInterval(() => {
