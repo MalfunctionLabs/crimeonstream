@@ -3,4 +3,6 @@
 media/livemap/*.png
 # Stable 2k plate must ship on Pages (live map basemap)
 !media/livemap/world_overview_2k.png
+# 3D models are served from R2 (updates.malfunctionlabs.com/cos/livemap), not Pages (~1 GB cap)
+media/livemap/*.glb
 
