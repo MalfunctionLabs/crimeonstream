@@ -5,11 +5,11 @@
   "streamUrl": "",
   "download": {
     "platform": "Windows 10/11 · 64-bit",
-    "label": "Day Zero smoke",
-    "sizeLabel": "~920 MB",
+    "label": "Live City 1.7.1",
+    "sizeLabel": "27 MB launcher, installs the 6.2 GB game",
     "cta": "Download for Windows",
-    "windowsUrl": "",
-    "note": "Windows client only — browser is the download + account portal."
+    "windowsUrl": "https://updates.malfunctionlabs.com/cos/client/files/COS%20Launcher.exe",
+    "note": "Run COS Launcher.exe: it installs Live City and keeps it updated. Windows may say “unknown publisher”: click More info, then Run anyway."
   },
   "auth": {
     "googleClientId": "34661318893-o0avnofmp2orqu15mr17qubo2qpgefi3.apps.googleusercontent.com",
