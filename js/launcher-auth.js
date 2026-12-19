@@ -324,7 +324,6 @@
   }
 
   async function startTikTok(cfg, mode) {
-    if (!sandboxEnabled()) return {ok:false, reason:"TikTok testing is limited to sandbox users."};
     try {
       clearTikTokTokens();
       const {clientKey, state, flow} = await tikPost("start", {}, cfg);
@@ -341,7 +340,7 @@
       location.href = u.toString();
       return { ok: true };
     } catch {
-      return {ok:false, reason:"TikTok sandbox sign-in is offline."};
+      return {ok:false, reason:"TikTok sign-in is offline right now. Try again soon, or play as a guest."};
     }
   }
 
@@ -536,7 +535,8 @@
       youtube: !!a.googleClientId,
       discord: !!a.discordClientId,
       twitch: !!a.twitchClientId,
-      tiktok: sandboxEnabled(),
+      // TikTok production approved (UserSubmit 2026-12-19); ?tiktokSandbox=1 still picks a test auth host.
+      tiktok: true,
       email: !!a.emailEndpoint,
     };
   }
