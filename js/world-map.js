@@ -2,7 +2,7 @@
 (function () {
   const META_URL = "/map/world-map.meta.json";
   const FALLBACK_MAP = "/map/world-map.json";
-  const POLL_MS = 45000;
+  const POLL_MS = 30000;
   const MIN_POINTS = 2;
   const MIN_CAM = 800; // metres across at max zoom
 
@@ -82,6 +82,7 @@
     const zoom = frame.w / cam.w;
     svg.style.setProperty("--map-zoom", String(zoom));
     updateScaleBar();
+    renderBuilds();
   }
 
   function resetCam() {
@@ -210,28 +211,38 @@
       best >= 1000 ? best / 1000 + " km" : best + " m";
   }
 
-  function marker(x, z, cls, label) {
-    const p = worldToSvg(x, z);
-    return (
-      '<g class="mk ' +
-      esc(cls) +
-      '">' +
-      '<circle cx="' +
-      p.sx +
-      '" cy="' +
-      p.sy +
-      '" r="90" />' +
-      (label
-        ? '<text x="' +
-          (p.sx + 120) +
-          '" y="' +
-          (p.sy + 40) +
-          '">' +
-          esc(label) +
-          "</text>"
-        : "") +
-      "</g>"
-    );
+  let builds = [];
+  let buildsOk = null;
+
+  function renderBuilds() {
+    const g = document.getElementById("layerChanges");
+    if (!g) return;
+    const unit = cam.w / Math.max(1, svg.clientWidth || 600); // map metres per screen pixel
+    g.innerHTML = builds
+      .map((b) => {
+        const p = worldToSvg(b.x, b.z);
+        return (
+          '<circle class="build-dot ' + (b.state === "waiting" ? "waiting" : "") +
+          '" cx="' + p.sx + '" cy="' + p.sy + '" r="' + (unit * 5) +
+          '" stroke-width="' + (unit * 1.5) + '"><title>' + esc(b.label) + "</title></circle>"
+        );
+      })
+      .join("");
+  }
+
+  async function refreshBuilds() {
+    try {
+      builds = await window.CosBuilds.load();
+      buildsOk = true;
+    } catch (e) {
+      buildsOk = false; // keep the last builds we saw
+    }
+    renderBuilds();
+    if (updatedEl) {
+      updatedEl.textContent = buildsOk
+        ? builds.length + " chat builds · checked " + new Date().toLocaleTimeString()
+        : "city server offline, builds not current · checked " + new Date().toLocaleTimeString();
+    }
   }
 
   function renderDraft() {
@@ -438,80 +449,8 @@
     const rows = (data.cells && data.cells.rows) || 13;
     renderGrid(document.getElementById("layerGrid"), cellM, cols, rows);
 
-    document.getElementById("layerMarks").innerHTML = data.center
-      ? marker(data.center.x, data.center.z, "center", "CENTER")
-      : "";
-
-    document.getElementById("layerParcels").innerHTML = (data.parcels || [])
-      .map((p) => {
-        if (p.ring) {
-          return (
-            '<polygon class="parcel" points="' + polyPoints(p.ring) + '" />'
-          );
-        }
-        if (p.x != null && p.z != null) {
-          return marker(p.x, p.z, "parcel-pt", p.id || p.label || "lot");
-        }
-        return "";
-      })
-      .join("");
-
-    const layers = data.layers || {};
-    const locG = document.getElementById("layerLocations");
-    if (locG) {
-      locG.innerHTML = (layers.locations || [])
-        .map((p) =>
-          p.x != null && p.z != null
-            ? marker(p.x, p.z, "loc", p.id || p.name || "")
-            : ""
-        )
-        .join("");
-    }
-    const facG = document.getElementById("layerFacilities");
-    if (facG) {
-      facG.innerHTML = (layers.facilities || [])
-        .map((p) =>
-          p.x != null && p.z != null
-            ? marker(
-                p.x,
-                p.z,
-                "facility " + esc(p.kind || "facility"),
-                p.id || p.name || ""
-              )
-            : ""
-        )
-        .join("");
-    }
-    const chG = document.getElementById("layerChanges");
-    if (chG) {
-      chG.innerHTML = (layers.changes || [])
-        .map((p) =>
-          p.x != null && p.z != null
-            ? marker(
-                p.x,
-                p.z,
-                "change " + esc(p.kind || "change"),
-                p.label || p.id || p.name || ""
-              )
-            : ""
-        )
-        .join("");
-    }
-
     const pickG = document.getElementById("layerPick");
     if (pickG && !pick) pickG.innerHTML = "";
-    if (revEl) revEl.textContent = data.rev;
-    if (updatedEl) {
-      try {
-        const d = new Date(data.updated);
-        updatedEl.textContent =
-          d.toLocaleString("en-US", { timeZone: "America/Denver" }) +
-          " America/Denver";
-      } catch (_) {
-        updatedEl.textContent = data.updated || "";
-      }
-    }
-
     fillTargets();
     renderOfficialRoads();
     if (mode === "draw") {
@@ -815,7 +754,10 @@
   async function refresh() {
     try {
       const meta = await loadMap(META_URL);
-      if (meta.rev && meta.rev === lastRev && pack) return;
+      if (meta.rev && meta.rev === lastRev && pack) {
+        await preferLiveBasemap();
+        return;
+      }
       renderPack(await loadMap(meta.url || FALLBACK_MAP));
     } catch (e) {
       if (!pack) {
@@ -838,7 +780,15 @@
     setMode(mode);
     if (Number.isFinite(qx) && Number.isFinite(qz) && mode === "pin") setPick(qx, qz);
   });
-  if (window.LiveStudio && LiveStudio.poll) LiveStudio.poll(refresh, POLL_MS);
-  else setInterval(refresh, POLL_MS);
+  refreshBuilds();
+  setInterval(() => {
+    refresh();
+    refreshBuilds();
+  }, POLL_MS);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState !== "visible") return;
+    refresh();
+    refreshBuilds();
+  });
   window.addEventListener("resize", updateScaleBar);
 })();

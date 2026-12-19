@@ -836,3 +836,6 @@ a.btn[aria-disabled="true"] {
     width: min(1480px, calc(100% - 96px));
   }
 }
+
+.world-map .build-dot { fill: #ff6b5a; stroke: #0a0c10 }
+.world-map .build-dot.waiting { fill: #fff }

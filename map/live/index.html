@@ -78,6 +78,7 @@
 
   <script src="/js/site.js?v=20261215ads"></script>
   <script src="/js/leaflet/leaflet.js"></script>
+  <script src="/js/live-builds.js?v=20261219a"></script>
   <script src="/js/live-map.js?v=20261215plate2"></script>
   <script>
     /* Plain watchdog: module import failure or blank 3D → 2D within 8 s */
@@ -88,7 +89,7 @@
       function show2d(why) {
         if (done || !el || !window.LiveMap) return;
         done = true;
-        window.__coslivemap-fbc5ebcdFallback = true;
+        window.__cosLiveMap3dFallback = true;
         el.innerHTML = "";
         window.LiveMap.mount(el, opts);
         var note = document.createElement("div");
@@ -114,7 +115,7 @@
         var now = Date.now();
         if (document.visibilityState === "visible") visibleMs += now - last;
         last = now;
-        if (window.__coslivemap-fbc5ebcdReady || window.__coslivemap-fbc5ebcdFallback) {
+        if (window.__cosLiveMap3dReady || window.__cosLiveMap3dFallback) {
           clearInterval(watch);
           return;
         }
@@ -126,7 +127,7 @@
     })();
   </script>
   <script type="module">
-    import { mount } from "/js/live-map-3d.js?v=20261215fbc5ebc";
+    import { mount } from "/js/live-map-3d.js?v=20261219a";
     mount("#liveMap", { src: "/media/livemap/latest.json", classic: "/media/livemap/world_overview_2k.png" });
   </script>
 </body>

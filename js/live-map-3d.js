@@ -145,8 +145,31 @@ function mount3d(el, opts) {
   }
 
   function clearPins() {
-    pinEls.forEach((p) => p.el.remove());
-    pinEls = [];
+    pinEls = pinEls.filter((p) => {
+      if (p.build) return true;
+      p.el.remove();
+      return false;
+    });
+  }
+
+  function refreshBuilds() {
+    if (!window.CosBuilds) return;
+    window.CosBuilds.load().then((builds) => {
+      pinEls = pinEls.filter((p) => {
+        if (!p.build) return true;
+        p.el.remove();
+        return false;
+      });
+      builds.forEach((b) => {
+        const d = document.createElement("div");
+        d.title = b.label;
+        d.style.cssText =
+          "position:absolute;pointer-events:auto;transform:translate(-50%,-50%);width:8px;height:8px;border-radius:50%;border:1px solid #0a0c10;background:" +
+          (b.state === "waiting" ? "#fff" : "#ff6b5a");
+        pinLayer.appendChild(d);
+        pinEls.push({ el: d, f: { x: b.x, y: 0, z: b.z }, build: true });
+      });
+    }).catch(() => {}); // city server offline: keep the last dots
   }
 
   function rebuildPins(data) {
@@ -159,7 +182,7 @@ function mount3d(el, opts) {
       elp.style.cssText =
         "position:absolute;pointer-events:auto;transform:translate(-50%,-100%);border:0;background:transparent;cursor:pointer;padding:0";
       elp.innerHTML =
-        '<span style="display:block;width:12px;height:12px;border-radius:50%;background:#f0b228;border:2px solid #0a0c10;box-shadow:0 0 0 1px rgba(243,239,228,.35)"></span>';
+        '<span style="display:block;width:6px;height:6px;border-radius:50%;background:rgba(243,239,228,.8);border:1px solid #0a0c10"></span>';
       elp.title = (f.name || f.id) + " · " + (f.type || "");
       elp.addEventListener("click", () => {
         const t = worldToThree(f.x, f.y || 0, f.z);
@@ -221,10 +244,11 @@ function mount3d(el, opts) {
       (latest.model ? "/media/livemap/" + latest.model : "/media/livemap/world_overview.glb");
     return loadModel(model)
       .then((root) => {
+        const first = !modelRoot;
         if (modelRoot) scene.remove(modelRoot);
         modelRoot = root;
         scene.add(modelRoot);
-        frameIsland(root);
+        if (first) frameIsland(root);
         rebuildPins(data);
         currentRev = latest.rev || "";
         const when = latest.updated ? new Date(latest.updated) : null;
@@ -300,9 +324,12 @@ function mount3d(el, opts) {
     lastVisTick = performance.now();
   });
   refresh();
+  refreshBuilds();
   setInterval(() => {
-    if (!fellBack) refresh();
-  }, 60000);
+    if (fellBack) return;
+    refresh();
+    refreshBuilds();
+  }, 30000);
   animId = requestAnimationFrame(tick);
 
   // Watchdog: 8 s of *visible* time only (background tabs pause rAF)
