@@ -62,12 +62,18 @@ function mount3d(el, opts) {
   // Lighter fog so land/rock/water stay readable
   scene.fog = new THREE.FogExp2(0x1a2434, 0.000018);
 
-  const camera = new THREE.PerspectiveCamera(50, 1, 50, 80000);
+  const camera = new THREE.PerspectiveCamera(50, 1, 4, 80000);
 
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+  // log depth: lets the camera come down to street level on a 26 km island without z-fighting
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, logarithmicDepthBuffer: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setClearColor(BG, 1);
   canvasHost.appendChild(renderer.domElement);
+  // pins are clickable, but the wheel over a pin still zooms the map (it used to stop dead on a dot)
+  pinLayer.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    renderer.domElement.dispatchEvent(new WheelEvent("wheel", e));
+  }, { passive: false });
 
   const hemi = new THREE.HemisphereLight(0xe8eef8, 0x3a4558, 1.15);
   scene.add(hemi);
@@ -81,8 +87,15 @@ function mount3d(el, opts) {
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
   controls.maxPolarAngle = Math.PI * 0.48;
-  controls.minDistance = 300;
+  controls.minDistance = 40;
   controls.maxDistance = 40000;
+  // UserSubmit 2026-12-19: "you can't zoom into a certain corner, it's locked to the center".
+  // Scroll zooms toward the cursor, right-drag (or two fingers) slides over the ground, arrow keys move too.
+  controls.zoomToCursor = true;
+  controls.screenSpacePanning = false;
+  controls.keyPanSpeed = 60;
+  controls.listenToKeyEvents(window);
+  const PAD = 3000;   // the target may wander a little past the coast, never off into the void
   controls.target.set(FRAME * 0.5, 0, -FRAME * 0.5);
   // Default start: ~35° from overhead, north up (camera south of target)
   {
@@ -152,9 +165,49 @@ function mount3d(el, opts) {
     });
   }
 
+  // Chat's builds as blocks on the ground, straight from the city server, so they show up within 30 s
+  // instead of waiting for the next island model (UserSubmit 2026-12-19: "it just shows dots").
+  const buildGroup = new THREE.Group();
+  scene.add(buildGroup);
+  window.__cosLiveBuildBlocks = buildGroup;   // for checking from the console
+  const ray = new THREE.Raycaster();
+  const SIZE_M = { tiny: 10, small: 14, medium: 22, large: 34, huge: 50, massive: 70 };
+  const MAT = {
+    done: new THREE.MeshStandardMaterial({ color: 0xd9c9a3, roughness: 0.85 }),
+    roof: new THREE.MeshStandardMaterial({ color: 0x3a3f48, roughness: 0.9 }),
+    building: new THREE.MeshStandardMaterial({ color: 0xff8a3d, roughness: 0.6, transparent: true, opacity: 0.55, emissive: 0x401800 }),
+  };
+  function groundY(x, z) {
+    if (!modelRoot) return 0;
+    ray.set(new THREE.Vector3(x, 20000, -z), new THREE.Vector3(0, -1, 0));
+    const hit = ray.intersectObject(modelRoot, true)[0];
+    return hit ? hit.point.y : 0;
+  }
+  function drawBuildBlocks(builds) {
+    while (buildGroup.children.length) {
+      const m = buildGroup.children.pop();
+      if (m.geometry) m.geometry.dispose();
+    }
+    builds.forEach((b) => {
+      const gy = groundY(b.x, b.z);
+      const w = SIZE_M[b.size] || SIZE_M.medium;
+      const h = b.state === "waiting" ? 0 : b.floors * 4 * vscale;
+      // its dot sits on the roof (dots used to float at sea level, away from the hills they belong on)
+      pinEls.forEach((p) => { if (p.build && p.id === b.id) p.f.y = (gy + h) / vscale; });
+      if (b.state === "waiting") return;   // queued: just the white dot until work starts
+      const done = b.state === "finished";   // stages: building -> finished
+      const box = new THREE.Mesh(new THREE.BoxGeometry(w, h, w * 0.8),
+        done ? [MAT.done, MAT.done, MAT.roof, MAT.done, MAT.done, MAT.done] : MAT.building);
+      box.position.set(b.x, gy + h / 2, -b.z);
+      buildGroup.add(box);
+    });
+  }
+
+  let lastBuilds = [];
   function refreshBuilds() {
     if (!window.CosBuilds) return;
     window.CosBuilds.load().then((builds) => {
+      lastBuilds = builds;
       pinEls = pinEls.filter((p) => {
         if (!p.build) return true;
         p.el.remove();
@@ -167,8 +220,9 @@ function mount3d(el, opts) {
           "position:absolute;pointer-events:auto;transform:translate(-50%,-50%);width:8px;height:8px;border-radius:50%;border:1px solid #0a0c10;background:" +
           (b.state === "waiting" ? "#fff" : "#ff6b5a");
         pinLayer.appendChild(d);
-        pinEls.push({ el: d, f: { x: b.x, y: 0, z: b.z }, build: true });
+        pinEls.push({ el: d, f: { x: b.x, y: 0, z: b.z }, build: true, id: b.id });
       });
+      drawBuildBlocks(builds);
     }).catch(() => {}); // city server offline: keep the last dots
   }
 
@@ -250,6 +304,7 @@ function mount3d(el, opts) {
         scene.add(modelRoot);
         if (first) frameIsland(root);
         rebuildPins(data);
+        if (lastBuilds.length) drawBuildBlocks(lastBuilds);   // re-seat blocks on the new terrain
         currentRev = latest.rev || "";
         const when = latest.updated ? new Date(latest.updated) : null;
         setStatus(
@@ -310,8 +365,12 @@ function mount3d(el, opts) {
       visibleMs += Math.min(100, t - lastVisTick);
     }
     lastVisTick = t;
+    const tg = controls.target;
+    const cx = Math.min(FRAME + PAD, Math.max(-PAD, tg.x)) - tg.x;
+    const cz = Math.min(PAD, Math.max(-FRAME - PAD, tg.z)) - tg.z;
+    if (cx || cz) { tg.x += cx; tg.z += cz; camera.position.x += cx; camera.position.z += cz; }
     controls.update();
-    if (camera.position.y < 80) camera.position.y = 80;
+    if (camera.position.y < 25) camera.position.y = 25;
     renderer.render(scene, camera);
     projectPins();
     if (modelRoot && !firstFrame) markReady();

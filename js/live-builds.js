@@ -16,7 +16,9 @@
     return all.map((b) => {
       const at = b.x != null ? [b.x, b.z] : LOTS[b.lot_id] || TOWN;
       const kind = String((b.sheet && b.sheet.kind) || "build").replace(/_/g, " ");
-      return { id: b.build_id, x: at[0], z: at[1], state: b.state,
+      const sheet = b.sheet || {};
+      return { id: b.build_id, x: at[0], z: at[1], state: b.state, kind,
+        floors: Math.max(1, Math.min(60, Number(sheet.floors) || 1)), size: sheet.size || "medium",
         label: "#" + b.build_id + " " + kind + " · " + b.state + (b.credit ? " · by " + b.credit : "") };
     });
   }

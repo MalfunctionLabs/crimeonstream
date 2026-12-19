@@ -75,14 +75,14 @@
   <main class="live-wrap">
     <p class="kicker">05b / Live map</p>
     <h1>Live City — live feed</h1>
-    <p class="live-note">3D overview of the world (orbit / zoom). No WebGL falls back to the <a href="/map/">classic basemap</a>.</p>
+    <p class="live-note">3D overview of the world. Scroll to zoom where you point, right-drag (or arrow keys) to move, left-drag to turn. Chat builds show as blocks within 30 seconds. No WebGL falls back to the <a href="/map/">classic basemap</a>.</p>
     <div id="liveMap" class="live-map" role="region" aria-label="Live City live map"></div>
     <p class="foot" data-legal="1">© 2026 Malfunction Labs · Crime on Stream™ · <a href="/map/">Classic map</a> · <a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/faq/">FAQ</a> · <a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a></p>
   </main>
 
   <script src="/js/site.js?v=20261215ads"></script>
   <script src="/js/leaflet/leaflet.js"></script>
-  <script src="/js/live-builds.js?v=20261219a"></script>
+  <script src="/js/live-builds.js?v=20261219c"></script>
   <script src="/js/live-map.js?v=20261215plate2"></script>
   <script>
     /* Plain watchdog: module import failure or blank 3D → 2D within 8 s */
@@ -131,7 +131,7 @@
     })();
   </script>
   <script type="module">
-    import { mount } from "/js/live-map-3d.js?v=20261219a";
+    import { mount } from "/js/live-map-3d.js?v=20261219c";
     mount("#liveMap", { src: "/media/livemap/latest.json", classic: "/media/livemap/world_overview_2k.png" });
   </script>
 </body>
