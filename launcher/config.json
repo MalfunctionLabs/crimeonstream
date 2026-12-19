@@ -5,11 +5,11 @@
   "streamUrl": "",
   "download": {
     "platform": "Windows 10/11 · 64-bit",
-    "label": "Live City 1.7.1",
+    "label": "Live City 1.7.2",
     "sizeLabel": "27 MB launcher, installs the 6.2 GB game",
     "cta": "Download for Windows",
     "windowsUrl": "https://updates.malfunctionlabs.com/cos/client/files/COS%20Launcher.exe",
-    "note": "Run COS Launcher.exe: it installs Live City and keeps it updated. Windows may say “unknown publisher”: click More info, then Run anyway."
+    "note": "Run COS Launcher.exe: it installs Live City and keeps it updated. Signed by Joshua Valdez."
   },
   "auth": {
     "googleClientId": "34661318893-o0avnofmp2orqu15mr17qubo2qpgefi3.apps.googleusercontent.com",
