@@ -73,9 +73,9 @@
   /** Build vote/submit auth body from CosAuth session. */
   async function authBody() {
     const CosAuth = window.CosAuth;
-    if (!CosAuth) return { error: "Sign in on Live City Social first." };
+    if (!CosAuth) return { error: "Sign in on Crime Hub first." };
     const session = (await CosAuth.verifiedSession?.()) || CosAuth.getSession?.();
-    if (!session || session.guest) return { error: "Sign in on Live City Social to vote." };
+    if (!session || session.guest) return { error: "Sign in on Crime Hub to vote." };
 
     if (session.provider === "tiktok" || session.links?.tiktok) {
       const r = await CosAuth.mintPollToken();
@@ -96,7 +96,7 @@
     }
     return {
       error:
-        "Vote with Google, Discord, Twitch, or TikTok (TikTok needs the auth tunnel). Open Live City Social to sign in.",
+        "Vote with Google, Discord, Twitch, or TikTok (TikTok needs the auth tunnel). Open Crime Hub to sign in.",
     };
   }
 
@@ -122,7 +122,7 @@
       authNote.textContent =
         phase === "before" ? "Voting opens " + whenText(openAt) + " and runs 7 days, until " + whenText(closeAt) + "."
         : phase === "after" ? "Voting is closed. The winning name will be announced on the site and in Discord."
-        : windowOpen ? "Voting is open. Sign in with Google, Discord, Twitch or TikTok on Live City Social, then pick a name."
+        : windowOpen ? "Voting is open. Sign in with Google, Discord, Twitch or TikTok on Crime Hub, then pick a name."
         : "Voting is open, but the poll server is not answering right now. Try again in a few minutes.";
     }
 

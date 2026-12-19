@@ -1,4 +1,4 @@
-/* Download portal only — accounts live on /social/ (Live City Social). */
+/* Download portal only — accounts live on /social/ (Crime Hub). */
 (function () {
   const downloadBtn = document.getElementById("downloadBtn");
   const dlStatus = document.getElementById("dlStatus");
@@ -53,7 +53,7 @@
           String(session.displayName || "Player").replace(/[<>&]/g, (c) =>
             ({ "<": "&lt;", ">": "&gt;", "&": "&amp;" }[c])
           ) +
-          "</strong> on <a href=\"/social/\">Live City Social</a> — manage connected apps there.";
+          "</strong> on <a href=\"/social/\">Crime Hub</a> — manage connected apps there.";
       }
     } catch (_) { /* social hint optional */ }
   }

@@ -258,7 +258,7 @@
   async function mintPollToken() {
     const session = await verifiedSession();
     if (!session || !(session.provider === "tiktok" || session.links?.tiktok)) {
-      return { ok: false, reason: "Sign in with TikTok on Live City Social first." };
+      return { ok: false, reason: "Sign in with TikTok on Crime Hub first." };
     }
     try {
       const cfg = await loadConfig();
@@ -458,7 +458,7 @@
     if (!saved || !state || saved.state !== state) {
       return {
         ok: false,
-        reason: "Login state mismatch. Close extra tabs and try Google again from Live City Social.",
+        reason: "Login state mismatch. Close extra tabs and try Google again from Crime Hub.",
       };
     }
 
@@ -506,9 +506,24 @@
     return { ok: false, reason: "No login token in the callback." };
   }
 
+  const RETURN_PANEL_KEY = "cos.social.returnPanel";
+  const PANELS = ["home","friends","crew","submissions","feed","games","connected","settings"];
+  // Which Crime Hub tab to land on after a provider round trip (linking an app used to drop you on Home).
+  function returnPanel(consume) {
+    let p = null;
+    try { p = localStorage.getItem(RETURN_PANEL_KEY); if (consume) localStorage.removeItem(RETURN_PANEL_KEY); } catch (_) {}
+    return PANELS.indexOf(p) >= 0 ? p : "home";
+  }
+
   async function start(provider, opts) {
     const cfg = await loadConfig();
     const mode = (opts && opts.mode) || "signin";
+    try {
+      const here = (location.hash || "").replace(/^#/, "");
+      if (location.pathname.indexOf("/social/") === 0 && PANELS.indexOf(here) >= 0)
+        localStorage.setItem(RETURN_PANEL_KEY, here);
+      else localStorage.removeItem(RETURN_PANEL_KEY);
+    } catch (_) {}
     switch (provider) {
       case "google":
       case "youtube":
@@ -542,6 +557,7 @@
   }
 
   global.CosAuth = {
+    returnPanel,
     PROVIDERS,
     loadConfig,
     getSession,

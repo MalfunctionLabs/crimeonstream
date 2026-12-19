@@ -14,13 +14,13 @@
     <div class="launch-bg"></div>
     <div class="launch-veil"></div>
     <div class="launch-card">
-      <p class="launch-kicker">Live City Social</p>
+      <p class="launch-kicker">Crime Hub</p>
       <h1 class="launch-title">Connecting…</h1>
       <p class="status" id="status" role="status">Finishing OAuth…</p>
-      <p class="launch-foot">© 2026 Malfunction Labs · Crime on Stream™ · Live City™ · <a href="/social/">Live City Social</a> · <a href="/launcher/">Download</a> · <a href="/">City home</a> · <a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/faq/">FAQ</a> · <a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a> · <a href="mailto:support@crimeonstream.live">support</a></p>
+      <p class="launch-foot">© 2026 Malfunction Labs · Crime on Stream™ · Live City™ · <a href="/social/">Crime Hub</a> · <a href="/launcher/">Download</a> · <a href="/">City home</a> · <a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/faq/">FAQ</a> · <a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a> · <a href="mailto:support@crimeonstream.live">support</a></p>
     </div>
   </div>
-<script src="/js/launcher-auth.js?v=20261219tt"></script>
+<script src="/js/launcher-auth.js?v=20261219hub"></script>
 <script>
 (async function () {
   const status = document.getElementById("status");
@@ -30,15 +30,15 @@
       const session = result.session || CosAuth.getSession();
       if (session) CosAuth.markSocialEnter(session);
       status.className = "status ok";
-      status.textContent = "Connected. Opening Live City Social…";
-      location.replace("/social/?enter=1#home");
+      status.textContent = "Connected. Opening Crime Hub…";
+      location.replace("/social/?enter=1#" + CosAuth.returnPanel(false));
       return;
     }
     status.className = "status err";
     status.textContent = (result && result.reason) || "Connection failed.";
   } catch (e) {
     status.className = "status err";
-    status.textContent = "Connection failed. Try again from Live City Social.";
+    status.textContent = "Connection failed. Try again from Crime Hub.";
   }
 })();
 </script>

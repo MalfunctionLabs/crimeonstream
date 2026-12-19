@@ -1,4 +1,4 @@
-/* Live City Social — club hub on site chrome */
+/* Crime Hub — club hub on site chrome */
 (function () {
   const FRIENDS_KEY = "cos.social.friends.v1";
   const SETTINGS_KEY = "cos.social.settings.v1";
@@ -85,7 +85,7 @@
     const meta =
       (session.provider || "account") +
       (session.guest ? " · guest" : "") +
-      " · Live City Social";
+      " · Crime Hub";
     // Hub identity lives in the profile strip — landing mast is hidden when signed in
     if (els.homeName) els.homeName.textContent = name;
     if (els.homeBlurb) els.homeBlurb.textContent = meta;
@@ -269,7 +269,7 @@
       setStatus(els.status, justAuthed.reason, "err");
     if (next) {
       if (q.has("enter") || h.includes("access_token") || q.has("code"))
-        history.replaceState(null, "", "/social/#home");
+        history.replaceState(null, "", "/social/#" + CosAuth.returnPanel(true));
       showSignedIn(next);
     } else {
       showSignedOut();
