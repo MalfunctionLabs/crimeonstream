@@ -86,10 +86,10 @@
       const active = r.active_char || (profile && profile.active_char);
       ul.innerHTML = list.length ? list.map((c) =>
         '<li><span class="mug">' + esc(c.mugshot_no || c.slot) + '</span> <strong>' + esc(c.name) + '</strong>' +
+        (c.look && c.look.archetype ? ' <span class="quiet">' + esc(c.look.archetype) + '</span>' : '') +
         (c.char_id === active ? ' <em>playing</em>' : ' <button type="button" class="btn-slim" data-sel="' + esc(c.char_id) + '">Play as</button>') +
         ' <button type="button" class="btn-slim danger" data-del="' + esc(c.char_id) + '">Delete</button></li>').join("")
-        : '<li class="quiet">No characters yet.</li>';
-      $("charForm").hidden = list.length >= 5;
+        : '<li class="quiet">No characters yet. Make one in Live City and it shows up here.</li>';
     } catch (_) { ul.innerHTML = '<li class="quiet">Characters are offline right now.</li>'; }
   }
   async function loadFriends() {
@@ -138,10 +138,6 @@
     });
     $("profCopy").addEventListener("click", () => {
       if (profile && profile.friend_code && navigator.clipboard) navigator.clipboard.writeText(profile.friend_code).then(() => say("Friend code copied.", "ok"), () => {});
-    });
-    $("charForm").addEventListener("submit", (ev) => {
-      ev.preventDefault(); const v = $("charName").value.trim(); if (!v) return;
-      act("/characters/create", { name: v, look: {} }, () => { $("charName").value = ""; loadChars(); });
     });
     $("charList").addEventListener("click", (ev) => {
       const b = ev.target.closest("button"); if (!b) return;
