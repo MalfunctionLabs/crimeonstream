@@ -254,6 +254,31 @@
     }
   }
 
+  // A sign-in-server session for any platform (UserSubmit 2026-12-19: all four sign-ins count for the game).
+  // TikTok makes one at sign-in. Twitch, Discord and Google hand their token to /verify, which checks it with the
+  // platform (issued to our app, to whom) and makes the same kind of session. Returns true when one is held.
+  const VERIFIABLE = { twitch: 1, discord: 1, google: 1 };
+  async function serverSession() {
+    const s = getSession();
+    if (!s) return false;
+    if (s.provider === "tiktok" || (s.links && s.links.tiktok)) {
+      const v = await verifiedSession();
+      return !!(v && (v.provider === "tiktok" || (v.links && v.links.tiktok)));
+    }
+    if (!VERIFIABLE[s.provider] || !s.accessToken) return false;
+    const cfg = await loadConfig();
+    if (sessionStorage.getItem(TIKTOK_SESSION_KEY)) {
+      try { await tikPost("session", {}, cfg); return true; } catch (_) { sessionStorage.removeItem(TIKTOK_SESSION_KEY); }
+    }
+    try {
+      const data = await tikPost("verify", { provider: s.provider, token: s.accessToken }, cfg);
+      if (!data || !data.session) return false;
+      sessionStorage.setItem(TIKTOK_SESSION_KEY, data.session);
+      sessionStorage.removeItem(CITY_KEY);
+      return true;
+    } catch (_) { return false; }
+  }
+
   /** Mint 15-minute HMAC for naming poll (POST /poll/token). Needs TikTok session + auth tunnel. */
   async function mintPollToken() {
     const session = await verifiedSession();
@@ -281,8 +306,7 @@
   // service also checks Twitch, Discord and Google. Kept in sessionStorage, never a cookie.
   const CITY_KEY = "cos.city.session";
   async function citySession() {
-    const session = await verifiedSession();
-    if (!session || !(session.provider === "tiktok" || (session.links && session.links.tiktok))) return null;
+    if (!(await serverSession())) return null;
     let held = null;
     try { held = JSON.parse(sessionStorage.getItem(CITY_KEY) || "null"); } catch (_) { held = null; }
     if (held && held.token && held.expiresAt - Date.now() > 60000) return held.token;
@@ -302,8 +326,7 @@
 
   /** Mint a one-time city handoff code (POST /handoff/start). Optional — play does not require sign-in. */
   async function startGameHandoff() {
-    const session = await verifiedSession();
-    if (!session || !(session.provider === "tiktok" || session.links?.tiktok)) {
+    if (!(await serverSession())) {
       return { ok: false, reason: "no_session" };
     }
     try {
@@ -315,7 +338,7 @@
       return { ok: true, code: data.code };
     } catch (e) {
       const code = e && e.code;
-      if (code === "session") return { ok: false, reason: "TikTok session expired. Sign in again on Social to link, or play as guest." };
+      if (code === "session") return { ok: false, reason: "Your sign-in expired. Sign in again on the Crime Hub." };
       if (code === "city" || code === "city_unset")
         return { ok: false, reason: "City session issuer is offline (CITY_ISSUE_* on auth host)." };
       return { ok: false, reason: "Could not start linked handoff — opening as guest." };
@@ -588,6 +611,7 @@
     setSession,
     verifiedSession,
     citySession,
+    serverSession,
     clearSession,
     start,
     finishOAuthFromHash,

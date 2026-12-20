@@ -59,7 +59,7 @@
       say("");
       loadChars(); loadFriends();
     } catch (e) {
-      if (e.code === "no_session") say("Your profile needs TikTok sign-in for now. Twitch, Discord and Google are coming.", "err");
+      if (e.code === "no_session") say("Sign in again to load your profile (your sign-in has expired).", "err");
       else say("The profile service is offline right now. Try again soon.", "err");
     } finally { loading = false; }
   }
