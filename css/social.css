@@ -443,6 +443,7 @@ body.is-signed-in .social-ad-top { display: block }
   display: grid;
   gap: 3px;
   min-width: 0;
+  flex: 1 1 auto;   /* names line up after the icon; space-between used to centre each by its own width */
 }
 .social-list strong {
   font: 700 0.82rem/1.2 var(--label);
@@ -552,3 +553,5 @@ a.btn-slim {
 .crime-list .mug{font-variant-numeric:tabular-nums;letter-spacing:2px;color:#c9b27a;min-width:92px}
 .crime-inline{display:flex;gap:8px;align-items:center}
 .crime-inline input{flex:1;min-width:0}
+.dev-badge{display:inline-block;font:700 .72rem/1 var(--label);letter-spacing:.14em;padding:4px 7px;color:#0b0d10;background:#f0b228;font-style:normal;vertical-align:middle}
+.crime-profile .booking .dev-badge{font-size:.8rem;margin-left:6px}

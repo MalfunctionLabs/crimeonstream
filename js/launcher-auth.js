@@ -258,7 +258,31 @@
   // TikTok makes one at sign-in. Twitch, Discord and Google hand their token to /verify, which checks it with the
   // platform (issued to our app, to whom) and makes the same kind of session. Returns true when one is held.
   const VERIFIABLE = { twitch: 1, discord: 1, google: 1 };
+  // Linked apps are one game account: each app linked in the hub is tied, once, to the signed-in account.
+  const LINK_SYNC_KEY = "cos.link.sync";
+  function linkStatus() {
+    try { return JSON.parse(sessionStorage.getItem(LINK_SYNC_KEY) || "{}"); } catch (_) { return {}; }
+  }
+  async function syncLinks() {
+    const s = getSession();
+    if (!s || !s.links) return;
+    const done = linkStatus();
+    const cfg = await loadConfig();
+    for (const p of Object.keys(s.links)) {
+      const l = s.links[p];
+      if (p === s.provider || p === "tiktok" || done[p] === "ok" || !l || !l.accessToken) continue;
+      if (!(p === "twitch" || p === "discord" || p === "google" || p === "youtube")) continue;
+      try { await tikPost("link", { provider: p, token: l.accessToken }, cfg); done[p] = "ok"; }
+      catch (e) { done[p] = (e && e.code) || "error"; }
+    }
+    sessionStorage.setItem(LINK_SYNC_KEY, JSON.stringify(done));
+  }
   async function serverSession() {
+    const ok = await serverSessionOnly();
+    if (ok) { try { await syncLinks(); } catch (_) {} }
+    return ok;
+  }
+  async function serverSessionOnly() {
     const s = getSession();
     if (!s) return false;
     if (s.provider === "tiktok" || (s.links && s.links.tiktok)) {
@@ -403,7 +427,7 @@
       }
       const {displayName, session} = await tikPost(
         "exchange",
-        {code, state:saved.state, flow},
+        {code, state:saved.state, flow, link: saved.mode === "link"},
         cfg
       );
       sessionStorage.removeItem(TIKTOK_FLOW_KEY);
@@ -612,6 +636,7 @@
     verifiedSession,
     citySession,
     serverSession,
+    linkStatus,
     clearSession,
     start,
     finishOAuthFromHash,

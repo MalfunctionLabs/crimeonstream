@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Chakra+Petch:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="/css/site.css?v=20261214c">
-<link rel="stylesheet" href="/css/social.css?v=20261219prof2">
+<link rel="stylesheet" href="/css/social.css?v=20261219dev">
 <style>.mast-entering{display:none;margin:18px 0 0;font-weight:600;letter-spacing:.02em;opacity:.85}html.cos-entering #signedOut{display:none}html.cos-entering .mast-entering{display:block}</style>
 <script>/* Back from a sign-in (TikTok etc.): show "Signing you in…" instead of flashing the sign-in buttons while the session is checked. */
 if (/[?&]enter=1\b/.test(location.search) || /[#&](access_token|error)=/.test(location.hash) || /[?&]code=/.test(location.search)) { document.documentElement.classList.add("cos-entering"); setTimeout(function () { document.documentElement.classList.remove("cos-entering"); }, 12000); }</script>
@@ -75,7 +75,6 @@ if (/[?&]enter=1\b/.test(location.search) || /[#&](access_token|error)=/.test(lo
             <img src="/media/login/tiktok-official/tiktok-signin-black.png?v=18" width="315" height="44" alt="Continue with TikTok" decoding="async">
           </button>
         </div>
-        <button type="button" class="ghost-link" data-provider="guest" data-mode="signin">Continue as guest</button>
         <p class="social-status" id="status" role="status"></p>
         <p class="mast-auth-note mast-auth-name"><strong>The account you sign in with sets your in-game name.</strong> You can change it any time in your <a href="/social/#settings">Crime Hub profile</a>.</p>
         <p class="mast-auth-note">One ID for Crime Hub. Need the Windows client? <a href="/launcher/">Download portal</a></p>
@@ -146,7 +145,7 @@ if (/[?&]enter=1\b/.test(location.search) || /[#&](access_token|error)=/.test(lo
       <section class="social-panel" data-panel-view="friends" hidden>
         <p class="kicker">People</p>
         <h2>Friends</h2>
-        <p class="lead">Handles you keep close for Live City. Stored on this browser until the social server is up — then it syncs to your Crime on Stream ID.</p>
+        <p class="lead">Your city friends are in <a href="/social/#settings">Profile</a>: add them by Booking No. or name, and see who they're playing as. The notes below stay on this browser only.</p>
         <form class="social-form" id="friendForm">
           <label class="field"><span>Add friend</span><input id="friendHandle" maxlength="40" placeholder="player_name" autocomplete="off"></label>
           <button type="submit" class="btn btn-play" style="justify-self:start">Add</button>
@@ -186,7 +185,7 @@ if (/[?&]enter=1\b/.test(location.search) || /[#&](access_token|error)=/.test(lo
       <section class="social-panel" data-panel-view="feed" hidden>
         <p class="kicker">City pulse</p>
         <h2>Feed</h2>
-        <p class="lead">What the studio is pushing — desk notes, updates, credits. Live Social feed posts land here when the backend is wired.</p>
+        <p class="lead">What the studio is pushing: desk notes, updates, credits. Game updates also post in the Discord's #announcements.</p>
         <ul class="social-list">
           <li><a class="row" href="/city-desk/"><span class="meta"><strong>City desk</strong><span>Queue and studio notes</span></span></a></li>
           <li><a class="row" href="/updates/"><span class="meta"><strong>Updates</strong><span>Build drops</span></span></a></li>
@@ -198,7 +197,7 @@ if (/[?&]enter=1\b/.test(location.search) || /[#&](access_token|error)=/.test(lo
       <section class="social-panel" data-panel-view="games" hidden>
         <p class="kicker">Library</p>
         <h2>Games</h2>
-        <p class="lead">Live City is the Windows client. Play does not require a Social login — sign-in here is only for friends, linked apps, and optional account handoff.</p>
+        <p class="lead">Live City is the free Windows client. Your Crime Hub account is your game account: your profile name is your name in the city, and your characters and friends come with you.</p>
         <div class="panel">
           <p class="lab">Crime on Stream · Live City</p>
           <h3>Day Zero Windows build</h3>
@@ -215,7 +214,7 @@ if (/[?&]enter=1\b/.test(location.search) || /[#&](access_token|error)=/.test(lo
       <section class="social-panel" data-panel-view="connected" hidden>
         <p class="kicker">Identity</p>
         <h2>Linked apps</h2>
-        <p class="lead">Connect the accounts you already use. Unlocks chat credits, stream votes, and future cross-play identity.</p>
+        <p class="lead">Link the accounts you use. They all count as one player: sign in with any of them and you get the same Booking No., name, characters and friends.</p>
         <ul class="social-list" id="linkList"></ul>
         <p class="social-status" id="linkStatus" role="status"></p>
       </section>
@@ -224,11 +223,11 @@ if (/[?&]enter=1\b/.test(location.search) || /[#&](access_token|error)=/.test(lo
         <p class="kicker">Account</p>
         <h2>Profile</h2>
         <div class="crime-profile" id="crimeProfile">
-          <p class="booking"><span>Booking No.</span> <strong id="profBooking">------</strong></p>
+          <p class="booking"><span id="profBookingLabel">Booking No.</span> <em class="dev-badge" id="profDev" hidden>DEV</em> <strong id="profBooking">------</strong></p>
           <form class="social-form" id="profileForm" autocomplete="off">
             <label class="field"><span>Profile name (your in-game name)</span>
-              <input id="profName" maxlength="16" minlength="3" autocomplete="off" spellcheck="false"></label>
-            <p class="quiet" id="profNameHint">3 to 16 letters, numbers, spaces or _. You can change it once every 30 days.</p>
+              <input id="profName" maxlength="24" minlength="3" autocomplete="off" spellcheck="false"></label>
+            <p class="quiet" id="profNameHint">3 to 24 letters, numbers, spaces or _. You can change it once every 30 days.</p>
             <button type="submit" class="btn btn-play" style="justify-self:start" id="profSave">Change name</button>
           </form>
           <p class="quiet">Friend code: <strong id="profFriend">-</strong> <button type="button" class="btn-slim" id="profCopy">Copy</button></p>
@@ -239,17 +238,17 @@ if (/[?&]enter=1\b/.test(location.search) || /[#&](access_token|error)=/.test(lo
           <p class="quiet">Up to 5 looks, each with its own name. In the game everyone sees your profile name.</p>
           <ul class="crime-list" id="charList"></ul>
           <form class="social-form crime-inline" id="charForm" autocomplete="off">
-            <input id="charName" maxlength="16" placeholder="New character name" spellcheck="false">
+            <input id="charName" maxlength="24" placeholder="New character name" spellcheck="false">
             <button type="submit" class="btn-slim">Add character</button>
           </form>
         </div>
         <div class="crime-profile" id="crimeFriends">
           <p class="kicker">Friends in the city</p>
-          <form class="social-form crime-inline" id="friendForm" autocomplete="off">
-            <input id="friendCode" maxlength="32" placeholder="Booking No., friend code or name" spellcheck="false">
+          <form class="social-form crime-inline" id="cityFriendForm" autocomplete="off">
+            <input id="cityFriendCode" maxlength="32" placeholder="Booking No., friend code or name" spellcheck="false">
             <button type="submit" class="btn-slim">Add friend</button>
           </form>
-          <ul class="crime-list" id="friendList"></ul>
+          <ul class="crime-list" id="cityFriendList"></ul>
         </div>
         <p class="lead">Preferences on this browser.</p>
         <form class="social-form" id="settingsForm">
@@ -285,10 +284,10 @@ if (/[?&]enter=1\b/.test(location.search) || /[#&](access_token|error)=/.test(lo
     </p>
   </div>
 
-<script src="/js/launcher-auth.js?v=20261219all4"></script>
+<script src="/js/launcher-auth.js?v=20261219link"></script>
 <script src="/js/cos-socials.js?v=20261214club20"></script>
 <script src="/js/social.js?v=20261219hub"></script>
-<script src="/js/crime-profile.js?v=20261219c"></script>
+<script src="/js/crime-profile.js?v=20261219e"></script>
 <script src="/js/site.js?v=20261215ads"></script>
 <script>
   document.querySelectorAll(".social-ad-foot .adsbygoogle:not([data-ads-filled])").forEach(function (el) {

@@ -26,7 +26,7 @@
     return data;
   }
 
-  const WHY = { length: "3 to 16 characters.", characters: "Letters, numbers, spaces and _ only.",
+  const WHY = { length: "3 to 24 characters.", characters: "Letters, numbers, spaces and _ only.",
     reserved: "That name is reserved.", words: "That name isn't allowed." };
   function why(r) {
     if (r.error === "name_taken") return "That name is taken.";
@@ -39,10 +39,12 @@
     if (!profile) return;
     $("profBooking").textContent = profile.mugshot_no || String(profile.booking_no || "").padStart(6, "0");
     $("profFriend").textContent = profile.friend_code || "-";
+    $("profDev").hidden = !profile.dev;
+    $("profBookingLabel").textContent = profile.dev ? "Studio No." : "Booking No.";
     const n = $("profName");
     if (document.activeElement !== n) n.value = profile.name || "";
     $("profNameHint").textContent = profile.can_rename
-      ? "3 to 16 letters, numbers, spaces or _. You can change it once every 30 days."
+      ? "3 to 24 letters, numbers, spaces or _. You can change it once every 30 days."
       : "Next change: " + new Date(profile.next_rename_at).toLocaleDateString() + " (capital letters can change any time).";
   }
 
@@ -58,6 +60,16 @@
       paint();
       say("");
       loadChars(); loadFriends();
+      const st = (window.CosAuth.linkStatus && window.CosAuth.linkStatus()) || {};
+      const names = { twitch: "Twitch", discord: "Discord", google: "Google", youtube: "YouTube" };
+      const good = Object.keys(st).filter((k) => st[k] === "ok").map((k) => names[k] || k);
+      const stale = Object.keys(st).filter((k) => st[k] === "token").map((k) => names[k] || k);
+      const taken = Object.keys(st).filter((k) => st[k] === "linked_elsewhere").map((k) => names[k] || k);
+      const bits = [];
+      if (good.length) bits.push("Linked to this player: " + good.join(", ") + ".");
+      if (stale.length) bits.push("Reconnect " + stale.join(", ") + " in Linked apps to tie it to this player.");
+      if (taken.length) bits.push(taken.join(", ") + " is already tied to another player.");
+      if (bits.length) say(bits.join(" "), stale.length || taken.length ? "err" : "ok");
     } catch (e) {
       if (e.code === "no_session") say("Sign in again to load your profile (your sign-in has expired).", "err");
       else say("The profile service is offline right now. Try again soon.", "err");
@@ -81,12 +93,12 @@
     } catch (_) { ul.innerHTML = '<li class="quiet">Characters are offline right now.</li>'; }
   }
   async function loadFriends() {
-    const ul = $("friendList"); if (!ul) return;
+    const ul = $("cityFriendList"); if (!ul) return;
     try {
       const r = await call("/friends/list", {});
       if (!r.ok) throw Error(r.error);
       const row = (f, extra) => '<li><span class="mug">' + esc(f.mugshot_no || f.friend_code) + '</span> <strong>' + esc(f.name) + '</strong>' +
-        (f.playing_as ? ' <span class="quiet">playing as ' + esc(f.playing_as) + '</span>' : '') + extra + '</li>';
+        (f.dev ? ' <em class="dev-badge">DEV</em>' : '') + (f.playing_as ? ' <span class="quiet">playing as ' + esc(f.playing_as) + '</span>' : '') + extra + '</li>';
       const html = []
         .concat((r.incoming || []).map((f) => row(f, ' <button type="button" class="btn-slim" data-acc="' + esc(f.friend_code) + '">Accept</button>')))
         .concat((r.friends || []).map((f) => row(f, ' <button type="button" class="btn-slim danger" data-rem="' + esc(f.friend_code) + '">Remove</button>')))
@@ -136,12 +148,12 @@
       if (b.dataset.sel) act("/characters/select", { char_id: b.dataset.sel }, loadChars);
       if (b.dataset.del && confirm("Delete this character? This can't be undone.")) act("/characters/delete", { char_id: b.dataset.del }, loadChars);
     });
-    $("friendForm").addEventListener("submit", (ev) => {
-      ev.preventDefault(); const v = $("friendCode").value.trim(); if (!v) return;
+    $("cityFriendForm").addEventListener("submit", (ev) => {
+      ev.preventDefault(); const v = $("cityFriendCode").value.trim(); if (!v) return;
       const body = /\d/.test(v) ? { code: v } : { name: v };
-      act("/friends/add", body, () => { $("friendCode").value = ""; say("Friend request sent.", "ok"); loadFriends(); });
+      act("/friends/add", body, () => { $("cityFriendCode").value = ""; say("Friend request sent.", "ok"); loadFriends(); });
     });
-    $("friendList").addEventListener("click", (ev) => {
+    $("cityFriendList").addEventListener("click", (ev) => {
       const b = ev.target.closest("button"); if (!b) return;
       if (b.dataset.acc) act("/friends/accept", { code: b.dataset.acc }, loadFriends);
       if (b.dataset.rem) act("/friends/remove", { code: b.dataset.rem }, loadFriends);
