@@ -1,12 +1,12 @@
 {
-  "rev": "20261220T080042Z-df8484f",
-  "updated": "2026-12-20T08:01:02.6107760Z",
+  "rev": "20261220T150631Z-0c6219d",
+  "updated": "2026-12-20T15:07:04.5213828Z",
   "image": "world_overview_2k.png",
   "image_2k": "world_overview_2k.png",
   "data": "map_data.json",
-  "image_url": "https://updates.malfunctionlabs.com/cos/livemap/world_overview_2k.png?v=300cc472daba",
+  "image_url": "https://updates.malfunctionlabs.com/cos/livemap/world_overview_2k.png?v=1d1c9fb46641",
   "data_url": "https://updates.malfunctionlabs.com/cos/livemap/map_data.json",
   "model": "world_overview.glb",
   "vscale": 1.5,
-  "model_url": "https://updates.malfunctionlabs.com/cos/livemap/world_overview.glb?v=309bf1d68047"
+  "model_url": "https://updates.malfunctionlabs.com/cos/livemap/world_overview.glb?v=2df7f081d28a"
 }
