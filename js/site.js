@@ -150,9 +150,15 @@
     }, 5000);
   }
   if (shipList && globalThis.LiveStudio) {
-    LiveStudio.getJson(LiveStudio.SHIPS_URL).then(renderShips).catch(() => {
-      shipList.innerHTML = '<p class="status" style="margin:0">Bulletin offline.</p>';
-    });
+    // Releases come from the same feed the launcher and Discord read, so publishing a build's news card updates this page.
+    LiveStudio.poll(async () => {
+      try {
+        const news = await LiveStudio.getJson("https://updates.malfunctionlabs.com/cos/news.json");
+        renderShips({ ships: (news.items || []).map((n) => ({ at: n.date, game: "Crime on Stream", version: n.title, notes: n.body || n.summary || "" })) });
+      } catch (e) {
+        shipList.innerHTML = '<p class="status" style="margin:0">Bulletin offline.</p>';
+      }
+    }, 60000);
   }
 
   const choices = document.getElementById("choices");
