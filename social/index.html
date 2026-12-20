@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Chakra+Petch:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="/css/site.css?v=20261214c">
-<link rel="stylesheet" href="/css/social.css?v=20261219prof">
+<link rel="stylesheet" href="/css/social.css?v=20261219prof2">
 <style>.mast-entering{display:none;margin:18px 0 0;font-weight:600;letter-spacing:.02em;opacity:.85}html.cos-entering #signedOut{display:none}html.cos-entering .mast-entering{display:block}</style>
 <script>/* Back from a sign-in (TikTok etc.): show "Signing you in…" instead of flashing the sign-in buttons while the session is checked. */
 if (/[?&]enter=1\b/.test(location.search) || /[#&](access_token|error)=/.test(location.hash) || /[?&]code=/.test(location.search)) { document.documentElement.classList.add("cos-entering"); setTimeout(function () { document.documentElement.classList.remove("cos-entering"); }, 12000); }</script>
@@ -234,6 +234,23 @@ if (/[?&]enter=1\b/.test(location.search) || /[#&](access_token|error)=/.test(lo
           <p class="quiet">Friend code: <strong id="profFriend">-</strong> <button type="button" class="btn-slim" id="profCopy">Copy</button></p>
           <p class="social-status" id="profStatus" role="status"></p>
         </div>
+        <div class="crime-profile" id="crimeChars">
+          <p class="kicker">Characters</p>
+          <p class="quiet">Up to 5 looks, each with its own name. In the game everyone sees your profile name.</p>
+          <ul class="crime-list" id="charList"></ul>
+          <form class="social-form crime-inline" id="charForm" autocomplete="off">
+            <input id="charName" maxlength="16" placeholder="New character name" spellcheck="false">
+            <button type="submit" class="btn-slim">Add character</button>
+          </form>
+        </div>
+        <div class="crime-profile" id="crimeFriends">
+          <p class="kicker">Friends in the city</p>
+          <form class="social-form crime-inline" id="friendForm" autocomplete="off">
+            <input id="friendCode" maxlength="32" placeholder="Booking No., friend code or name" spellcheck="false">
+            <button type="submit" class="btn-slim">Add friend</button>
+          </form>
+          <ul class="crime-list" id="friendList"></ul>
+        </div>
         <p class="lead">Preferences on this browser.</p>
         <form class="social-form" id="settingsForm">
           <input id="settingName" type="hidden">
@@ -271,7 +288,7 @@ if (/[?&]enter=1\b/.test(location.search) || /[#&](access_token|error)=/.test(lo
 <script src="/js/launcher-auth.js?v=20261219prof"></script>
 <script src="/js/cos-socials.js?v=20261214club20"></script>
 <script src="/js/social.js?v=20261219hub"></script>
-<script src="/js/crime-profile.js?v=20261219a"></script>
+<script src="/js/crime-profile.js?v=20261219b"></script>
 <script src="/js/site.js?v=20261215ads"></script>
 <script>
   document.querySelectorAll(".social-ad-foot .adsbygoogle:not([data-ads-filled])").forEach(function (el) {

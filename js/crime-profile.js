@@ -57,10 +57,48 @@
       profile = r.profile;
       paint();
       say("");
+      loadChars(); loadFriends();
     } catch (e) {
       if (e.code === "no_session") say("Your profile needs TikTok sign-in for now. Twitch, Discord and Google are coming.", "err");
       else say("The profile service is offline right now. Try again soon.", "err");
     } finally { loading = false; }
+  }
+
+  // ---- characters (slot A-E, mugshot 000042-B) ----
+  const esc = (t) => String(t == null ? "" : t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  async function loadChars() {
+    const ul = $("charList"); if (!ul) return;
+    try {
+      const r = await call("/characters/list", {});
+      const list = (r.ok && (r.characters || (r.profile && r.profile.characters))) || [];
+      const active = r.active_char || (profile && profile.active_char);
+      ul.innerHTML = list.length ? list.map((c) =>
+        '<li><span class="mug">' + esc(c.mugshot_no || c.slot) + '</span> <strong>' + esc(c.name) + '</strong>' +
+        (c.char_id === active ? ' <em>playing</em>' : ' <button type="button" class="btn-slim" data-sel="' + esc(c.char_id) + '">Play as</button>') +
+        ' <button type="button" class="btn-slim danger" data-del="' + esc(c.char_id) + '">Delete</button></li>').join("")
+        : '<li class="quiet">No characters yet.</li>';
+      $("charForm").hidden = list.length >= 5;
+    } catch (_) { ul.innerHTML = '<li class="quiet">Characters are offline right now.</li>'; }
+  }
+  async function loadFriends() {
+    const ul = $("friendList"); if (!ul) return;
+    try {
+      const r = await call("/friends/list", {});
+      if (!r.ok) throw Error(r.error);
+      const row = (f, extra) => '<li><span class="mug">' + esc(f.mugshot_no || f.friend_code) + '</span> <strong>' + esc(f.name) + '</strong>' +
+        (f.playing_as ? ' <span class="quiet">playing as ' + esc(f.playing_as) + '</span>' : '') + extra + '</li>';
+      const html = []
+        .concat((r.incoming || []).map((f) => row(f, ' <button type="button" class="btn-slim" data-acc="' + esc(f.friend_code) + '">Accept</button>')))
+        .concat((r.friends || []).map((f) => row(f, ' <button type="button" class="btn-slim danger" data-rem="' + esc(f.friend_code) + '">Remove</button>')))
+        .concat((r.outgoing || []).map((f) => row(f, ' <span class="quiet">request sent</span>')));
+      ul.innerHTML = html.length ? html.join("") : '<li class="quiet">No friends yet. Share your Booking No.</li>';
+    } catch (_) { ul.innerHTML = '<li class="quiet">Friends are offline right now.</li>'; }
+  }
+  const FERR = { no_free_slot: "All 5 character slots are used.", no_character: "That character is gone.", bad_name: "That name isn't allowed.",
+    not_found: "No player with that number or name.", self: "That's you." };
+  async function act(path, body, after) {
+    try { const r = await call(path, body); if (!r.ok) say(FERR[r.error] || why(r), "err"); else { say(""); after(); } }
+    catch (_) { say("The profile service is offline right now. Try again soon.", "err"); }
   }
 
   function wire() {
@@ -88,6 +126,25 @@
     });
     $("profCopy").addEventListener("click", () => {
       if (profile && profile.friend_code && navigator.clipboard) navigator.clipboard.writeText(profile.friend_code).then(() => say("Friend code copied.", "ok"), () => {});
+    });
+    $("charForm").addEventListener("submit", (ev) => {
+      ev.preventDefault(); const v = $("charName").value.trim(); if (!v) return;
+      act("/characters/create", { name: v, look: {} }, () => { $("charName").value = ""; loadChars(); });
+    });
+    $("charList").addEventListener("click", (ev) => {
+      const b = ev.target.closest("button"); if (!b) return;
+      if (b.dataset.sel) act("/characters/select", { char_id: b.dataset.sel }, loadChars);
+      if (b.dataset.del && confirm("Delete this character? This can't be undone.")) act("/characters/delete", { char_id: b.dataset.del }, loadChars);
+    });
+    $("friendForm").addEventListener("submit", (ev) => {
+      ev.preventDefault(); const v = $("friendCode").value.trim(); if (!v) return;
+      const body = /\d/.test(v) ? { code: v } : { name: v };
+      act("/friends/add", body, () => { $("friendCode").value = ""; say("Friend request sent.", "ok"); loadFriends(); });
+    });
+    $("friendList").addEventListener("click", (ev) => {
+      const b = ev.target.closest("button"); if (!b) return;
+      if (b.dataset.acc) act("/friends/accept", { code: b.dataset.acc }, loadFriends);
+      if (b.dataset.rem) act("/friends/remove", { code: b.dataset.rem }, loadFriends);
     });
     // load when the Settings tab is shown (and right away if it already is)
     document.querySelectorAll('.social-rail [data-panel="settings"]').forEach((b) => b.addEventListener("click", load));
