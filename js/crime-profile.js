@@ -40,7 +40,7 @@
     $("profBooking").textContent = profile.mugshot_no || String(profile.booking_no || "").padStart(6, "0");
     $("profFriend").textContent = profile.friend_code || "-";
     $("profDev").hidden = !profile.dev;
-    $("profBookingLabel").textContent = profile.dev ? "Studio No." : "Booking No.";
+    $("profBookingLabel").textContent = profile.dev ? "Dev No." : "Booking No.";
     const n = $("profName");
     if (document.activeElement !== n) n.value = profile.name || "";
     $("profNameHint").textContent = profile.can_rename
