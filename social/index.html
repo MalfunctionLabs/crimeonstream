@@ -23,7 +23,9 @@
 <link rel="stylesheet" href="/css/social.css?v=20261219dev">
 <style>.mast-entering{display:none;margin:18px 0 0;font-weight:600;letter-spacing:.02em;opacity:.85}html.cos-entering #signedOut{display:none}html.cos-entering .mast-entering{display:block}</style>
 <script>/* Back from a sign-in (TikTok etc.): show "Signing you in…" instead of flashing the sign-in buttons while the session is checked. */
-if (/[?&]enter=1\b/.test(location.search) || /[#&](access_token|error)=/.test(location.hash) || /[?&]code=/.test(location.search)) { document.documentElement.classList.add("cos-entering"); setTimeout(function () { document.documentElement.classList.remove("cos-entering"); }, 12000); }</script>
+var cosHeld = false; try { var cosS = JSON.parse(localStorage.getItem("cos.launcher.session.v1") || "null"); cosHeld = !!(cosS && !cosS.guest); } catch (e) {}
+/* Refresh while signed in (UserSubmit 2026-12-19: "refreshing crime hub flashes the login screen") gets the same cover. */
+if (cosHeld || /[?&]enter=1\b/.test(location.search) || /[#&](access_token|error)=/.test(location.hash) || /[?&]code=/.test(location.search)) { document.documentElement.classList.add("cos-entering"); setTimeout(function () { document.documentElement.classList.remove("cos-entering"); }, 12000); }</script>
 </head>
 <body class="page social-page is-signed-out" data-no-socialbar>
   <header class="topbar">
@@ -79,7 +81,7 @@ if (/[?&]enter=1\b/.test(location.search) || /[#&](access_token|error)=/.test(lo
         <p class="mast-auth-note mast-auth-name"><strong>The account you sign in with sets your in-game name.</strong> You can change it any time in your <a href="/social/#settings">Crime Hub profile</a>.</p>
         <p class="mast-auth-note">One ID for Crime Hub. Need the Windows client? <a href="/launcher/">Download portal</a></p>
       </div>
-      <p class="mast-entering" role="status">Signing you in…</p>
+      <p class="mast-entering" role="status">Loading your Crime Hub…</p>
     </div>
   </section>
 
