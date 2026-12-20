@@ -203,6 +203,89 @@ function mount3d(el, opts) {
     });
   }
 
+  // Palm City and Chatfield Westside: built at run time, so not in the island model. Draped on the ground here.
+  const districtGroup = new THREE.Group();
+  scene.add(districtGroup);
+  const hover = [];
+  function drawDistricts() {
+    const D = window.CosDistricts;
+    if (!D || !modelRoot) return;
+    const root = modelRoot;
+    D.load().then((districts) => {
+      if (root !== modelRoot) return;
+      districtGroup.children.slice().forEach((m) => { districtGroup.remove(m); m.geometry.dispose(); m.material.dispose(); });
+      hover.length = 0;
+      // one ground ray per 80 m square corner, blended between them: hundreds of rays instead of thousands
+      const CELL = 80, cache = new Map();
+      const at = (i, j) => {
+        const k = i + "," + j;
+        if (!cache.has(k)) cache.set(k, groundY(i * CELL, j * CELL));
+        return cache.get(k);
+      };
+      const ground = (x, z) => {
+        const i = Math.floor(x / CELL), j = Math.floor(z / CELL), u = x / CELL - i, v = z / CELL - j;
+        return (at(i, j) * (1 - u) + at(i + 1, j) * u) * (1 - v) + (at(i, j + 1) * (1 - u) + at(i + 1, j + 1) * u) * v;
+      };
+      const road = new THREE.MeshBasicMaterial({ color: D.ROAD, side: THREE.DoubleSide });
+      const boxGeo = new THREE.BoxGeometry(1, 1, 1);
+      const all = districts.reduce((n, d) => n + d.buildings.length, 0);
+      const boxes = new THREE.InstancedMesh(boxGeo, new THREE.MeshStandardMaterial({ roughness: 0.85 }), all);
+      const names = [], dummy = new THREE.Object3D();
+      let n = 0;
+      districts.forEach((d) => {
+        d.streets.forEach((s) => {
+          const pos = [], h = s.width / 2;
+          for (let k = 1; k < s.points.length; k++) {
+            const [ax, az] = s.points[k - 1], [bx, bz] = s.points[k];
+            const len = Math.hypot(bx - ax, bz - az);
+            const nx = (-(bz - az) / len) * h, nz = ((bx - ax) / len) * h, steps = Math.max(1, Math.ceil(len / 40));
+            if (!len) continue;
+            for (let t = 0; t < steps; t++) {
+              const q = [t / steps, (t + 1) / steps].map((f) => [ax + (bx - ax) * f, az + (bz - az) * f]);
+              const [p, r] = q.map(([x, z]) => [ground(x, z) + 3, x, z]);
+              const v = [[p, 1], [p, -1], [r, 1], [r, 1], [p, -1], [r, -1]];
+              v.forEach(([[y, x, z], side]) => pos.push(x + nx * side, y, -(z + nz * side)));
+            }
+          }
+          if (!pos.length) return;
+          const geo = new THREE.BufferGeometry();
+          geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+          const mesh = new THREE.Mesh(geo, road.clone());
+          mesh.userData.label = s.name + " · " + d.name;
+          districtGroup.add(mesh);
+          hover.push(mesh);
+        });
+        d.buildings.forEach((b) => {
+          const h = Math.max(1, b.floors) * 4 * vscale;
+          dummy.position.set(b.x, ground(b.x, b.z) + h / 2, -b.z);
+          dummy.rotation.set(0, (-b.yaw * Math.PI) / 180, 0);
+          dummy.scale.set(b.w, h, b.d);
+          dummy.updateMatrix();
+          boxes.setMatrixAt(n, dummy.matrix);
+          boxes.setColorAt(n, new THREE.Color(D.shade(b.floors)));
+          names[n] = D.label(b, d);
+          n++;
+        });
+      });
+      road.dispose();
+      boxes.userData.names = names;
+      boxes.computeBoundingSphere();
+      districtGroup.add(boxes);
+      hover.push(boxes);
+    }).catch(() => {});
+  }
+  const mouse = new THREE.Vector2(), pickRay = new THREE.Raycaster();
+  let lastPick = 0;
+  canvasHost.addEventListener("pointermove", (e) => {
+    if (e.buttons || performance.now() - lastPick < 80) return;
+    lastPick = performance.now();
+    const r = canvasHost.getBoundingClientRect();
+    mouse.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    pickRay.setFromCamera(mouse, camera);
+    const hit = pickRay.intersectObjects(hover, false)[0];
+    canvasHost.title = !hit ? "" : hit.object.userData.names ? hit.object.userData.names[hit.instanceId] : hit.object.userData.label;
+  });
+
   let lastBuilds = [];
   function refreshBuilds() {
     if (!window.CosBuilds) return;
@@ -305,6 +388,8 @@ function mount3d(el, opts) {
         if (first) frameIsland(root);
         rebuildPins(data);
         if (lastBuilds.length) drawBuildBlocks(lastBuilds);   // re-seat blocks on the new terrain
+        scene.updateMatrixWorld(true);
+        drawDistricts();
         currentRev = latest.rev || "";
         const when = latest.updated ? new Date(latest.updated) : null;
         setStatus(

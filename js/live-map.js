@@ -114,6 +114,30 @@
       return [z, x];
     }
 
+    // run-time districts (not in the picture): streets at their real width, buildings as footprints
+    if (global.CosDistricts) global.CosDistricts.load().then(function (districts) {
+      var D = global.CosDistricts, group = global.L.layerGroup().addTo(map), streets = [];
+      districts.forEach(function (d) {
+        d.streets.forEach(function (s) {
+          var line = global.L.polyline(s.points.map(function (p) { return worldToLatLng(p[0], p[1]); }),
+            { color: D.ROAD, opacity: 1, lineCap: "round", weight: 1 }).bindTooltip(esc(s.name), { sticky: true });
+          streets.push({ line: line, width: s.width });
+          group.addLayer(line);
+        });
+        d.buildings.forEach(function (b) {
+          group.addLayer(global.L.polygon(D.corners(b).map(function (p) { return worldToLatLng(p[0], p[1]); }),
+            { color: "#2b2f36", weight: 0.5, fillColor: D.shade(b.floors), fillOpacity: 1 })
+            .bindTooltip(esc(D.label(b, d)), { sticky: true }));
+        });
+      });
+      function fit() {
+        var perM = Math.pow(2, map.getZoom());
+        streets.forEach(function (s) { s.line.setStyle({ weight: Math.max(1, s.width * perM) }); });
+      }
+      map.on("zoomend", fit);
+      if (map._loaded) fit(); else map.once("load", fit);
+    }).catch(function () {});
+
     function setStatus(t) {
       status.textContent = t;
     }

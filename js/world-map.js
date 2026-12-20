@@ -247,6 +247,26 @@
     }
   }
 
+  // Palm City and Chatfield Westside are built at run time, so they are drawn over the picture here.
+  async function drawDistricts() {
+    const changes = document.getElementById("layerChanges");
+    if (!changes || !window.CosDistricts || document.getElementById("layerDistricts")) return;
+    let districts;
+    try { districts = await window.CosDistricts.load(); } catch (e) { return; }
+    if (document.getElementById("layerDistricts")) return;
+    const D = window.CosDistricts;
+    const pts = (list) => list.map(([x, z]) => { const p = worldToSvg(x, z); return p.sx.toFixed(1) + "," + p.sy.toFixed(1); }).join(" ");
+    const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    g.id = "layerDistricts";
+    g.innerHTML = districts.map((d) =>
+      d.streets.map((s) => '<polyline points="' + pts(s.points) + '" fill="none" stroke="' + D.ROAD + '" stroke-width="' + s.width +
+        '" stroke-linecap="round" stroke-linejoin="round"><title>' + esc(s.name) + "</title></polyline>").join("") +
+      d.buildings.map((b) => '<polygon points="' + pts(D.corners(b)) + '" fill="' + D.shade(b.floors) +
+        '" stroke="#2b2f36" stroke-width="1"><title>' + esc(D.label(b, d)) + "</title></polygon>").join("")
+    ).join("");
+    changes.parentNode.insertBefore(g, changes);
+  }
+
   function renderDraft() {
     const g = document.getElementById("layerDraft");
     if (!g) return;
@@ -428,6 +448,7 @@
     lastRev = data.rev;
     frame.w = data.frame_m[0];
     frame.h = data.frame_m[1];
+    setTimeout(drawDistricts, 0);
     if (!camReady) {
       cam = { x: 0, y: 0, w: frame.w, h: frame.h };
       camReady = true;

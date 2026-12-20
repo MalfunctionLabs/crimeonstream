@@ -82,8 +82,9 @@
 
   <script src="/js/site.js?v=20261215ads"></script>
   <script src="/js/leaflet/leaflet.js"></script>
-  <script src="/js/live-builds.js?v=20261219c"></script>
-  <script src="/js/live-map.js?v=20261215plate2"></script>
+  <script src="/js/live-builds.js?v=20261220"></script>
+  <script src="/js/live-districts.js?v=20261220"></script>
+  <script src="/js/live-map.js?v=20261220"></script>
   <script>
     /* Plain watchdog: module import failure or blank 3D → 2D within 8 s */
     (function () {
@@ -131,7 +132,7 @@
     })();
   </script>
   <script type="module">
-    import { mount } from "/js/live-map-3d.js?v=20261219c";
+    import { mount } from "/js/live-map-3d.js?v=20261220";
     mount("#liveMap", { src: "/media/livemap/latest.json", classic: "/media/livemap/world_overview_2k.png" });
   </script>
 </body>
