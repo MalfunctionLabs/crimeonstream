@@ -1,0 +1,99 @@
+/* Crime Hub profile (UserSubmit 2026-12-19): Booking No., profile name = in-game name, friend code.
+   Talks to the city server's /profile/* with the x-cos-session header from CosAuth.citySession(). */
+(function () {
+  const CITY = "https://city.crimeonstream.live";
+  const $ = (id) => document.getElementById(id);
+  let profile = null, checkTimer = 0, loading = false;
+
+  function say(msg, kind) {
+    const el = $("profStatus");
+    if (!el) return;
+    el.textContent = msg || "";
+    el.className = "social-status" + (kind ? " " + kind : "");
+  }
+
+  async function call(path, body) {
+    const token = await window.CosAuth.citySession();
+    if (!token) { const e = Error("no_session"); e.code = "no_session"; throw e; }
+    const res = await fetch(CITY + path, {
+      method: "POST", cache: "no-store",
+      headers: { "Content-Type": "application/json", "x-cos-session": token },
+      body: JSON.stringify(body || {}), signal: AbortSignal.timeout(10000),
+    });
+    let data = null;
+    try { data = await res.json(); } catch (_) { data = null; }
+    if (!data) { const e = Error("offline"); e.code = "offline"; throw e; }
+    return data;
+  }
+
+  const WHY = { length: "3 to 16 characters.", characters: "Letters, numbers, spaces and _ only.",
+    reserved: "That name is reserved.", words: "That name isn't allowed." };
+  function why(r) {
+    if (r.error === "name_taken") return "That name is taken.";
+    if (r.error === "bad_name") return WHY[r.why] || "That name isn't allowed.";
+    if (r.error === "rename_too_soon") return "You can change it again on " + new Date(r.next_rename_at).toLocaleDateString() + ".";
+    return "Couldn't save that name.";
+  }
+
+  function paint() {
+    if (!profile) return;
+    $("profBooking").textContent = profile.mugshot_no || String(profile.booking_no || "").padStart(6, "0");
+    $("profFriend").textContent = profile.friend_code || "-";
+    const n = $("profName");
+    if (document.activeElement !== n) n.value = profile.name || "";
+    $("profNameHint").textContent = profile.can_rename
+      ? "3 to 16 letters, numbers, spaces or _. You can change it once every 30 days."
+      : "Next change: " + new Date(profile.next_rename_at).toLocaleDateString() + " (capital letters can change any time).";
+  }
+
+  async function load() {
+    if (loading || !$("crimeProfile")) return;
+    loading = true;
+    say("Loading your profile…");
+    try {
+      const s = window.CosAuth.getSession && window.CosAuth.getSession();
+      const r = await call("/profile/get", { platform_name: (s && s.displayName) || undefined });
+      if (!r.ok) throw Object.assign(Error(r.error), { code: r.error });
+      profile = r.profile;
+      paint();
+      say("");
+    } catch (e) {
+      if (e.code === "no_session") say("Your profile needs TikTok sign-in for now. Twitch, Discord and Google are coming.", "err");
+      else say("The profile service is offline right now. Try again soon.", "err");
+    } finally { loading = false; }
+  }
+
+  function wire() {
+    const form = $("profileForm"), name = $("profName");
+    if (!form) return;
+    name.addEventListener("input", () => {
+      clearTimeout(checkTimer);
+      const v = name.value.trim();
+      if (!profile || v === profile.name) return say("");
+      checkTimer = setTimeout(async () => {
+        try { const r = await call("/profile/check", { name: v }); say(r.ok ? "Available." : why(r), r.ok ? "ok" : "err"); }
+        catch (_) { /* typing check is optional */ }
+      }, 400);
+    });
+    form.addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const v = name.value.trim();
+      if (!profile || v === profile.name) return;
+      say("Saving…");
+      try {
+        const r = await call("/profile/rename", { name: v });
+        if (r.ok) { profile = r.profile; paint(); say("Saved. Your in-game name is now " + profile.name + ".", "ok"); }
+        else say(why(r), "err");
+      } catch (_) { say("The profile service is offline right now. Try again soon.", "err"); }
+    });
+    $("profCopy").addEventListener("click", () => {
+      if (profile && profile.friend_code && navigator.clipboard) navigator.clipboard.writeText(profile.friend_code).then(() => say("Friend code copied.", "ok"), () => {});
+    });
+    // load when the Settings tab is shown (and right away if it already is)
+    document.querySelectorAll('.social-rail [data-panel="settings"]').forEach((b) => b.addEventListener("click", load));
+    window.addEventListener("hashchange", () => { if (location.hash === "#settings") load(); });
+    if (location.hash === "#settings") setTimeout(load, 600);
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wire); else wire();
+})();

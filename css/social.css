@@ -542,3 +542,8 @@ a.btn-slim {
   padding: 8px 0 4px;
   color: var(--muted);
 }
+
+/* Crime Hub profile: Booking No. reads like a mugshot board (UserSubmit 2026-12-19) */
+.crime-profile{margin:4px 0 26px;padding:18px 20px;border:1px solid rgba(240,178,40,.35);background:rgba(0,0,0,.28)}
+.crime-profile .booking{margin:0 0 14px;font-size:14px;letter-spacing:3px;text-transform:uppercase;color:#c9b27a}
+.crime-profile .booking strong{display:block;font-size:44px;letter-spacing:8px;color:#fff;font-variant-numeric:tabular-nums}

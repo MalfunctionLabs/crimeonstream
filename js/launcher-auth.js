@@ -276,6 +276,30 @@
     }
   }
 
+  // A city session for the Crime Hub itself (profile, characters, friends), the same token the game gets:
+  // /handoff/start -> one-time code -> /handoff, then /renew before it runs out. TikTok only until the auth
+  // service also checks Twitch, Discord and Google. Kept in sessionStorage, never a cookie.
+  const CITY_KEY = "cos.city.session";
+  async function citySession() {
+    const session = await verifiedSession();
+    if (!session || !(session.provider === "tiktok" || (session.links && session.links.tiktok))) return null;
+    let held = null;
+    try { held = JSON.parse(sessionStorage.getItem(CITY_KEY) || "null"); } catch (_) { held = null; }
+    if (held && held.token && held.expiresAt - Date.now() > 60000) return held.token;
+    const cfg = await loadConfig();
+    let got = null;
+    if (held && held.refresh) {
+      try { got = await tikPost("renew", { refresh: held.refresh }, cfg); } catch (_) { got = null; }
+    }
+    if (!got) {
+      const start = await tikPost("handoff/start", {}, cfg);
+      got = await tikPost("handoff", { code: start.code }, cfg);
+    }
+    if (!got || !got.token) return null;
+    sessionStorage.setItem(CITY_KEY, JSON.stringify({ token: got.token, expiresAt: got.expiresAt, refresh: got.refresh }));
+    return got.token;
+  }
+
   /** Mint a one-time city handoff code (POST /handoff/start). Optional — play does not require sign-in. */
   async function startGameHandoff() {
     const session = await verifiedSession();
@@ -563,6 +587,7 @@
     getSession,
     setSession,
     verifiedSession,
+    citySession,
     clearSession,
     start,
     finishOAuthFromHash,

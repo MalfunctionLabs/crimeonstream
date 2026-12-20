@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Chakra+Petch:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="/css/site.css?v=20261214c">
-<link rel="stylesheet" href="/css/social.css?v=20261214club20">
+<link rel="stylesheet" href="/css/social.css?v=20261219prof">
 <style>.mast-entering{display:none;margin:18px 0 0;font-weight:600;letter-spacing:.02em;opacity:.85}html.cos-entering #signedOut{display:none}html.cos-entering .mast-entering{display:block}</style>
 <script>/* Back from a sign-in (TikTok etc.): show "Signing you in…" instead of flashing the sign-in buttons while the session is checked. */
 if (/[?&]enter=1\b/.test(location.search) || /[#&](access_token|error)=/.test(location.hash) || /[?&]code=/.test(location.search)) { document.documentElement.classList.add("cos-entering"); setTimeout(function () { document.documentElement.classList.remove("cos-entering"); }, 12000); }</script>
@@ -94,7 +94,7 @@ if (/[?&]enter=1\b/.test(location.search) || /[#&](access_token|error)=/.test(lo
         <button type="button" data-panel="feed">Feed</button>
         <button type="button" data-panel="games">Games</button>
         <button type="button" data-panel="connected">Linked apps</button>
-        <button type="button" data-panel="settings">Settings</button>
+        <button type="button" data-panel="settings">Profile</button>
       </nav>
     </div>
 
@@ -222,10 +222,21 @@ if (/[?&]enter=1\b/.test(location.search) || /[#&](access_token|error)=/.test(lo
 
       <section class="social-panel" data-panel-view="settings" hidden>
         <p class="kicker">Account</p>
-        <h2>Settings</h2>
-        <p class="lead">Display name and local Social prefs on this browser. Server profile sync comes with the social backend.</p>
+        <h2>Profile</h2>
+        <div class="crime-profile" id="crimeProfile">
+          <p class="booking"><span>Booking No.</span> <strong id="profBooking">------</strong></p>
+          <form class="social-form" id="profileForm" autocomplete="off">
+            <label class="field"><span>Profile name (your in-game name)</span>
+              <input id="profName" maxlength="16" minlength="3" autocomplete="off" spellcheck="false"></label>
+            <p class="quiet" id="profNameHint">3 to 16 letters, numbers, spaces or _. You can change it once every 30 days.</p>
+            <button type="submit" class="btn btn-play" style="justify-self:start" id="profSave">Change name</button>
+          </form>
+          <p class="quiet">Friend code: <strong id="profFriend">-</strong> <button type="button" class="btn-slim" id="profCopy">Copy</button></p>
+          <p class="social-status" id="profStatus" role="status"></p>
+        </div>
+        <p class="lead">Preferences on this browser.</p>
         <form class="social-form" id="settingsForm">
-          <label class="field"><span>Display name</span><input id="settingName" maxlength="48" autocomplete="nickname"></label>
+          <input id="settingName" type="hidden">
           <label class="field check"><input type="checkbox" id="settingPublicFriends"><span>Show friend count on Home</span></label>
           <button type="submit" class="btn btn-play" style="justify-self:start">Save</button>
         </form>
@@ -257,9 +268,10 @@ if (/[?&]enter=1\b/.test(location.search) || /[#&](access_token|error)=/.test(lo
     </p>
   </div>
 
-<script src="/js/launcher-auth.js?v=20261219hub"></script>
+<script src="/js/launcher-auth.js?v=20261219prof"></script>
 <script src="/js/cos-socials.js?v=20261214club20"></script>
 <script src="/js/social.js?v=20261219hub"></script>
+<script src="/js/crime-profile.js?v=20261219a"></script>
 <script src="/js/site.js?v=20261215ads"></script>
 <script>
   document.querySelectorAll(".social-ad-foot .adsbygoogle:not([data-ads-filled])").forEach(function (el) {
