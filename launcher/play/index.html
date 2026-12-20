@@ -36,23 +36,24 @@
   <main class="wrap">
     <p class="kicker">Live City</p>
     <h1>Play</h1>
-    <p class="lead">No sign-in required. Install the Windows client, then open it from here or from the desktop launcher.</p>
+    <p class="lead">Sign in to play. The account you link names you in game; you can change the name in your Crime Hub once every 30 days.</p>
 
     <section class="section panel">
       <p class="lab">Get in</p>
       <div class="cta-row" style="margin-top:14px;flex-wrap:wrap">
         <a class="btn btn-play" href="/launcher/">Download for Windows</a>
-        <button type="button" class="btn btn-ghost" id="openClient">Open installed client</button>
+        <button type="button" class="btn btn-ghost" id="openClient">Play now</button>
+        <a class="btn btn-ghost" id="signIn" href="/social/" hidden>Sign in</a>
         <a class="btn btn-ghost" href="/play/">How to play</a>
         <a class="btn btn-ghost" href="/social/#games">Crime Hub</a>
       </div>
       <p class="status" id="status" role="status" style="margin-top:14px"></p>
-      <p class="hint" style="margin-top:12px">“Open installed client” only runs if you already installed Live City and registered the <code>crimeonstream://</code> link. Otherwise use Download.</p>
+      <p class="hint" style="margin-top:12px">“Play now” opens the launcher you installed. If nothing happens, open the launcher once, then press it again.</p>
     </section>
 
     <p class="foot" data-legal="1">© 2026 Malfunction Labs · <a href="/">Back to city</a> · <a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/faq/">FAQ</a> · <a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a></p>
   </main>
-<script src="/js/launcher-auth.js?v=20261219link"></script>
+<script src="/js/launcher-auth.js?v=20261220play"></script>
 <script src="/js/site.js?v=20261215ads"></script>
 <script>
 (function () {
@@ -63,26 +64,26 @@
     el.textContent = msg || "";
     el.className = "status" + (kind ? " " + kind : "");
   }
-  if (btn) {
-    btn.addEventListener("click", async () => {
-      say("Opening Live City…");
-      try {
-        const r = await CosAuth.playLiveCity();
-        if (!r.ok) {
-          say(r.reason || "Could not open the client.", "err");
-          return;
-        }
-        say(
-          r.guest
-            ? "Asked Windows to open the client (guest). If nothing happens, use Download."
-            : "Asked Windows to open the client with your linked account.",
-          "ok"
-        );
-      } catch (_) {
-        say("Could not open the client. Use Download.", "err");
+  const signIn = document.getElementById("signIn");
+  const RETURN = "cos.play.return"; // the Crime Hub sends you back here once you are signed in
+  if (signIn) signIn.addEventListener("click", () => sessionStorage.setItem(RETURN, "1"));
+  async function play() {
+    say("Opening Live City…");
+    try {
+      const r = await CosAuth.playLiveCity();
+      if (r.ok) {
+        say("Asked Windows to open the launcher with your account. If it asks, choose Open.", "ok");
+        return;
       }
-    });
+      if (r.needSignIn && signIn) signIn.hidden = false;
+      say(r.reason || "Could not open the launcher.", "err");
+    } catch (_) {
+      say("Could not open the launcher. Use Download.", "err");
+    }
   }
+  if (btn) btn.addEventListener("click", play);
+  const q = new URLSearchParams(location.search);
+  if (q.has("signin") || q.has("auto")) play();
 })();
 </script>
 </body>

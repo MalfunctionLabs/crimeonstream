@@ -365,33 +365,24 @@
       if (code === "session") return { ok: false, reason: "Your sign-in expired. Sign in again on the Crime Hub." };
       if (code === "city" || code === "city_unset")
         return { ok: false, reason: "City session issuer is offline (CITY_ISSUE_* on auth host)." };
-      return { ok: false, reason: "Could not start linked handoff — opening as guest." };
+      return { ok: false, reason: "Could not start the game sign-in. Try again in a moment." };
     }
   }
 
-  /** Open the Windows client via custom scheme. Code is optional (guest play). */
+  /** Open the Windows launcher via custom scheme. A sign-in code is required: there is no guest play. */
   function openGameWithCode(code) {
-    if (code) {
-      location.href = "crimeonstream://play?code=" + encodeURIComponent(String(code));
-    } else {
-      location.href = "crimeonstream://play";
-    }
+    if (!code) return false;
+    location.href = "crimeonstream://play?code=" + encodeURIComponent(String(code));
     return true;
   }
 
-  /**
-   * Open Live City. Sign-in is optional: with TikTok linked we mint a handoff code;
-   * without it we still launch the client as guest.
-   */
   async function playLiveCity() {
     const r = await startGameHandoff();
     if (r.ok && r.code) {
       openGameWithCode(r.code);
-      return { ok: true, code: r.code, guest: false };
+      return { ok: true, code: r.code };
     }
-    // Guest / no Social session — play anyway.
-    openGameWithCode(null);
-    return { ok: true, guest: true, note: r.reason && r.reason !== "no_session" ? r.reason : null };
+    return { ok: false, needSignIn: r.reason === "no_session", reason: r.reason === "no_session" ? "Sign in first." : r.reason };
   }
 
   async function startTikTok(cfg, mode) {
@@ -411,7 +402,7 @@
       location.href = u.toString();
       return { ok: true };
     } catch {
-      return {ok:false, reason:"TikTok sign-in is offline right now. Try again soon, or play as a guest."};
+      return {ok:false, reason:"TikTok sign-in is offline right now. Try again soon."};
     }
   }
 

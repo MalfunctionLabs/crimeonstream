@@ -202,6 +202,12 @@
     paintSubmissions();
     const hash = (location.hash || "#home").replace(/^#/, "") || "home";
     showPanel(hash);
+    // came from the game's sign-in: go back and start it
+    if (sessionStorage.getItem("cos.play.return") && session && session.provider !== "guest") {
+      sessionStorage.removeItem("cos.play.return");
+      location.replace("/launcher/play/?auto=1");
+      return;
+    }
     document.querySelectorAll(".social-ad .adsbygoogle:not([data-ads-filled])").forEach((el) => {
       el.setAttribute("data-ads-filled", "1");
       try {
@@ -302,13 +308,7 @@
           setStatus(playStatus, result.reason || "Could not open Live City.", "err");
           return;
         }
-        setStatus(
-          playStatus,
-          result.guest
-            ? "Opened Live City as guest (no login needed). If nothing launches, install the client from Download."
-            : "Opened Live City with your linked account. If nothing launches, install the client from Download.",
-          "ok"
-        );
+        setStatus(playStatus, "Opened the launcher with your account. If nothing happens, open the launcher once, or install it from Download.", "ok");
       });
     }
 
